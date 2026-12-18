@@ -437,6 +437,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onExitToTitle,
 }) => {
   const { isMobileUi, isNarrowViewport } = useMobileUi(settings.uiMode);
+  // FA compensation result queue: show only newly created notices for this career and club.
+  const compensationSeenRef = React.useRef<{ careerId: string; ids: Set<string> } | null>(null);
+  const [compensationPopups, setCompensationPopups] = useState<Array<{ id: string; headline: string; body: string; date: string }>>([]);
+  useEffect(() => {
+    const relevant = (career.newsFeed ?? []).filter((item) =>
+      item.teamId === career.playerTeamId &&
+      (item.id.startsWith('news-facomp-') || item.id.startsWith('news-user-facomp-'))
+    );
+    const ids = new Set(relevant.map((item) => item.id));
+    const prev = compensationSeenRef.current;
+    compensationSeenRef.current = { careerId: career.careerId, ids };
+    if (!prev || prev.careerId !== career.careerId) {
+      setCompensationPopups([]);
+      return;
+    }
+    const fresh = relevant.filter((item) => !prev.ids.has(item.id)).reverse();
+    if (fresh.length > 0) {
+      setCompensationPopups((queue) => [
+        ...queue,
+        ...fresh.filter((item) => !queue.some((queued) => queued.id === item.id)).map((item) => ({
+          id: item.id, headline: item.headline, body: item.body, date: item.date,
+        })),
+      ]);
+    }
+  }, [career.careerId, career.playerTeamId, career.newsFeed]);
+  const currentCompensationPopup = compensationPopups[0];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeTab, setActiveTabState] = useState<NavTab>('home');
   const [lastTabByGroup, setLastTabByGroup] = useState<Partial<Record<NavGroupId, NavTab>>>({});
@@ -1738,6 +1764,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="min-h-screen bg-slate-100/80 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+      {currentCompensationPopup && createPortal(
+        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/75 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="fa-comp-result-title" className="w-full max-w-md max-h-[85dvh] overflow-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl">
+            <div className="px-5 py-4 bg-indigo-700 text-white rounded-t-2xl flex items-center gap-3">
+              <ArrowLeftRight className="w-6 h-6 shrink-0" aria-hidden="true" />
+              <div>
+                <div className="text-xs font-medium opacity-80">FA 보상 결과 · {currentCompensationPopup.date}</div>
+                <h2 id="fa-comp-result-title" className="text-lg font-black">{currentCompensationPopup.id.startsWith('news-user-') ? '보상 수령 확정' : 'FA 영입 보상 확정'}</h2>
+              </div>
+            </div>
+            <div className="p-5 space-y-3">
+              <p className="text-base leading-relaxed font-extrabold break-words">{currentCompensationPopup.headline}</p>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 break-words">{currentCompensationPopup.body}</p>
+              {compensationPopups.length > 1 && <p className="text-xs text-slate-500">추가 보상 결과 {compensationPopups.length - 1}건</p>}
+              <button type="button" autoFocus onClick={() => setCompensationPopups((queue) => queue.slice(1))} className="w-full py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">확인</button>
+            </div>
+          </section>
+        </div>,
+        document.body
+      )}
       {/* Club Color Identity Accent Stripe (#4) */}
       <div className="h-1 w-full team-banner-grad shrink-0" />
       {isMobileUi ? (
