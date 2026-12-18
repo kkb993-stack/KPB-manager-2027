@@ -143,6 +143,42 @@ export function renderPlayerSilhouetteDataUrl(
   return encodeSvgDataUrl(svg);
 }
 
+/** Deterministic original illustrated face for fictional players. */
+function renderGeneratedPlayerFace(player: Player, uniformKey: PortraitUniformKey): string {
+  let h = 2166136261;
+  for (const ch of getPlayerPortraitIdentityKey(player)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const pick = <T,>(items: readonly T[], shift: number): T => items[(h >>> shift) % items.length]!;
+  const pal = CLUB_UNIFORM_PALETTES[uniformKey] ?? CLUB_UNIFORM_PALETTES.FA;
+  const skin = pick(['#e7ba91','#dca77d','#c9936c','#b47c55','#9b6749','#77503c'], 0);
+  const shade = pick(['#a86e50','#925f43','#805036','#70432e'], 4);
+  const hair = pick(['#171619','#292322','#352822','#4a3024'], 9);
+  const width = 26 + ((h >>> 12) % 8);
+  const eye = 12 + ((h >>> 16) % 5);
+  const brow = 2 + ((h >>> 20) % 3);
+  const mouth = 7 + ((h >>> 23) % 6);
+  const facialHair = ((h >>> 27) % 4) === 0;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" width="160" height="200">
+    <defs><linearGradient id="face" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${skin}"/><stop offset="1" stop-color="${shade}"/></linearGradient></defs>
+    <path d="M10 200 Q18 151 62 138 H98 Q142 151 150 200Z" fill="${pal.jerseyBase}" stroke="${pal.jerseyPiping}" stroke-width="2"/>
+    <path d="M64 121 H96 L99 141 80 155 61 141Z" fill="${shade}"/>
+    <path d="M60 141 80 158 100 141 M80 158 V200" fill="none" stroke="${pal.jerseyPiping}" stroke-width="4"/>
+    <ellipse cx="${80-width}" cy="91" rx="6" ry="10" fill="${skin}"/><ellipse cx="${80+width}" cy="91" rx="6" ry="10" fill="${skin}"/>
+    <ellipse cx="80" cy="86" rx="${width}" ry="44" fill="url(#face)"/>
+    <path d="M${80-width} 79 Q40 32 80 40 Q120 32 ${80+width} 79 L${80+width-4} 68 Q80 49 ${80-width+4} 68Z" fill="${hair}"/>
+    <path d="M45 66 Q45 30 80 30 Q115 30 115 66Z" fill="${pal.capCrown}"/>
+    <path d="M43 66 Q80 56 117 66 Q80 76 43 66Z" fill="${pal.capBrim}"/>
+    <text x="80" y="54" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="15" fill="${pal.capLogoColor}">${pal.capLogoText}</text>
+    <path d="M${80-eye-7} 81 q7 -${brow} 14 0 M${80+eye-7} 81 q7 -${brow} 14 0" fill="none" stroke="${hair}" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="${80-eye}" cy="88" rx="5.2" ry="2.5" fill="#faf1e8"/><ellipse cx="${80+eye}" cy="88" rx="5.2" ry="2.5" fill="#faf1e8"/>
+    <circle cx="${80-eye}" cy="88" r="2" fill="#302720"/><circle cx="${80+eye}" cy="88" r="2" fill="#302720"/>
+    <path d="M80 90 l-4 12 q4 3 8 0" fill="none" stroke="${shade}" stroke-width="1.6" stroke-linecap="round"/>
+    ${facialHair ? `<path d="M${80-mouth-3} 109 Q80 104 ${80+mouth+3} 109 M72 122 Q80 126 88 122" fill="none" stroke="${hair}" stroke-width="3" opacity=".75"/>` : ''}
+    <path d="M${80-mouth} 114 Q80 118 ${80+mouth} 114" fill="none" stroke="#783f39" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M56 180 H70 M90 180 H104" stroke="${pal.jerseyPiping}" stroke-width="2" opacity=".55"/>
+  </svg>`;
+  return encodeSvgDataUrl(svg);
+}
+
 export interface ResolvedPlayerPortrait {
   src: string;
   fallbackSilhouetteSrc: string;
@@ -250,6 +286,20 @@ export function resolvePlayerPortraitSync(player: Player): ResolvedPlayerPortrai
       credit: custom.credit,
       license: custom.license,
       isTransparent: custom.isTransparent,
+    };
+  }
+  if (BUNDLED_PORTRAITS_REMOVED && (isVirtualOrGeneratedPlayer(player) || (player.originType !== 'real' && /-신인-|^D\d{4}-/.test(player.id)))) {
+    return {
+      src: renderGeneratedPlayerFace(player, uniformKey),
+      fallbackSilhouetteSrc,
+      sourceType: 'licensed_real',
+      uniformKey,
+      cacheKey: `${identityKey}::generated::${uniformKey}::v1`,
+      fromCache: true,
+      badgeLabel: '생성 선수 일러스트',
+      credit: '자동 생성 일러스트',
+      license: 'generated-illustration',
+      isTransparent: true,
     };
   }
   if (BUNDLED_PORTRAITS_REMOVED) {
