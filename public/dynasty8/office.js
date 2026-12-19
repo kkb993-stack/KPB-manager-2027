@@ -6,7 +6,7 @@ function stable(p,key){
 }
 function traits(p){
  let num=k=>stable(p,k)%21-10;
- return {durability:stable(p,'durability')%101,contact:num('contact'),eye:num('eye'),slug:num('power'),legs:stable(p,'speed')%15+1,control:num('control'),stuff:num('stuff')}
+ return {durability:stable(p,'durability')%101,contact:num('contact'),eye:num('eye'),slug:num('power'),field:num('field'),speed:num('speed'),legs:clamp(7+num('speed')*.65+(p.ov-70)*.16,1,16),breaking:num('breaking'),movement:num('movement'),stamina:num('stamina')+(p.pos==='SP'?5:-5),control:num('control'),stuff:num('stuff')}
 }
 function unavailable(b,regular,pitch){
  if(!regular)return false;

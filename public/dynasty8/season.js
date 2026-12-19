@@ -19,8 +19,8 @@ function awardSeason(rows){
  put(board.find(({p})=>eligible8(p)),'신인왕','신인상');
  for(let pos of ['P','C','1B','2B','3B','SS','OF','OF','OF','DH']){
   let check=({p,h})=>!won.has(p.id)&&(pos==='P'?P(p)&&h.ip>=40:!P(p)&&h.pa>=100);
-  let winner=board.find(x=>check(x)&&(pos==='P'||x.p.pos===pos||pos==='OF'&&['LF','CF','RF'].includes(x.p.pos)));
-  if(!winner)winner=board.find(x=>check(x)&&(pos==='DH'||['1B','2B','3B','SS'].includes(pos)&&x.p.pos==='IF'));
+  let winner=board.find(x=>check(x)&&(pos==='P'||x.h.role===pos||pos==='OF'&&['LF','CF','RF'].includes(x.h.role)));
+  
   if(winner){won.add(winner.p.id);put(winner,'골든글러브',pos==='P'?'투수':posLabels[pos])}
  }
  marks.forEach((group,i)=>group.forEach(m=>{
@@ -31,20 +31,13 @@ function awardSeason(rows){
  S.awards[S.y]=out;return out
 }
 function prep(t){
- let a=S.teams[t].slice().sort(byOV),b=a.filter(p=>!P(p)),p=a.filter(P),st={id:t,w:0,l:0,d:0,rf:0,ra:0};
- let field=[],arms=[...p.filter(x=>x.pos==='SP'),...p.filter(x=>x.pos!=='SP')].slice(0,5);
- for(let pos of ['C','SS','2B','3B','1B','OF','OF','OF','DH']){
-  let q=b.find(x=>!field.includes(x)&&(x.pos===pos||pos==='DH'||pos==='OF'&&['LF','CF','RF'].includes(x.pos)));
-  if(!q&&['SS','2B','3B','1B'].includes(pos))q=b.find(x=>!field.includes(x)&&x.pos==='IF');
-  if(q)field.push(q)
- }
- for(let q of b)if(!field.includes(q))field.push(q);
- for(let q of p)if(!arms.includes(q))arms.push(q);
- order8(t,field,arms);for(let x of a){
-  x.last={team:t,y:S.y,ov:x.ov,war:0,g:0,k:0,h:0,bb:0,hr:0,...(P(x)?{w:0,l:0,hold:0,sv:0,er:0,outs:0,ip:0,gs:0}:{rbi:0,pa:0,ab:0,tb:0,sb:0,r:0})};
+ let a=S.teams[t].slice().sort(byOV),st={id:t,w:0,l:0,d:0,rf:0,ra:0};
+ let {field,arms,roles}=lineup82(t);
+ for(let x of a){
+  let role=roles.get(x)||x.pos; x.last={role,penalty:cost82(x,role),team:t,y:S.y,ov:x.ov,war:0,g:0,k:0,h:0,bb:0,hr:0,...(P(x)?{w:0,l:0,hold:0,sv:0,er:0,outs:0,ip:0,gs:0}:{rbi:0,pa:0,ab:0,tb:0,sb:0,r:0})};
   x.history.push(x.last)
  }
- const entry=x=>({x,h:x.last,val:x.ov+rand(-6,6),...traits(x),rest:0});
+ const entry=x=>({x,h:x.last,val:clamp(x.ov-x.last.penalty+form82(x,x.last),30,108),...traits(x),rest:0});
  let reserve=field.findIndex((p,i)=>i>=9&&p.pos==='C');
  if(reserve>9)field.splice(9,0,field.splice(reserve,1)[0]);
  return {st,b:field.map(entry),p:arms.map(entry),meet:{}}
@@ -53,8 +46,8 @@ function match(away,home,maxInning=11,keep=true){
  function initSide(t){
   let hitters=t.b.slice(0,9),bench=t.b.slice(9,18);
   for(let i=0;i<hitters.length&&bench.length;i++){
-    let b=hitters[i];if(unavailable(b,keep,false)||keep&&b.x.pos==='C'&&Math.random()<.13){
-     let at=bench.findIndex(q=>role(q.x)===role(b.x)&&!q.rest);
+    let b=hitters[i];if(unavailable(b,keep,false)||keep&&b.h.role==='C'&&Math.random()<.13){
+     let at=bench.findIndex(q=>natural82(q.x,b.h.role)&&!q.rest);
      if(at<0){let alt=bench.filter(q=>q.x.pos!=='C');at=alt.length?bench.indexOf(pick(alt)):0}
      hitters[i]=bench.splice(at,1)[0]
     }
@@ -62,13 +55,13 @@ function match(away,home,maxInning=11,keep=true){
    hitters.sort((a,b)=>b.val-a.val);
    if(hitters.length>=4)hitters.splice(2,0,...hitters.splice(0,1));
   let starter=t.p[(t.st.w+t.st.l+t.st.d+(!keep?rand(0,4):0))%Math.min(5,t.p.length)]||t.p[0];
-  if(t.p.length>12&&unavailable(starter,keep,true))starter=pick(t.p.slice(12,16));
-  let outsBefore=starter?.h.outs||0,arm=starter,bat=0,used=new Set(),relief=t.p.slice(5,13).filter(q=>q!==starter),threshold=clamp(Math.round(5.4+((arm?.val||50)-70)*.055+rand(-1,1)),4,8);
+  if(t.p.length>13&&unavailable(starter,keep,true))starter=pick(t.p.slice(13,17));
+  let outsBefore=starter?.h.outs||0,arm=starter,bat=0,used=new Set(),relief=t.p.slice(5,13).filter(q=>q!==starter),threshold=clamp(Math.round(5.4+((arm?.val||50)-70)*.055+(arm?.stamina||0)*.055+rand(-1,1)),4,8);
   if(!arm)arm=starter={val:36,h:{}};
   if(!hitters.length)hitters=[{val:34,slug:0,legs:0,h:{}}];
   if(keep){for(let b of hitters)b.h.g++;if(starter.x){arm.h.gs++;arm.h.g++}}
   used.add(arm);
-  return {outsBefore,defense:avg(hitters.map(b=>b.val*.56+39+stable(b.x,'field')%17-8)),runs:0,hit:()=>hitters[bat++%hitters.length],starter,get arm(){return arm},holds:[],change(i,lead){
+  return {outsBefore,defense:avg(hitters.filter(b=>b.h.role!=='DH').map(b=>b.val*.56+38+b.field)),runs:0,hit:()=>hitters[bat++%hitters.length],starter,get arm(){return arm},holds:[],change(i,lead){
    if(!relief.length||i<=threshold)return;
    let ready=relief.filter(p=>!used.has(p));if(!ready.length)return;
    let next=lead>0&&lead<=3&&i>=9?ready[0]:pick(ready.slice(1).length?ready.slice(1):ready);
@@ -89,7 +82,7 @@ function match(away,home,maxInning=11,keep=true){
    }else{
     if(keep)b.ab++;
     if(z<walk+hit){
-     let roll=Math.random(),hr=clamp(.08+(bat.val-69)*.005+bat.slug*.004-(arm.val-70)*.002,.01,.30);
+     let roll=Math.random(),hr=clamp(.08+(bat.val-69)*.005+bat.slug*.004-(arm.val-70)*.002-arm.movement*.0025,.01,.30);
      let n=roll<hr?4:roll<hr+.016?3:roll<hr+.205?2:1;
      if(keep){b.h++;p.h++;b.tb+=n;if(n===4){p.hr++;b.hr++}}
      for(let j=2;j>=0;j--)if(bases[j]){
@@ -98,7 +91,7 @@ function match(away,home,maxInning=11,keep=true){
      }
      if(n===4)scored.push(bat);else bases[n-1]=bat
     }else{
-     outs++;let strike=z>.805+diff*.002-arm.stuff*.002;
+     outs++;let strike=z>.805+diff*.002-arm.stuff*.0016-arm.breaking*.002;
      if(keep){p.outs++;if(strike){b.k++;p.k++}}
      if(!strike&&outs<3&&bases[0]&&Math.random()<.19){bases[0]=null;outs++;if(keep){p.outs++;b.gdp=(b.gdp||0)+1}}
      else if(!strike&&outs<3&&bases[2]&&Math.random()<.37){scored.push(bases[2]);bases[2]=null;if(keep)b.ab--}
@@ -143,7 +136,7 @@ function calculate(t){
    h.war=one(h.ip*(5.25-h.era)/82+.025*(h.sv+h.hold)+.009*(h.k-.8*h.ip))
   }else{
    h.avg=h.h/(h.ab||1);h.obp=(h.h+h.bb)/(h.pa||1);h.slg=h.tb/(h.ab||1);h.ops=h.obp+h.slg;
-   h.war=one((h.ops-.61)*h.pa/32+h.sb*.02+(['C','SS'].includes(p.pos)?.65:0)*h.pa/500)
+   h.war=one((h.ops-.61)*h.pa/32+h.sb*.02+(['C','SS'].includes(h.role)?.65:0)*h.pa/500)
   }
   let days=Math.min(160,Math.round(P(p)?Math.max(h.gs*6,h.g*3.8):h.g*1.65));
   let min=S.y<2006?150:145;

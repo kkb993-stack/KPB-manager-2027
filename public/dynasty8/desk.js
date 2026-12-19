@@ -84,12 +84,12 @@ function filters(type=''){
  let items=type==='foreign'?[['all','전체'],['KBO','KBO'],['MLB','MLB 유망주'],...(S.y>=2026?[['asia','아시아']]:[])]:[['all','전체'],['pitch','투수'],['bat','타자'],...(page==='draft'?[['college','대학']]:type==='fa'?[['mine','내부 FA']]:[])];
  board.order||=kind==='draft'?'scout':'ov';
  return '<div class="finder"><div class="spread">'+seg(items,'filter',selection)+btn(board.stars?'★ 관심':'☆ 관심','stars','',board.stars?'faint smallBtn':'smallBtn')+'</div>'+
- '<div class="controls"><input type="search" placeholder="선수 검색" aria-label="선수 검색" id="search" value="'+esc(search)+'">'+selectBox('posFilter','포지션',[['','전 포지션'],...Object.keys(posLabels).map(k=>[k,k])],board.pos)+
+ '<div class="controls"><input type="search" placeholder="선수 검색" aria-label="선수 검색" id="search" value="'+esc(search)+'">'+selectBox('posFilter','포지션',[['','전 포지션'],...Object.keys(posLabels).filter(k=>k!=='CL').map(k=>[k,k])],board.pos)+
  (kind==='fa'?selectBox('clubFilter','원소속 구단',[['','전 구단'],...ids().map(t=>[t,short(t)])],board.club):'')+
  '<div class="order">'+selectBox('orderBy','정렬 기준',columns(kind),board.order)+btn(board.dir===1?'↑':'↓','direction','','plain')+'</div></div><div id="tray">'+tray()+'</div></div>'
 }
 function matches(p){
- return (!board.stars||S.watch.includes(p.id))&&(!board.pos||board.pos===p.pos||board.pos==='OF'&&role(p)==='OF')&&(!board.club||p.oldTeam===board.club)&&
+ return (!board.stars||S.watch.includes(p.id))&&(!board.pos||board.pos!=='DH'&&natural82(p,board.pos)||board.pos===p.pos||board.pos==='OF'&&role(p)==='OF')&&(!board.club||p.oldTeam===board.club)&&
  (p.name+(p.school||'')).toLowerCase().includes(search.trim().toLowerCase())&&(selection==='all'||selection==='pitch'&&P(p)||selection==='bat'&&!P(p)||selection==='college'&&college(p)||selection==='mine'&&p.oldTeam===S.team||selection==='asia'&&p.asia||selection===p.origin)
 }
 const watched=p=>S.watch.includes(p.id);
@@ -101,9 +101,9 @@ function comparisonSort(a,b,dir){
 function deskRows(kind){
  let d=kind==='draft',f=kind==='foreign',r=kind==='team',clubs=new Map();
  if(r)for(let t of ids())for(let p of S.teams[t])clubs.set(p,short(t));
- let rows=(d?candidates():r?team==='*'?[...clubs.keys()]:S.teams[team]:catalog).filter(matches);
+ let rows=(d?candidates():r?team==='*'?[...clubs.keys()]:S.teams[team]:catalog).filter(p=>!f||!renewal82(p)).filter(matches);
  if(!rows.length)return empty(board.stars?'조건에 맞는 관심 선수가 없습니다. 이름을 눌러 ★를 추가하세요.':'해당 조건에 맞는 선수가 없습니다.');
- const value=(p,k)=>k==='war'?p.last?.war:k==='club'?r?clubs.get(p):f?p.origin:p.oldTeam?short(p.oldTeam):'':k==='price'?f?dollars(p):asking(p):p[k];
+ const value=(p,k)=>k==='pot'?ceiling82(p):k==='war'?p.last?.war:k==='club'?r?clubs.get(p):f?p.origin:p.oldTeam?short(p.oldTeam):'':k==='price'?f?dollars(p):asking(p):p[k];
  let key=board.order;
  rows.sort((a,b)=>comparisonSort(value(a,key),value(b,key),board.dir)||byOV(a,b));
  let fields=d?['name','ov','scout']:r?['name','ov','pot','age','salary','years','war']:['name','ov','price'];
@@ -111,10 +111,10 @@ function deskRows(kind){
  const header=fields.map(k=>btn(labels[k]+(key===k?(board.dir>0?' ↑':' ↓'):''),'order',k,'plain '+(key===k?'link':'')));
  if(!r)header.push('');
  return table(header,rows.map(p=>{
-  let reason=r||d?'':legal(p,S.team),detail=d?p.school||'미상':r?clubs.get(p)+' · #'+(p.jersey??'–'):f?p.origin:p.group?value(p,'club')+' · '+p.group:'자유계약';
+  let reason=r||d?'':legal(p,S.team),detail=d?(p.school||'미상')+(bio82[p.id]?' · '+bio82[p.id][0]+'년생':''):r?clubs.get(p)+' · #'+(p.jersey??'–'):f?p.origin+(p.replay?' · 역대 '+p.classYear:''):p.group?value(p,'club')+' · '+p.group:'자유계약';
   if(!fields.includes(key)&&!['club','school','group','pos'].includes(key))detail+=' · '+labels[key]+' '+(value(p,key)??'–');
   let cells=[player({...p,name:(watched(p)?'★ ':'')+p.name},(p.plan?'◆ '+(p.plan.level==='pick'?'단장 픽':'추천')+' · ':'')+detail),'<b>'+p.ov+'</b>'];
-  if(r)cells.push(p.pot,p.age,fmt(p.salary)+'억',p.years+'년',p.last?fmt(p.last.war):'–');
+  if(r)cells.push(ceiling82(p),p.age,fmt(p.salary)+'억',p.years+'년',p.last?fmt(p.last.war):'–');
   else if(d)cells.push('<div class="range">'+grade(p.grade)+'<small>'+estimate(p).join('–')+'</small></div>',btn('지명','take',p.id,'faint smallBtn'));
   else cells.push(f?dollars(p):fmt(asking(p))+'억',btn(reason?(S.talks[p.id]?.closed?'결렬':'제한'):S.talks[p.id]?.counter?'역제안':'협상','offer',p.id,'smallBtn '+(reason?'':'faint')));
   return tr(cells,comparison.some(q=>q.id===p.id))
@@ -131,12 +131,13 @@ function roster(){
  (board.depth?depthBoard():'<section class="panel flush">'+filters()+'<div id="rows">'+rosterRows()+'</div></section>')+'</div>'
 }
 function depthBoard(){
- let c=chart(team);
- return '<div class="cards">'+[...new Set([...Object.keys(targets).slice(0,9),...Object.keys(c)])].map(k=>{
-  let a=c[k]||[],n=targets[k]||1,weak=(a[n-1]?.ov||0)<65;
-  return panel(title((posLabels[k]||k)+' · '+a.length+'명',badge(weak?'보강 추천':'적정',weak?'yellow':'blue'))+
-  (a.slice(0,n+1).map((p,i)=>'<div class="line">'+player(p,i<n?'주전 후보':'백업')+'<b>'+p.ov+'</b></div>').join('')||muted('등록 선수 없음'))+
-  (a.length>n+1?'<details><summary>후보 '+(a.length-n-1)+'명</summary>'+a.slice(n+1).map(p=>'<div class="line">'+player(p)+'<b>'+p.ov+'</b></div>').join('')+'</details>':''))
+ const data=analysis82(team),roles=lineup82(team).roles;
+ return '<div class="cards">'+[...pitch82,...field82].map(r=>{
+  let {players,rank,gap,missing}=data.find(x=>x.r===r);
+  let bench=S.teams[team].filter(p=>!roles.has(p)&&P(p)===pitch82.includes(r)&&cost82(p,r)<=2).sort((a,b)=>b.ov-cost82(b,r)-a.ov+cost82(a,r));
+  const row=(p,sub)=>'<div class="line">'+player(p,(sub?'후보':p.plan?'◆ 단장 지정':'주전')+(cost82(p,r)?' · 전환 −'+cost82(p,r):''))+'<b>'+(p.ov-cost82(p,r))+'</b></div>';
+  return panel(title(posLabels[r]+' · '+rank+'위',badge(missing?'전환 기용':gap>2?'보강 검토':'적정',missing||gap>2?'yellow':'blue'))+
+  (players.map(p=>row(p,false)).join('')||muted('공석'))+(bench.length?'<details class="gap"><summary>백업 후보 '+bench.length+'명</summary>'+bench.map(p=>row(p,true)).join('')+'</details>':muted('백업 부족')))
  }).join('')+'</div>'
 }
 function recent(p){
@@ -158,7 +159,8 @@ function actions(p){
 }
 function comparePlayers(){
  let [a,b]=comparison;
- const rows=[['구단',p=>clubOf(p)?short(clubOf(p)):p.school||p.origin||'–'],['포지션',p=>p.pos],['나이',p=>p.age],['현재',p=>p.ov],['잠재',p=>draft().players.includes(p)?estimate(p).join('–'):p.pot],['최근 WAR',p=>p.last?fmt(p.last.war):'–'],['게임 누적 WAR',p=>p.history?.length?fmt(sum(p.history,h=>h.war||0)):'–'],['연봉 / 희망액',p=>p.foreign?dollars(p)+'만 $':fmt(p.status==='free'?asking(p):p.salary)+'억']];
+ const rows=[['구단',p=>clubOf(p)?short(clubOf(p)):p.school||p.origin||'–'],['포지션',p=>p.pos],['나이',p=>p.age],['현재',p=>p.ov],['잠재',p=>draft().players.includes(p)?estimate(p).join('–'):ceiling82(p)],['최근 WAR',p=>p.last?fmt(p.last.war):'–'],['게임 누적 WAR',p=>p.history?.length?fmt(sum(p.history,h=>h.war||0)):'–'],['연봉 / 희망액',p=>p.foreign?dollars(p)+'만 $':fmt(p.status==='free'?asking(p):p.salary)+'억']];
+ if(P(a)===P(b))for(let [n,k] of tools82(a))rows.push([n,p=>{let [v,z]=skill82(p,k);return v+' ('+z+')'}]);
  dlg('선수 비교',table(['항목',esc(a.name),esc(b.name)],rows.map(([l,fn])=>tr([l,...comparison.map(p=>esc(fn(p)))])))+comparison.map(p=>'<div class="gap">'+player(p)+recent(p)+'</div>').join('')+btn('비교 비우기','clearCompare','','full gap'))
 }
 function reorder(k){
