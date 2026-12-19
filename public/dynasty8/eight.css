@@ -1,0 +1,63 @@
+/* Road to Dynasty • season eight */
+:root.dark{--bg:#080f19;--surface:#111e2d;--soft:#192b3e;--line:#27394d;--muted:#a5bad0;--ink:#8acfff;--wash:#173451}
+header{background:#0b1626;border-bottom:1px solid #25374e}
+.brand small,.flag,.hero .label{font:800 11px/1.4 system-ui,sans-serif;letter-spacing:.13em}
+.brand small{color:#83ceff;border:1px solid #31516c;padding:2px 6px;border-radius:5px}
+.flag{color:var(--ink)}
+.launch{max-width:736px;margin:auto;gap:12px}
+.hero.stadium{border-radius:14px;min-height:162px;padding:24px 32px;background:linear-gradient(115deg,#0d1d38,var(--team))}
+.hero.stadium:after{background:linear-gradient(100deg,#061328fa,#081831bf 42%,#0d234b17),linear-gradient(0deg,#06163392,transparent 80%),linear-gradient(120deg,var(--team),transparent 90%)}
+.hero .label{color:#91d8ff}
+.hero h1{line-height:1.13;margin-block:8px}
+.hero p{font-size:14px;font-weight:600}
+.launch .hero{min-height:183px}
+.hero .kit{right:6%;width:172px;filter:drop-shadow(0 10px 12px #0005)}
+.ball8{width:156px;aspect-ratio:1;position:absolute;right:8%;border-radius:50%;box-shadow:12px 20px 30px #0006,inset -4px -5px 12px #daeaff42;transform:rotate(31deg);overflow:hidden;background:radial-gradient(ellipse at 32% 25%,white,#f9f8ed 22%,#b7c5d6 54%,#435675 76%,#1b2d4a)}
+.ball8:after,.ball8:before{content:"";position:absolute;border:4px dashed #ad2b3c;border-radius:50%;height:130%;width:130%;top:-18%;box-shadow:inset 0 0 3px #50192185,0 1px 3px #59363380}
+.ball8:before{right:74%}.ball8:after{left:68%}
+.teamtiles,.ticker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{padding:8px 12px;justify-content:flex-start;gap:10px;background:var(--soft);font-weight:760;border:1px solid transparent;transition:.16s}
+.tile:hover,.tile.active{background:var(--wash);border-color:var(--ink)}
+.tile.active .icon{margin-left:auto;color:var(--ink)}
+.resume{background:var(--wash);color:var(--ink);padding:12px 18px;justify-content:space-between}
+.ticker{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-radius:12px;background:var(--surface);padding:14px 0;border:1px solid var(--line)}
+.ticker .metric{border-right:1px solid var(--line);border-radius:0;padding:0 4px;text-align:center;background:none}
+.ticker .metric:last-child{border:0}.ticker .metric b{margin-top:2px}
+.panel .ticker{border:none;background:var(--soft)}
+.step{padding-block:11px}.step .stamp{background:none}
+.dealhead,.bids,.counter{display:flex;align-items:center;gap:10px}
+.bids,.counter{display:grid;gap:5px;font-size:14px;padding:12px 0}
+.counter{padding:14px;background:var(--wash);border-radius:10px}
+.counter b{color:var(--ink)}.counter p{color:var(--fg)}
+#modal:has(.dealhead) .gap{margin-top:12px}
+#modal:has(.dealhead) .brief{padding:10px 14px}
+#modal .dealhead .end{font-size:13px;color:var(--ink)}
+.listTable td{padding-block:6px}
+.drafthead{padding:17px 20px}
+.draftAI{padding-block:9px}
+button.primary{background:linear-gradient(116deg,color-mix(in srgb,var(--team) 72%,#0a70ed),var(--team));text-shadow:0 1px 3px #0005}
+@media(max-width:650px){
+main{padding-top:12px}.bar{height:54px}
+.stack{gap:10px}.panel:not(.flush){padding:14px}.gap{margin-top:12px}.mb{margin-bottom:10px}
+.launch .hero{min-height:142px}.hero.stadium{padding:15px 17px}.hero:not(.launch .hero){min-height:122px}
+.hero .label{font-size:10px;letter-spacing:.08em}
+.hero h1{font-size:25px;margin-block:6px;max-width:60vw}.hero p{font-size:12px}
+.hero .kit{width:116px;right:3%}
+.ball8{width:26vw;max-width:125px;right:6%}
+.teamtiles{gap:6px}.tile{font-size:14px;padding:8px 6px;gap:6px;min-height:47px;white-space:nowrap}
+.tile .icon,.tile .icon svg{width:15px;height:15px}
+.launch select{min-height:38px;padding:6px 10px}
+.ticker{padding:10px 0}.ticker .metric b{font-size:17px}
+.step{padding-block:9px}.step h3{font-size:15px;margin:0}
+.title{margin-bottom:10px}
+.drafthead{padding:12px 14px}.drafthead h1{font-size:19px}
+.draftAI{padding:8px 10px}.draftAI small{font-size:11px}
+.finder{padding:9px 10px}.listTable td{padding-block:5px}
+}
+@media(max-width:375px){.tile{font-size:12px;gap:4px}.tile .emblem{width:24px}.tile .icon{display:none}.hero h1{font-size:22px}.hero .kit{width:95px}.ticker .metric b{font-size:15px}}
+@media(max-width:910px){
+ .proceed8{position:sticky;bottom:calc(58px + max(7px,env(safe-area-inset-bottom)));z-index:4;gap:7px;padding:8px 0;background:var(--bg);box-shadow:0 -10px 15px var(--bg)}
+ .proceed8 button{padding:9px 10px;min-height:44px;font-size:14px}
+ .proceed8 button.primary{flex:1}
+}
+@media(max-width:350px){.proceed8 button{padding-inline:6px;font-size:13px}}
