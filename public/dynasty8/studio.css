@@ -70,3 +70,63 @@ main[data-page=draft] .finder{padding:8px 9px}.finder .controls{margin-top:7px}
 @media(max-width:749px){.hero.stadium{min-height:164px;border-radius:0}.hero .kit{width:min(40vw,154px);right:1%}.hero.stadium h1{font-size:clamp(21px,6.5vw,28px)}.hero.stadium>div:first-child{max-width:60%}.hero.stadium p{font-size:12px}.hero .label{font-size:10px;letter-spacing:.09em}.weak82{font-size:13px}.weak82 span{font-size:12px}}
 @media(max-width:360px){.report82{font-size:12px;padding-inline:5px}.bar82{font-size:12px}.weak82{gap:5px}}
 
+/* Keep the estimate beside its grade, even when the table grows. */
+main[data-page=draft] .range{grid-template-columns:18px auto;justify-content:end;gap:5px}
+main[data-page=draft] .range small{color:var(--fg)}
+main[data-page=draft] .listTable .item small{display:block;font-size:12px;max-width:none}
+main[data-page=draft] .listTable .smallBtn{min-height:44px;min-width:44px;white-space:nowrap}
+main[data-page=draft] .drafthead .chip{background:#07193580}
+main[data-page=draft] .listTable :focus-visible{outline-offset:-2px}
+main[data-page=draft] .listTable{scroll-padding-block:46px 8px}
+
+/* Season and source stay in view when reading the last columns. */
+.dlg h3.mb:has(+ .table){margin-bottom:8px}
+.dlg h3.mb + .table{scrollbar-color:var(--muted) var(--soft);border-radius:8px}
+.dlg h3.mb + .table :is(td,th):first-child{border-right:1px solid var(--line)}
+#modal .dealhead .end{font-weight:750}
+#modal .dlg:has(.dealhead) #odds{color:var(--fg);font-weight:700}
+#modal .dlg:has(.dealhead) #error:not(:empty){margin-top:6px;font-weight:700}
+#modal .dlg:has(.dealhead) [data-do=propose]+small{display:block;margin-top:6px}
+
+@media(max-width:910px){
+ main[data-page=draft]{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ main[data-page=draft]>.stack{gap:5px}
+ main[data-page=draft] .drafthead{padding:9px 12px;gap:6px}
+ main[data-page=draft] .drafthead>div{display:flex;flex-wrap:wrap;align-items:center;column-gap:9px}
+ main[data-page=draft] .drafthead h1{order:1;flex-basis:100%;margin:3px 0 0;font-size:20px}
+ main[data-page=draft] .drafthead small{font-size:12px}
+ main[data-page=draft] .drafthead .chip{flex:none}
+ main[data-page=draft] .finder{padding:5px 9px}
+ main[data-page=draft] .finder .controls{margin-top:4px}
+ main[data-page=draft] #posFilter{max-width:none}
+ main[data-page=draft] #search::placeholder{color:var(--muted);opacity:1}
+ main[data-page=draft] .listTable .smallBtn{padding-inline:6px}
+ main[data-page=draft] .listTable .item{width:100%}
+ main[data-page=draft] .listTable .item b{max-width:none}
+ main[data-page=draft] .listTable :is(td,th):not(:first-child){width:1%;padding-inline:4px}
+ main[data-page=draft] .listTable :is(td,th):last-child{padding-right:8px}
+ main[data-page=draft] .listTable .item .pos{flex:none}
+ main[data-page=draft] .listTable .item small{line-height:1.3}
+}
+@media(max-width:749px){
+ /* Collapse only an active draft. Keep the completed picks view intact. */
+ main[data-page=draft]>.stack:has(>.draftAI + .report82){grid-template-columns:auto minmax(0,1fr)}
+ main[data-page=draft]>.stack>*:not(.report82){grid-column:1/-1}
+ main[data-page=draft] .draftAI:has(+ .report82){display:contents}
+ main[data-page=draft] .draftAI>span{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ main[data-page=draft] .draftAI .quick{margin:0;font-size:13px}
+ main[data-page=draft] .draftAI small{font-size:12px}
+ main[data-page=draft] .draftAI button{background:var(--surface);border-color:var(--line);min-height:44px}
+ main[data-page=draft] .report82{padding:4px 6px;line-height:1.35;font-size:12px;min-height:44px}
+}
+@media(max-width:620px){
+ .dlg h3.mb + .table :is(td,th){padding:10px 5px}
+ .dlg h3.mb + .table :is(td,th):first-child{padding-inline:7px}
+ #modal .dlg:has(.dealhead) .field{min-width:0;font-size:13px;gap:4px}
+ #modal .dlg:has(.dealhead) .bids{font-size:13px;gap:3px}
+ #modal .dlg:has(.dealhead) .gap{margin-top:9px}
+ #modal .dlg:has(.dealhead) .brief{padding:8px 10px}
+}
+.hero .jersey-wrap>button{bottom:26px!important;right:6px!important;min-height:32px!important}
+@media(max-width:749px){.hero .jersey-wrap>button{bottom:16px!important;right:4px!important}}
+

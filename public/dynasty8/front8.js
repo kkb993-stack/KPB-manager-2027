@@ -1,41 +1,99 @@
 'use strict';
 let slot=0,eraChoice=false,faChoice='fixed',slotList=[],writes=Promise.resolve();
 const metaKey='rtd8-index';
-function save(){
- if(!slot||!S)return;
- let raw=JSON.stringify(S),id=slot,summary={team:S.team,y:S.y,name:S.name,phase:S.phase,titles:S.titles,id};
- slotList=[summary,...slotList.filter(x=>x.id!==id)];
- let index=JSON.stringify(slotList),backup=S.phase==='result';
- writes=(async()=>{
+const revisions8=new WeakMap();
+const saveErrors83=new WeakMap();
+function saveStatus83(career){
+ if(typeof main==='undefined'||!main?.insertAdjacentHTML||career!==S)return;
+ document.getElementById('saveStatus83')?.remove();
+ const error=saveErrors83.get(career);
+ if(error)main.insertAdjacentHTML('afterbegin','<section id="saveStatus83" class="brief" role="alert"><strong>'+esc(error)+'</strong><p>이 창의 변경사항은 저장되지 않았습니다.</p><div class="row wrap">'+btn('새 슬롯으로 저장','copy83','','primary')+btn('파일 내보내기','export')+'</div></section>')
+}
+function parseSlots8(raw){
+ let list=raw===undefined?[]:JSON.parse(raw);
+ if(!Array.isArray(list)||list.some(x=>!Number.isSafeInteger(x?.id)||x.id<1||!Number.isSafeInteger(x.rev??0)))throw Error('보관함 색인 오류');
+ return list
+}
+// 새 커리어에 대한 연속 저장은 첫 트랜잭션이 확정한 번호를 공유한다.
+function nextSlot(){return {id:0}}
+function save(loadedRaw){
+ if(!slot||!S)return Promise.resolve(false);
+ const career=S,target=slot,raw=JSON.stringify(S),summary={team:S.team,y:S.y,name:S.name,phase:S.phase,titles:S.titles};
+ const resumeOnly=raw===loadedRaw;
+ writes=writes.then(async()=>{
   let db=await storeDB();
-  await new Promise((ok,no)=>{
-   let tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
-   store.put(raw,'eight-'+id);if(backup)store.put(raw,'review-'+id);
-   store.put(index,metaKey);tx.oncomplete=ok;tx.onabort=tx.onerror=no
-  })
- })().catch(()=>notify('저장 실패 · 설정에서 파일로 내보내세요.'));
+   let id=typeof target==='number'?target:target.id,index,conflict=false;
+   return new Promise((ok,no)=>{
+    const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
+    tx.onabort=()=>no(new Error(conflict?'conflict':'write'));
+    tx.oncomplete=()=>{
+     if(typeof target==='object')target.id=id;
+     if(slot===target)slot=id;
+     slotList=index;revisions8.set(career,summary.rev);
+     if(saveErrors83.delete(career))saveStatus83(career);
+     ok(true)
+    };
+    const meta=store.get(metaKey),keys=id?null:store.getAllKeys();
+    (keys||meta).onsuccess=()=>{
+     try{
+      const list=parseSlots8(meta.result);
+      if(!id){
+       // 색인에서 빠진 본문과 결산도 보존한다.
+       const used=new Set(keys.result);
+       id=list.reduce((n,x)=>Math.max(n,x.id),0)+1;
+       while(Number.isSafeInteger(id)&&(used.has('eight-'+id)||used.has('review-'+id)))id++;
+      }
+      const rev=list.find(x=>x.id===id)?.rev??0;
+      if(!Number.isSafeInteger(id)||!Number.isSafeInteger(rev+1))throw Error();
+      if(rev!==(revisions8.get(career)??0)){conflict=true;tx.abort();return}
+      summary.id=id;summary.rev=resumeOnly?rev:rev+1;
+      index=[summary,...list.filter(x=>x.id!==id)];
+      if(!resumeOnly){
+       store.put(raw,'eight-'+id);
+       if(summary.phase==='result')store.put(raw,'review-'+id)
+      }
+      store.put(JSON.stringify(index),metaKey)
+     }catch{tx.abort()}
+    }
+   })
+ }).catch(e=>{
+  saveErrors83.set(career,e?.message==='conflict'?'다른 창에서 변경한 커리어입니다.':'자동 저장 실패');
+  saveStatus83(career);
+  notify(e?.message==='conflict'?'다른 창에서 변경된 커리어입니다. 현재 진행은 파일로 내보내세요.':'저장 실패 · 설정에서 파일로 내보내세요.');
+  return false
+ });
  return writes
 }
-async function read8(key){
+async function read8(key,includeIndex=false){
  await writes;let db=await storeDB();
- return new Promise((ok,no)=>{let r=db.transaction('saves').objectStore('saves').get(key);r.onsuccess=()=>ok(r.result);r.onerror=no})
+ return new Promise((ok,no)=>{
+  const tx=db.transaction('saves'),store=tx.objectStore('saves'),r=store.get(key),meta=includeIndex&&store.get(metaKey);
+  tx.oncomplete=()=>ok(meta?[r.result,meta.result]:r.result);tx.onabort=no
+ })
 }
-function nextSlot(){return Math.max(0,...slotList.map(x=>x.id))+1}
 async function load8(id){
  try{
-  let raw=id==='old'?localStorage.getItem(SAVE)||localStorage.getItem(LEGACY):await read8(id);
+  const existing=id.startsWith('eight-'),num=existing?+id.slice(6):0;
+  let [raw,index]=existing?await read8(id,true):[id==='old'?localStorage.getItem(SAVE)||localStorage.getItem(LEGACY):await read8(id)];
+  const rev=existing?parseSlots8(index).find(x=>x.id===num)?.rev??0:0;
   if(raw==='large')raw=await read8('career');
   if(!raw||raw==='null')return notify('이 브라우저에 이전 저장이 없습니다.');
   let data=JSON.parse(raw);
-  restore(data);slot=id.startsWith('eight-')?+id.slice(6):nextSlot();save();close();window.scrollTo(0,0);if(S.pending){navigate(S.free.some(x=>x.id===S.pending.id)?'fa':'foreign');resumeOffer()}else if(S.receiving)receive8()
+  restore(data);slot=existing?num:nextSlot();revisions8.set(data,rev);
+  // 변경 없이 이어갈 때는 최근 목록만 갱신해 다른 창의 편집과 충돌하지 않게 한다.
+  await save(existing?raw:undefined);
+  if(S!==data)return;
+  close();window.scrollTo(0,0);if(S.pending){navigate(S.free.some(x=>x.id===S.pending.id)?'fa':'foreign');resumeOffer()}else if(S.receiving)receive8()
  }catch(e){close();notify('저장을 불러오지 못했습니다. 원본은 유지됩니다.')}
 }
-function saves8(){
+async function saves8(){
+ try{slotList=parseSlots8(await read8(metaKey))}catch{notify('보관함 목록을 확인하지 못했습니다.')}
  dlg('커리어 보관함','<div class="stack">'+btn('새 커리어 · 구단 선택','lobby','','primary')+slotList.map(x=>'<div class="line">'+btn(emblem(x.team,false,x.y)+' '+x.y+' '+short(x.team,x.y)+' · '+esc(x.name),'resume','eight-'+x.id,'plain')+btn('결산 복사','backup',x.id,'smallBtn')+'</div>').join('')+muted('결산 복사는 마지막 결산을 새 슬롯으로 엽니다.')+btn('7.0 저장 복사','resume','old')+btn('JSON 파일로 새 슬롯 만들기','import')+'</div>')
 }
 function showLobby(){close();slot=0;sel='';S=null;page='home';catalog=[];comparison=[];render();window.scrollTo(0,0)}
 async function boot(){
- try{sound=localStorage.getItem('dynasty-sound')==='true';root.classList.toggle('dark',localStorage.getItem('road-kbo-theme')==='dark');slotList=JSON.parse(await read8(metaKey)||'[]')}catch{notify('브라우저 저장소를 확인하세요.')}
+ try{sound=localStorage.getItem('dynasty-sound')==='true';root.classList.toggle('dark',localStorage.getItem('road-kbo-theme')==='dark')}catch{}
+ try{slotList=parseSlots8(await read8(metaKey))}catch{notify('브라우저 저장소를 확인하세요.')}
  sel='';render()
 }
 const strip=(key,body)=>'<section class="metal"><div class="flag">'+key+'</div>'+body+'</section>';
@@ -171,23 +229,31 @@ function sign(){
 }
 function assistant8(){
  let check=(key,name,checked)=>'<label class="line"><input type="checkbox" id="'+key+'" '+(checked?'checked':'')+'>'+name+'</label>';
- dlg('AI 일괄 위임',(draft().done?'':check('autoD','남은 신인 지명',true))+check('autoI','내부 FA 잔류',false)+check('autoF','외국인 재계약 판단 및 보강',true)+check('autoE','외부 FA 보강 · 보상 자동 처리',false)+muted('선택한 업무만 즉시 실행합니다. 선수단 보강 후 시즌은 직접 개막합니다.')+btn('선택한 업무 실행','doAuto','','primary full gap'))
+ dlg('AI 일괄 위임','<div class="spread wrap"><b>가용 예산 '+fmt(finances().cash)+'억</b>'+selectBox('autoStyle','신인 지명과 보호선수 선정 기준',priorities,'balanced')+'</div>'+
+ muted('선택한 기준으로 신인을 지명하고 외부 FA 계약 시 보호선수를 정합니다.')+
+ (draft().done?'':check('autoD','남은 신인 지명',true))+check('autoI','내부 FA 잔류',false)+check('autoE','외부 FA 보강 · 보상 자동 처리',false)+
+ muted('국내 FA 계약은 연봉·보상금·추가 세금을 뺀 뒤 12억 이상 남을 때만 진행합니다.')+
+ check('autoF','외국인 재계약 판단 및 보강',true)+muted('선택한 업무만 즉시 실행합니다. 시즌은 직접 개막합니다.')+btn('선택한 업무 실행','doAuto','','primary full gap'))
 }
 function doAuto(){
- let notes=[];
- if($('autoD')?.checked)notes.push('신인 '+delegateDraft().length+'명');
+ if(S.phase!=='off'||S.pending||S.receiving)return;
+ const value=$('autoStyle')?.value,[style,label]=priorities.find(([k])=>k===value)||priorities[0];
+ const before=finances().cash,notes=[];
+ if($('autoD')?.checked)notes.push('신인 '+delegateDraft(style).length+'명 · '+label);
  if($('autoI').checked||$('autoE').checked){
+  const cash=finances().cash;
   for(let p of S.free.slice().filter(p=>p.group&&!S.talks[p.id]).sort(byOV)){
    if(!$(p.oldTeam===S.team?'autoI':'autoE').checked||legal(p,S.team))continue;
    let m=terms8(p),x={price:one(m.goal*1.03+.1),years:m.years,bonus:0,option:0};
-   if(check8(p,x)||finances().cash-x.price-charge(p,S.team)<12)continue;
-   let a=contract(p,S.team,x.price,x.years,protectionPlan(protectCount(p))||[]);
-   notes.push(p.name+' '+x.years+'년'+(a.comp?' · 보상 '+a.comp.name:''))
+   if(check8(p,x)||finances().cash-x.price-charge(p,S.team)-addedTax8(p,x.price)<12-.001)continue;
+   let a=contract(p,S.team,x.price,x.years,protectionPlan(protectCount(p),style)||[]);
+   notes.push(p.name+' '+x.years+'년 · 연봉 '+fmt(x.price)+'억'+(a.fee?' · 보상 '+fmt(a.fee)+'억':'')+(a.comp?' + '+a.comp.name:''))
   }
+  notes.push('국내 FA 전후 가용 예산 '+fmt(cash)+'억 → '+fmt(finances().cash)+'억')
  }
  if($('autoF').checked){let n=own().length;settleForeign82(true);notes.push('외국인 재계약 '+(own().length-n)+'명')}
  if($('autoF').checked)for(let p of foreigners())if(!legal(p,S.team)){contract(p,S.team,asking(p),1);notes.push(p.name+' 영입')}
- assignNumbers();save();render();dlg('업무 보고',notes.map(s=>'<p class="line">'+esc(s)+'</p>').join('')||muted('현재 조건에서 추가로 진행할 업무가 없습니다.'))
+ assignNumbers();save();render();dlg('업무 보고','<p class="brief">전체 가용 예산 '+fmt(before)+'억 → '+fmt(finances().cash)+'억</p>'+(notes.map(s=>'<p class="line">'+esc(s)+'</p>').join('')||muted('현재 조건에서 추가로 진행할 업무가 없습니다.')))
 }
 document.addEventListener('input',e=>{if(['bonus8','option8'].includes(e.target.id))updateOffer()});
 document.addEventListener('change',e=>{if(e.target.id==='eraChoice')eraChoice=!!+e.target.value;if(e.target.id==='faChoice')faChoice=e.target.value});

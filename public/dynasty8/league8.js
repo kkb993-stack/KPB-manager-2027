@@ -74,15 +74,24 @@ function cost82(p,r){
 function lineup82(t){
  const pool=S.teams[t].slice().sort(byOV),roles=new Map(),hard=p=>p.plan?.level==='pick'&&t===S.team;
  const wanted=p=>p.plan?.role,slots=[...field82,'SP','SP','SP','SP','SP','CL',...Array(7).fill('RP')],selected=[];
- for(let forced of [true,false])for(let [i,r] of slots.entries()){
+ // Reserve explicit assignments, then fill eligible positions before emergency coverage.
+ for(let pass of ['pick','normal','cover'])for(let [i,r] of slots.entries()){
   if(selected[i])continue;
   let best,score=-Infinity;
   for(let p of pool){
    if(P(p)!==pitch82.includes(r)||roles.has(p))continue;
-   if(forced&&(!hard(p)||wanted(p)!==r))continue;
+   if(pass==='pick'&&(!hard(p)||wanted(p)!==r))continue;
    let penalty=cost82(p,r),request=t===S.team&&wanted(p)===r;
-   let s=p.ov-penalty+(request?8:0)-(penalty&&!request?8:0)-(r==='DH'?0:p.pos==='DH'?8:0);
-   if(!forced&&p.plan&&t===S.team&&!request&&slots.includes(wanted(p))&&slots.indexOf(wanted(p))>i)s-=11;
+   if(pass==='normal'){
+    if(r==='C'&&p.pos!=='C')continue;
+    if(!P(p)&&!natural82(p,r)&&penalty&&!request)continue;
+    if(r==='SP'&&p.pos!=='SP'&&!request&&pool.some(q=>q.pos==='SP'&&!roles.has(q)))continue;
+   }
+   let s=p.ov-penalty+(request?8:0)-(penalty&&!request?8:0);
+   if(r==='DH'&&p.pos==='DH')s+=6;
+   if(r!=='DH'&&p.pos==='DH'&&!request)s-=18;
+   if(pass==='cover'&&p.pos==='1B'&&r!=='1B')s-=12;
+   if(pass!=='pick'&&p.plan&&t===S.team&&!request&&slots.includes(wanted(p))&&slots.indexOf(wanted(p))>i)s-=11;
    if(s>score){score=s;best=p}
   }
   if(best){roles.set(best,r);selected[i]=best}

@@ -1,19 +1,81 @@
 function jerseyHTML(t,n,year=S?.y||yr,name=""){let col=TEAMCOL[t]||'#334155',word=teamWord(t,year),num=Number.isInteger(n)?n:'–';return '<div class="jersey-wrap" style="--jersey:'+col+'"><div class="jersey-fallback"><small>'+esc(word)+'</small><b>'+num+'</b></div><canvas class="jersey-canvas" width="540" height="540" data-name="'+esc(name||'')+'" data-color="'+col+'" data-word="'+esc(word)+'" data-num="'+num+'" aria-label="'+esc(word)+' '+num+'번 3D 유니폼"></canvas></div>'}
 /* Actual extruded jersey geometry, texture and directional lighting. No external JS dependency. */
-function initJersey(c){if(c.dataset.ready)return;c.dataset.ready='1';let gl;try{gl=c.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false})}catch(e){}let texCanvas=fabric82(c);
+function initJersey(c){
+ if(c.dataset.ready)return;
+ c.dataset.ready='1';
+ const wrap=c.parentElement, flip=document.createElement('button');
+ const {name,word,num}=c.dataset;
+ const desc=[word,name,num==='–'?'등번호 미정':num+'번'].filter(Boolean).join(' · ');
+ flip.type='button';
+ flip.style.cssText='position:absolute;right:0;bottom:0;z-index:1;min-height:24px;margin:0;padding:3px 6px;border:1px solid #ffffff99;border-radius:12px;background:#132541;color:white;font:600 11px/1.2 sans-serif;white-space:nowrap';
+ wrap.append(flip);
+ wrap.querySelector('.jersey-fallback').setAttribute('aria-hidden','true');
+ let back,gl;
+ function sideLabel(rear){
+  if(back===rear)return;
+  back=rear;
+  const action=rear?'앞면':'뒷면';
+  flip.textContent='↻ '+action;
+  flip.title=action+' 보기';
+  flip.setAttribute('aria-label',desc+' 유니폼 '+action+' 보기');
+  c.setAttribute('aria-label',desc+' 유니폼 '+(rear?'뒷면':'앞면'));
+ }
+ sideLabel(false);
+ try{gl=c.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false})}catch(e){}
+ let texCanvas=fabric82(c);
  const pts=[[0,.757],[.093,.78],[.195,.92],[.245,.89],[.45,.82],[.66,.737],[.743,.655],[.946,.228],[.932,.19],[.659,.055],[.626,.066],[.53,.245],[.516,-.12],[.552,-.735],[.537,-.787],[.40,-.829],[.23,-.879],[0,-.893]];
  pts.push(...pts.slice(1,-1).reverse().map(([x,y])=>[-x,y]));
  function flat(){
- let v=document.createElement('canvas');v.width=v.height=512;v.className='jersey-canvas';v.dataset.ready='1';v.setAttribute('aria-label',c.getAttribute('aria-label'));
+ let v=c.cloneNode(false);v.width=v.height=512;v.style.touchAction='pan-y pinch-zoom';v.style.cursor='pointer';
+ v.title='누르면 앞뒤 전환';
  let k=v.getContext('2d');k.beginPath();for(let [x,y] of pts)k.lineTo((x+1)*256,(1-y)*256);k.closePath();k.clip();
- let back=false;function paint(){k.drawImage(texCanvas,back?1024:0,0,1024,1024,0,0,512,512)}
- v.onclick=()=>{back=!back;paint()};paint();c.parentElement.querySelector('.jersey-fallback').hidden=true;c.replaceWith(v)
+ function paint(){k.drawImage(texCanvas,back?1024:0,0,1024,1024,0,0,512,512)}
+ v.onclick=flip.onclick=()=>{sideLabel(!back);paint()};
+ paint();wrap.querySelector('.jersey-fallback').style.display='none';c.replaceWith(v);c=v
  }
  if(!gl)return flat();
-const vs='attribute vec3 a;attribute vec3 n;attribute vec2 u;uniform float r;varying vec2 v;varying float l;void main(){float s=sin(r),c=cos(r);vec3 p=vec3(c*a.x+s*a.z,a.y,-s*a.x+c*a.z);vec3 nn=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);float pitch=-.13;vec3 q=vec3(p.x,cos(pitch)*p.y-sin(pitch)*p.z,sin(pitch)*p.y+cos(pitch)*p.z);gl_Position=vec4(q.xy*.99,-q.z*.42,1.);v=u;l=.64+.45*max(0.,dot(normalize(nn),normalize(vec3(-.35,.8,.95))));}';
+const vs=`attribute vec3 a,n;
+attribute vec2 u;
+uniform float r;
+varying vec2 v;
+varying float l;
+void main(){
+ float s=sin(r),c=cos(r);
+ vec3 p=vec3(c*a.x+s*a.z,a.y,-s*a.x+c*a.z);
+ vec3 nn=normalize(vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z));
+ float pitch=-.13;
+ vec3 q=vec3(p.x,cos(pitch)*p.y-sin(pitch)*p.z,sin(pitch)*p.y+cos(pitch)*p.z);
+ gl_Position=vec4(q.xy*.99,-q.z*.42,1.);
+ v=u;
+ float key=max(0.,dot(nn,normalize(vec3(-.62,.66,1.))));
+ float fill=max(0.,dot(nn,normalize(vec3(.8,.3,.55))));
+ l=.60+.43*key+.10*fill;
+}`;
 const fs='precision mediump float;uniform sampler2D t;varying vec2 v;varying float l;void main(){vec4 tex=texture2D(t,v);gl_FragColor=vec4(tex.rgb*l,1.);}';
 function shader(kind,src){let s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
-try{let pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
+let frame,pr,tex,buf,watch;
+function release(){
+ watch?.disconnect();
+ cancelAnimationFrame(frame);
+ c.removeEventListener('webglcontextlost',lost);
+ if(!gl.isContextLost()){
+  gl.useProgram(null);
+  if(buf)gl.deleteBuffer(buf);
+  if(tex)gl.deleteTexture(tex);
+  if(pr)gl.deleteProgram(pr);
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+ }
+}
+function lost(){release();if(c.isConnected)flat()}
+try{
+ c.addEventListener('webglcontextlost',lost);
+ pr=gl.createProgram();
+ for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+  const sh=shader(type,source);gl.attachShader(pr,sh);gl.deleteShader(sh)
+ }
+ gl.linkProgram(pr);
+ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){lost();return}
+ gl.useProgram(pr);
 // Ear clipping triangulates the concave outline including collar and sleeves.
 let area=pts.reduce((s,p,i)=>{let q=pts[(i+1)%pts.length];return s+p[0]*q[1]-q[0]*p[1]},0),order=Array.from({length:pts.length},(_,i)=>area>0?i:pts.length-1-i),tris=[];
 const cross=(a,b,d)=>(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
@@ -25,19 +87,56 @@ function mesh(a,b,d,depth){
  const mid=(x,y)=>[(x[0]+y[0])/2,(x[1]+y[1])/2]
  if(depth){let u=mid(a,b),v=mid(b,d),w=mid(d,a);for(let f of [[a,u,w],[u,b,v],[v,w,u],[w,v,d]])mesh(...f,depth-1);return}
  for(let side of [1,-1])for(let p of [a,b,d]){
- let [x,y]=p,fold=26*x+y*y*3+y, z=zz(p)+.015*Math.cos(fold)+.009*Math.sin(48*x-y*2)
- vert(p,side*z,[.78*x+.25*Math.sin(fold)-.12*Math.cos(48*x-y*2),.04+.08*Math.cos(fold),side],side<0)
+ let [x,y]=p,fold=22*x+5*x*y+2*y*y,crease=43*x-4*y+Math.sin(5*y);
+ let drape=.45+.55*Math.min(1,Math.abs(x)*1.6+Math.max(0,-y));
+ let z=zz(p)+drape*(.014*Math.cos(fold)+.005*Math.sin(crease));
+ vert(p,side*z,[.78*x+drape*(.31*Math.sin(fold)-.15*Math.cos(crease)),.04+.07*Math.cos(fold),side],side<0)
  }}
 for(let tri of tris)mesh(...tri.map(i=>pts[i]),4)
 
 for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length],dx=q[0]-p[0],dy=q[1]-p[1],N=[dy,-dx,0];for(let [x,z] of [[p,zz(p)],[q,zz(q)],[q,-zz(q)],[p,zz(p)],[q,-zz(q)],[p,-zz(p)]])vert(x,z,N)}
-let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texCanvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);for(let [key,n,off] of [['a',3,0],['n',3,12],['u',2,24]]){let loc=gl.getAttribLocation(pr,key);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,32,off)}let angle=gl.getUniformLocation(pr,'r');gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.viewport(0,0,c.width,c.height);c.parentElement.classList.add('is3d');let rot=-.18,drag=false,last=0,start=performance.now(),manual=false;
-function paint(){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(angle,rot);gl.drawArrays(gl.TRIANGLES,0,V.length/8)}
-function animate(t){if(!c.isConnected){gl.getExtension('WEBGL_lose_context')?.loseContext();return}if(!manual){rot=-.18+Math.sin((t-start)/1800)*.34;paint();if(t-start<4800)requestAnimationFrame(animate)}}
-paint();if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(animate);
-let down=0;c.addEventListener('pointerdown',e=>{down=e.clientX;drag=true;manual=true;last=e.clientX;c.setPointerCapture?.(e.pointerId)});c.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-last)*.018;last=e.clientX;paint()});c.addEventListener('pointerup',e=>{drag=false;if(Math.abs(e.clientX-down)<5){rot=Math.cos(rot)>0?Math.PI-.14:-.14;paint()}});c.addEventListener('pointercancel',()=>drag=false);
-}catch(e){console.warn('3D jersey fallback',e);flat()}}
+tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texCanvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);for(let [key,n,off] of [['a',3,0],['n',3,12],['u',2,24]]){let loc=gl.getAttribLocation(pr,key);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,32,off)}let angle=gl.getUniformLocation(pr,'r');gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.viewport(0,0,c.width,c.height);c.parentElement.classList.add('is3d');
+let rot=-.18,drag=false,last=0,start=performance.now(),down=0;
+const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function paint(){
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform1f(angle,rot);
+ gl.drawArrays(gl.TRIANGLES,0,V.length/8);
+ sideLabel(Math.cos(rot)<0)
+}
+function animate(t){
+ if(reduced?.matches||!c.isConnected)return;
+ rot=-.18+Math.sin((t-start)/1800)*.34;
+ paint();
+ if(t-start<4800)frame=requestAnimationFrame(animate)
+}
+watch=new MutationObserver(()=>{if(!c.isConnected)release()});
+watch.observe(document.documentElement,{childList:true,subtree:true});
+paint();
+if(!reduced?.matches)frame=requestAnimationFrame(animate);
+flip.onclick=()=>{
+ cancelAnimationFrame(frame);
+ rot=back?-.14:Math.PI-.14;
+ paint()
+};
+c.style.touchAction='pan-y pinch-zoom';
+c.title='누르면 앞뒤 전환 · 좌우로 끌면 회전';
+c.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ cancelAnimationFrame(frame);
+ down=last=e.clientX;drag=true;c.setPointerCapture?.(e.pointerId)
+});
+c.addEventListener('pointermove',e=>{
+ if(!drag||!e.isPrimary)return;
+ rot+=(e.clientX-last)*.018;last=e.clientX;paint()
+});
+c.addEventListener('pointerup',e=>{
+ if(!drag||!e.isPrimary)return;
+ drag=false;if(Math.abs(e.clientX-down)<5)flip.click()
+});
+c.addEventListener('pointercancel',()=>drag=false);
+}catch(e){console.warn('3D jersey fallback',e);lost()}}
 function fabric82(c){
  const cv=document.createElement('canvas');cv.width=2048;cv.height=1024;
  const g=cv.getContext('2d'),{word,num,name}=c.dataset;
@@ -97,10 +196,10 @@ function fabric82(c){
    g.fillStyle='#1b365d';g.fillRect(163,402,46,24);g.fillStyle='#efc887';g.fillRect(167,406,38,3);
    g.font='bold 10px Arial';g.fillStyle='#fff';g.fillText('PRO',173,421)
   }
-  for(let j=0;j<8;j++){
-   let x=133+j*34;
-   let f=g.createLinearGradient(x,0,x+38,0);f.addColorStop(0,'#0a215400');f.addColorStop(.48,'#0a21541b');f.addColorStop(1,'#ffffff00');
-   path('M'+x+' 478l14 -215 22 215Z',f)
+  for(let [x,y,dx,w] of [[138,238,16,31],[169,275,22,44],[219,320,-8,23],[286,291,11,30],[342,255,-23,41],[369,199,-13,24]]){
+   let f=g.createLinearGradient(x,480,x+w,480-dx*w/(480-y));
+   f.addColorStop(0,'#0a215400');f.addColorStop(.42,'#0a215422');f.addColorStop(.78,'#ffffff54');f.addColorStop(1,'#ffffff00');
+   path('M'+x+' 480 Q'+(x+dx)+' 365 '+(x+dx+w/2)+' '+y+' Q'+(x+w+dx)+' 395 '+(x+w)+' 480Z',f)
   }
   g.restore()
  }

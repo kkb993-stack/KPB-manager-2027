@@ -26,7 +26,11 @@ function initial(){
   let r=z[4].filter(r=>r[0]===yr-1).sort((a,b)=>b[3]-a[3])[0];if(!r)continue;
   let p=fromDB(z,r),id=r[1]==='HD'&&yr===2008?'WO':r[1];if(!S.teams[id])continue;
   S.used.push(p.id);
-  if(p.foreign){p.status='free';p.stint=1;reserve82(p,id);S.foreignFree.push(p)}
+  // The 2025 injury replacement and the 2026 Asian quota candidate are the same player.
+  if(yr===2026&&p.id==='55348'){
+   Object.assign(p,{name:asiaPool[0],asia:true,origin:'아시아',status:'free',age:29,ageEstimated:false,oldTeam:null,usd:20,ov:76,pot:84});
+   S.foreignFree.push(p)
+  }else if(p.foreign){p.status='free';p.stint=1;reserve82(p,id);S.foreignFree.push(p)}
   else S.teams[id].push(p)
  }
  for(let t of ids())if(!S.teams[t].length)expand(t);
@@ -45,11 +49,16 @@ function initial(){
  enterWinter();log(nm(sel)+' 단장 취임');save()
 }
 function expand(t){
- let used=new Set(all().map(p=>p.id));
+ let used=new Set(all().flatMap(p=>[p.id,p.sourceId].filter(Boolean)));
  for(let z of people){
   let r=z[4].find(r=>r[0]===S.y&&r[1]===t);
   if(!r||z[3]||used.has(z[0])||classes[S.y]?.some(q=>q[5]===z[0]))continue;
-  let p=fromDB(z,r);S.teams[t].push(p);S.used.push(p.id)
+  // The expansion roster identifies entrants only. Never use that season's performance.
+  const prior=z[4].filter(q=>q[0]<S.y).sort((a,b)=>b[0]-a[0]||b[3]-a[3])[0];
+  const seed=prior||[S.y-1,t,r[2],rand(50,63)];
+  let p=fromDB(z,seed);
+  p.pos=r[2];p.oldTeam=t;p.stay=0;
+  S.teams[t].push(p);S.used.push(p.id);used.add(p.id)
  }
  // Keep start-up teams competitive when historical players are already under contract.
  for(let x of ids().filter(x=>x!==t)){
@@ -60,7 +69,7 @@ function expand(t){
 function transfer(p,from,to){
  S.teams[from]=S.teams[from].filter(q=>q.id!==p.id);delete p.plan;p.stay=0;p.moved=true;p.jersey=null;S.teams[to].push(p)
 }
-const college=p=>/대$/.test(p.school||''),fullCollege=p=>college(p)&&!/과학|과기|강릉영동|신안산|동원대|연성대|여주대|유원대학/.test(p.school);
+const college=p=>p.college83??/대$/.test(p.school||''),fullCollege=p=>college(p)&&!/과학|과기|강릉영동|신안산|동원대|연성대|여주대|유원대학/.test(p.school);
 function faNeeds(p){return p.faCount?4:(S.y>=2023?8:9)-(fullCollege(p)?1:0)}
 function listFA(id,p,group){
  S.teams[id]=S.teams[id].filter(q=>q.id!==p.id);
@@ -90,11 +99,83 @@ function autoFA(first=false){
 }
 function enterWinter(){
  S.signed={};S.fees={};S.attempts={};S.phase='off';S.draftCost=0;
+ // Entry ratings are estimates. A previously drafted or retired player keeps his career.
+ const returns={2007:['77463','채태인','SS','1B',25,61,82,'부산상고','d2001_87'],2021:['51817','추신수','SK','DH',39,84,84,'부산고','d2001_3']};
+ if(returns[S.y]){
+  const [id,name,t,pos,age,ov,pot,school,key]=returns[S.y];
+  if(S.teams[t]&&!S.used.includes(id)&&!S.used.includes(key)&&!all().some(p=>p.id===key||p.id===id||p.sourceId===id)){
+   const p=person(id,name,pos,age,ov,pot);
+   Object.assign(p,{school,origin:'해외 복귀',ageEstimated:false,oldTeam:t});
+   S.teams[t].push(p);S.used.push(id);log(name+' · '+short(t)+' 입단')
+  }
+ }
  undrafted82();S.approved=S.free.filter(p=>p.oldTeam&&p.marketYear===S.y).length;S.bids={};S.talks={};setQuota();prepareMarket();
  statePlus();makeDraft();autoPick();log(S.y+' 스토브리그 개막')
 }
+// Keep save IDs stable. A selection, a signing and a later KBO debut can be different events.
+const events83={
+ d2001_3:['추신수','부산고','51817','OF'],
+ d2001_8:['김희걸','포철공고','71851'],
+ d2001_9:['이대호','경남고','71564','1B'],
+ d2001_19:['이승화','부산상고','71565'],
+ d2001_87:['채태인','부산상고','77463','1B'],
+ d2026_10:['김지석','인천고','56326'],
+ d2026_14:['김요셉','세광고','56846'],
+ d2026_84:['김태현','광주진흥고','56809']
+};
+function identify83(p){
+ if(p.replay||p.status==='retired')return p;
+ const y=p.draftYear||p.classYear;
+ // Two old careers used the other Kim Jae-hyun's key. Never move their saved records.
+ if(p.name==='김재현'&&p.id==='62332'&&y===2006&&p.school==='원주고')p.sourceId='76869';
+ if(p.name==='김재현'&&p.id==='76869'&&y===2012&&p.school==='대전고')p.sourceId='62332';
+ if(p.id==='77759'&&y===2011&&p.school==='중앙고')return p;
+ const e=events83[p.id];
+ if(e&&e[0]===p.name&&e[1]===p.school)p.sourceId=e[2];
+ const id=p.sourceId||p.id;
+ const birth=birth83[id]||bio82[id]?.[0]||
+  ({'56326':2007,'56846':2007,'56809':2007})[id]||
+  (p.id==='d2027_45'&&p.name==='최지만'?1991:0);
+ if(birth){p.age=S.y-birth;p.ageEstimated=false}
+ return p
+}
+// Ratings below are estimates of amateur tools, not later professional results.
+function pathways83(p){
+ const e=events83[p.id];
+ if(!e?.[3]||p.sourceId!==e[2]||p.draftYear||p.history.length)return;
+ const outfield=e[3]==='OF';
+ p.paths83=['SP',e[3]];
+ p.pos=outfield?'OF':'SP';
+ p.bat83=outfield?{contact:5,slug:2,eye:8,speed:6,field:1,durability:80}:
+  {contact:4,slug:7,eye:2,speed:-6,field:-2,durability:75};
+ if(outfield)p.amateur83=p.bat83
+}
+function roleAtDraft83(p,t,choice){
+ if(!p.paths83)return;
+ const [arm,bat]=p.paths83;
+ if(!p.paths83.includes(choice)){
+  const depth=chart(t),need=r=>needValue(depth,{pos:r});
+  choice=need(bat)+(p.pos===bat?4:0)+rand(-4,4)>=need(arm)?bat:arm
+ }
+ p.pos=choice;
+ if(choice===bat)p.amateur83=p.bat83;else delete p.amateur83;
+ p.entryRole83=choice;
+ delete p.bat83;delete p.paths83
+}
+function restoreIdentity83(){
+ for(const p of all())identify83(p);
+ for(const p of draft().players){
+  const [y,i]=/^d(\d{4})_(\d+)$/.exec(p.id)?.slice(1)||[];
+  const row=classes[y]?.[i];
+  if(row&&+y===S.y&&+y>=2026&&!p.replay&&!p.history.length){
+   p.name=row[0];p.pos=row[1];p.school=row[2]
+  }
+  identify83(p);
+  if(!p.paths83)pathways83(p)
+ }
+}
 function makeDraft(){
- const y=S.y,used=new Set(all().map(p=>p.id));
+ const y=S.y,used=new Set(all().flatMap(p=>[p.id,p.sourceId].filter(Boolean)));
  let entries=classes[y]||[];
  if(y>2027&&S.replay){
   const year=2001+(y-2028)%27;
@@ -109,14 +190,26 @@ function makeDraft(){
  order=order.filter(t=>S.teams[t]);for(let t of ids())if(!order.includes(t))order.unshift(t);
  let players=[];
  for(let [i,[name,pos,school,r,t,key]] of entries.entries()){
-  if(y<=2027&&key&&(used.has(key)||master.get(key)?.[3]))continue;
   let id=y>2027?'re'+y+'_'+i:key||'d'+y+'_'+i;
+  const legacyKim=y===2012&&key==='62332'&&all().some(p=>p.id==='62332'&&p.sourceId==='76869');
+  if(legacyKim)id='d2012_71';
+  if(y<=2027&&(used.has(id)||used.has(events83[id]?.[2])||master.get(id)?.[3]))continue;
   const college=/대$/.test(school),early=r<=1,polished=rand(1,100)<=(early?18:3);
   let ov=clamp(Math.round(57-r*.68+(college?3:0)+rand(-5,5)+rand(-3,3)+(polished?12:0)),41,75);
   let pot=clamp(Math.round(Math.max(ov+4,80-r*1.24+rand(-11,11)+rand(-4,4))),ov,98);
   let p=source82(person(id,name,pos,college?23:19,ov,pot));
   p.classYear=y>2027?Number(Object.keys(classes).find(k=>classes[k].includes(entries[i]))):y;
-  p.uncertainty=rand(4,11);p.school=school;p.replay=y>2027;p.ageEstimated=!bio82[id];p.salary=.3;p.scout=clamp(pot+rand(-p.uncertainty,p.uncertainty),50,99);p.grade=p.scout>=90?'S':p.scout>=83?'A':p.scout>=74?'B':'C';p.local=r===0?t:null;players.push(p);used.add(id)
+  p.uncertainty=rand(4,11);p.school=school;p.replay=y>2027;p.ageEstimated=!bio82[id];p.salary=.3;
+  if(legacyKim)p.sourceId=key;
+  identify83(p);pathways83(p);
+  if(p.id==='d2026_44')p.college83=false;
+  if(p.age>=30&&!p.replay){
+   p.ov=clamp(ov+rand(10,20),58,84);p.pot=Math.min(94,p.ov+rand(0,5))
+  }else if(r===0||r===1||p.paths83){
+   // Give early picks a wider major-league ceiling, without preselecting successes.
+   p.pot=clamp(pot+(r===0?5:3)+(p.paths83?4:0),p.ov,99)
+  }
+  p.scout=clamp(p.pot+rand(-p.uncertainty,p.uncertainty),50,99);p.grade=p.scout>=90?'S':p.scout>=83?'A':p.scout>=74?'B':'C';p.local=r===0?t:null;players.push(p);used.add(id);if(p.sourceId)used.add(p.sourceId)
  }
  players.sort((a,b)=>b.scout-a.scout||byOV(a,b));
  let queue=[],regional=S.era&&entries.some(x=>x[3]===0)&&y<=2022;
@@ -124,10 +217,19 @@ function makeDraft(){
  let rounds=y>=2023?11:y<2003?12:y<=2009?9:10;
  for(let r=1;r<=rounds;r++){
   let line=[...order];
+  if(regional&&y===2001){
+   if(r===1)line.unshift('SK','SK');
+   if(r%2===0)line.reverse()
+  }
   if(!S.era&&r===rounds&&queue.length>=players.length)break;
   for(let t of line)queue.push([t,r])
  }
- if(y===2027&&S.startYear===2027){let deal=queue.find(q=>q[1]===3&&q[0]==='SS');if(deal)deal[0]='NC'}
+ // Only transfer picks already dealt when this career began.
+ const trades=y===2026&&S.startYear===2026?[[1,'HT','WO'],[4,'HT','WO'],[3,'HH','NC'],[4,'SK','NC']]:
+  y===2027&&S.startYear>=2026?[[3,'SS','NC']]:[];
+ for(const [round,from,to] of trades){
+  const deal=queue.find(([t,r])=>r===round&&t===from);if(deal)deal[0]=to
+ }
  for(let t of order)if(S.streak[t]>=3){
   let i=queue.findIndex(q=>q[0]===t&&q[1]===1);if(i>=0)queue.splice(i+9,0,...queue.splice(i,1))
  }
@@ -143,8 +245,8 @@ function candidates(){
  if(num<=need.length&&!need.includes(id))return d.players.filter(p=>!college(p));
  return d.players
 }
-function selectPlayer(p){
- let d=draft(),[t,r]=turn();p.draftYear=S.y;p.draftRound=r;p.draftNo=d.pick+1;
+function selectPlayer(p,choice){
+ let d=draft(),[t,r]=turn();roleAtDraft83(p,t,choice);p.draftYear=S.y;p.draftRound=r;p.draftNo=d.pick+1;
  d.players.splice(d.players.indexOf(p),1);S.teams[t].push(p);S.used.push(p.id);
  d.history.push({id:p.id,name:p.name,team:t,pos:p.pos,round:r,no:++d.pick,grade:p.grade,college:college(p)});
  if(t===S.team){S.draftCost+=Math.max(.3,3/Math.max(1,r));log((r?r+'R':'1차')+' '+p.name+' 지명')}
@@ -159,10 +261,10 @@ function autoPick(){
  }
  assignNumbers()
 }
-function take(id){
+function take(id,choice){
  if(S.pending||S.phase!=='off'||draft().done||turn()?.[0]!==S.team)return;
  let p=candidates().find(x=>x.id===id);if(!p)return;
- selectPlayer(p);autoPick();save();return p
+ selectPlayer(p,choice);autoPick();save();return p
 }
 function finances(t=S.team){
  let a=S.teams[t],pay=sum(a,p=>p.salary),cap=S.y<2023?0:S.y<=2024?114.2638:S.y===2025?137.1165:S.y===2026?143.9723:S.y===2027?151.1709:158.7294;
@@ -186,6 +288,7 @@ function foreigners(){
  }
  if(S.y>=2026&&S.y<=2027&&!held.has('castro26'))pool.push({...person('castro26','카스트로','OF',S.y-1999,78,87,true),origin:'KBO'});
  if(S.y>=2026&&S.y<=2027)asiaPool.forEach((n,i)=>{
+  if(i===0&&held.has('55348'))return;
   if(!held.has('aq'+i))pool.push({...person('aq'+i,n,['SP','SP','SP','RP','RP','RP','SP','IF','RP','SP'][i],[29,25,33,27,26,26,28,26,32,27][i]+S.y-2026,[76,73,72,72,68,71,70,70,72,73][i],84,true),asia:true,origin:'아시아',usd:[20,10,20,18,13,12,15,15,20,13][i]})
  });
  replayImports82(pool);return pool.filter(p=>!p.asia||S.y>=2026).map(p=>{if(S.attempts[p.id]?.usd)p.usd=S.attempts[p.id].usd;return p}).sort(byOV)
@@ -203,6 +306,7 @@ function charge(p,t,player=false){return p.foreign||!p.oldTeam||p.oldTeam===t||!
 function protectable(t){return S.teams[t].filter(x=>!x.foreign&&x.draftYear!==S.y&&x.signedYear!==S.y&&x.compYear!==S.y).sort((x,y)=>(y.ov+.35*y.pot)-(x.ov+.35*x.pot))}
 const asking=(p,t=S.team)=>p.foreign?Math.min(dollars(p),p.asia?maxUSD(p,t):p.oldTeam===t||S.y<2019?350:100):p.ask||p.salary;
 function legal(p,t,price=asking(p,t)){
+ if(wellsConflict83(p))return '이미 등록된 선수';
  if(t===S.team&&S.talks?.[p.id]?.closed)return '협상 결렬';if(!Number.isFinite(price)||price<(p.foreign?1:.3))return '제시액을 확인해 주세요';
  if(p.foreign){
   if(p.passed82===S.y&&p.noReturn===t)return '재계약 협상 종료';
@@ -217,7 +321,12 @@ function legal(p,t,price=asking(p,t)){
  if(finances(t).cash+.001<(p.foreign?price*.13:price)+charge(p,t))return '예산 부족';
  return ''
 }
+function wellsConflict83(p){
+ const other=p.id==='aq0'?'55348':p.id==='55348'?'aq0':null;
+ return other&&ids().some(id=>S.teams[id].some(q=>q.id===other))
+}
 function contract(p,t,price,years,protectedIds=[]){
+ if(wellsConflict83(p))throw Error('이미 등록된 선수');
  if(p.group&&!p.foreign&&p.oldTeam&&p.oldTeam!==t&&(S.signed[t]||0)>=S.quota)throw Error('외부 FA 한도 도달');
  if(!p.foreign&&!S.free.some(q=>q.id===p.id)||all().some(q=>q.id===p.id&&ids().some(id=>S.teams[id].includes(q))))throw Error('이미 등록된 선수');let from=p.oldTeam,external=from&&from!==t,comp=null,fee=0;
  if(p.foreign){
@@ -246,7 +355,12 @@ function contract(p,t,price,years,protectedIds=[]){
 function rivals(manual=false){
  settleForeign82();let news=[],pool=foreigners(),others=ids().filter(x=>x!==S.team);
  for(let p of [...S.free].sort(byOV)){
-  let t=others.filter(t=>S.teams[t].length<(p.group?70:57)&&!legal(p,t)).sort((x,y)=>(y===p.oldTeam?55:0)-(x===p.oldTeam?55:0)+finances(y).cash-finances(x).cash)[0];
+  // Developmental players with no service must not shut down every AI bid after a few drafts.
+  let t=others.filter(t=>{
+   const roster=S.teams[t];
+   const room=p.group?roster.filter(x=>!(x.draftYear>=S.y-2&&!x.service)).length<70:roster.length<57;
+   return room&&!legal(p,t)
+  }).sort((x,y)=>(y===p.oldTeam?55:0)-(x===p.oldTeam?55:0)+finances(y).cash-finances(x).cash)[0];
   if(t){let bid=S.bids?.[p.id];if(bid&&!legal(p,bid.t,bid.price))t=bid.t;else bid=null;let res=contract(p,t,bid?.price??asking(p,t),bid?.years??rand(1,4),manual&&p.oldTeam===S.team?"cash":[]);if(res.from===S.team)news.push(res)}
  }
  for(let i=0;i<5;i++)for(let t of others){
@@ -316,7 +430,7 @@ function fromDB([id,n,b,f,a],r){
  let position={'이재현':'SS','김영웅':'3B','디아즈':'1B','데이비슨':'1B','에레디아':'LF','레이예스':'RF','리베라토':'CF','케이브':'RF','플로리얼':'CF','페라자':'OF','문보경':'3B','문현빈':'LF','김도영':'3B','김주원':'SS','김혜성':'2B','박성한':'SS','김지찬':'CF','박민우':'2B','홍창기':'RF','강민호':'C','김형준':'C','김주성':'IF','안현민':'RF','최지훈':'CF','윤동희':'RF','김휘집':'SS','나승엽':'1B','한동희':'3B','이정후':'CF','송성문':'3B','안우진':'SP'};
  if(!P(p)&&position[n]&&position[n]!=='SP'&&y>=2021)p.pos=position[n];
  if(t==='SS'&&S.y===2026)p.jersey=({'구자욱':5,'원태인':18,'이재현':7,'김영웅':30,'강민호':47,'김지찬':58,'배찬승':55,'디아즈':0})[n];
- p.payHist=years.slice(-3).map(z=>salary(z[3]));return source82(p)
+ p.payHist=years.slice(-3).map(z=>salary(z[3]));return identify83(source82(p))
 }
 
 function prior82(years,ov){

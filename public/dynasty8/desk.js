@@ -111,11 +111,11 @@ function deskRows(kind){
  const header=fields.map(k=>btn(labels[k]+(key===k?(board.dir>0?' ↑':' ↓'):''),'order',k,'plain '+(key===k?'link':'')));
  if(!r)header.push('');
  return table(header,rows.map(p=>{
-  let reason=r||d?'':legal(p,S.team),detail=d?(p.school||'미상')+(bio82[p.id]?' · '+bio82[p.id][0]+'년생':''):r?clubs.get(p)+' · #'+(p.jersey??'–'):f?p.origin+(p.replay?' · 역대 '+p.classYear:''):p.group?value(p,'club')+' · '+p.group:'자유계약';
-  if(!fields.includes(key)&&!['club','school','group','pos'].includes(key))detail+=' · '+labels[key]+' '+(value(p,key)??'–');
+  let reason=r||d?'':legal(p,S.team),detail=d?(p.school||'미상')+' · '+p.age+'세'+(p.ageEstimated?' 추정':''):r?clubs.get(p)+' · #'+(p.jersey??'–'):f?p.origin+(p.replay?' · 역대 '+p.classYear:''):p.group?value(p,'club')+' · '+p.group:'자유계약';
+  if(!(d&&key==='age')&&!fields.includes(key)&&!['club','school','group','pos'].includes(key))detail+=' · '+labels[key]+' '+(value(p,key)??'–');
   let cells=[player({...p,name:(watched(p)?'★ ':'')+p.name},(p.plan?'◆ '+(p.plan.level==='pick'?'단장 픽':'추천')+' · ':'')+detail),'<b>'+p.ov+'</b>'];
   if(r)cells.push(ceiling82(p),p.age,fmt(p.salary)+'억',p.years+'년',p.last?fmt(p.last.war):'–');
-  else if(d)cells.push('<div class="range">'+grade(p.grade)+'<small>'+estimate(p).join('–')+'</small></div>',btn('지명','take',p.id,'faint smallBtn'));
+  else if(d)cells.push('<div class="range">'+grade(p.grade)+'<small>'+estimate(p).join('–')+'</small></div>',btn(p.paths83?'투타 선택':'지명','take',p.id,'faint smallBtn'));
   else cells.push(f?dollars(p):fmt(asking(p))+'억',btn(reason?(S.talks[p.id]?.closed?'결렬':'제한'):S.talks[p.id]?.counter?'역제안':'협상','offer',p.id,'smallBtn '+(reason?'':'faint')));
   return tr(cells,comparison.some(q=>q.id===p.id))
  }),'listTable')

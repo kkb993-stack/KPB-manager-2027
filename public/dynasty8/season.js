@@ -44,28 +44,54 @@ function prep(t){
 }
 function match(away,home,maxInning=11,keep=true){
  function initSide(t){
-  let hitters=t.b.slice(0,9),bench=t.b.slice(9,18);
-  for(let i=0;i<hitters.length&&bench.length;i++){
-    let b=hitters[i];if(unavailable(b,keep,false)||keep&&b.h.role==='C'&&Math.random()<.13){
-     let at=bench.findIndex(q=>natural82(q.x,b.h.role)&&!q.rest);
-     if(at<0){let alt=bench.filter(q=>q.x.pos!=='C');at=alt.length?bench.indexOf(pick(alt)):0}
-     hitters[i]=bench.splice(at,1)[0]
-    }
+  if(keep)for(let q of [...t.b,...t.p])if(q.rest)q.rest--;
+  function atRole(q,r){
+   let penalty=cost82(q.x,r);
+   return {...q,role:r,val:clamp(q.x.ov-penalty+q.h.swing,30,108)}
+  }
+  function recordRole(q,r){
+   let counts=q.h.roleGames??={};
+   counts[r]=(counts[r]||0)+1
+  }
+  let hitters=t.b.slice(0,9),bench=t.b.slice(9).filter(q=>!q.rest);
+  for(let [i,b] of hitters.entries()){
+   let r=b.h.role;
+   // Share starts only with a competitive reserve at this position.
+   const peer=bench.findIndex(q=>natural82(q.x,r)&&q.val>=b.val-9);
+   const rotate=keep&&peer>=0&&b.x.plan?.level!=='pick'&&Math.random()<clamp(.28-(b.val-69)*.011,.015,.34);
+   if(bench.length&&(unavailable(b,keep,false)||rotate||keep&&r==='C'&&Math.random()<.13)){
+    let at=rotate?peer:bench.findIndex(q=>natural82(q.x,r));
+    if(at<0)at=bench.findIndex(q=>q.x.pos!=='C'&&q.x.pos!=='DH');
+    b=bench.splice(Math.max(0,at),1)[0]
    }
+   hitters[i]=atRole(b,r);
+   if(keep)recordRole(b,r)
+  }
    hitters.sort((a,b)=>b.val-a.val);
    if(hitters.length>=4)hitters.splice(2,0,...hitters.splice(0,1));
   let starter=t.p[(t.st.w+t.st.l+t.st.d+(!keep?rand(0,4):0))%Math.min(5,t.p.length)]||t.p[0];
-  if(t.p.length>13&&unavailable(starter,keep,true))starter=pick(t.p.slice(13,17));
-  let outsBefore=starter?.h.outs||0,arm=starter,bat=0,used=new Set(),relief=t.p.slice(5,13).filter(q=>q!==starter),threshold=clamp(Math.round(5.4+((arm?.val||50)-70)*.055+(arm?.stamina||0)*.055+rand(-1,1)),4,8);
+  let reserve=t.p.slice(13).filter(q=>!q.rest);
+  let relief=t.p.slice(5,13).filter(q=>!q.rest);
+  if((reserve.length||relief.length)&&unavailable(starter,keep,true)){
+   starter=reserve.find(q=>q.x.pos==='SP')||reserve[0]||relief.at(-1)
+  }
+  relief=relief.filter(q=>q!==starter);
+  reserve=reserve.filter(q=>q!==starter);
+  if(starter)starter=atRole(starter,'SP');
+  let outsBefore=starter?.h.outs||0,arm=starter,bat=0,used=new Set(),threshold=clamp(Math.round(5.4+((arm?.val||50)-70)*.055+(arm?.stamina||0)*.055+rand(-1,1)),4,8);
   if(!arm)arm=starter={val:36,h:{}};
   if(!hitters.length)hitters=[{val:34,slug:0,legs:0,h:{}}];
-  if(keep){for(let b of hitters)b.h.g++;if(starter.x){arm.h.gs++;arm.h.g++}}
+  if(keep){for(let b of hitters)b.h.g++;if(starter.x){arm.h.gs++;arm.h.g++;recordRole(arm,'SP')}}
   used.add(arm);
-  return {outsBefore,defense:avg(hitters.filter(b=>b.h.role!=='DH').map(b=>b.val*.56+38+b.field)),runs:0,hit:()=>hitters[bat++%hitters.length],starter,get arm(){return arm},holds:[],change(i,lead){
+  return {outsBefore,defense:avg(hitters.filter(b=>b.role!=='DH').map(b=>b.val*.56+38+b.field)),runs:0,hit:()=>hitters[bat++%hitters.length],starter,get arm(){return arm},holds:[],change(i,lead){
    if(!relief.length||i<=threshold)return;
    let ready=relief.filter(p=>!used.has(p));if(!ready.length)return;
    let next=lead>0&&lead<=3&&i>=9?ready[0]:pick(ready.slice(1).length?ready.slice(1):ready);
-   arm=next;used.add(arm);if(keep)arm.h.g++;
+   used.add(next);
+   let r=next.h.role==='CL'?'CL':'RP';
+   if(reserve.length&&unavailable(next,keep,true))next=reserve.shift();
+   arm=atRole(next,r);
+   if(keep){arm.h.g++;recordRole(arm,r)}
    if(lead>0&&lead<=3)this.holds.push(arm)
   }}
  }
@@ -73,7 +99,10 @@ function match(away,home,maxInning=11,keep=true){
  function half(off,def,inn,bottom){
   def.change(inn,def.runs-off.runs);let arm=def.arm,p=arm.h,outs=0,bases=[null,null,null];
   while(outs<3){
-   let bat=off.hit(),b=bat.h,z=Math.random(),diff=bat.val-arm.val,walk=clamp(.095+diff*.0009+(bat.eye-arm.control)*.001,.035,.168),hit=clamp(.239+(78-def.defense)*.0016+runEnv(S.y)+diff*.0021+(bat.contact-arm.stuff)*.0007,.12,.39);
+   let bat=off.hit(),b=bat.h,z=Math.random(),diff=bat.val-arm.val;
+   let walk=clamp(.095+diff*.0007+bat.eye*.00215-arm.control*.001,.03,.205);
+   // A walk removes an at-bat. Keep contact conditional on a non-walk.
+   let hit=clamp(.239+(78-def.defense)*.0016+runEnv(S.y)+diff*.0021+(bat.contact-arm.stuff)*.0007,.12,.39)*(1-walk)/.905;
    if(keep)b.pa++;
    let scored=[];
    if(z<walk){
@@ -82,7 +111,7 @@ function match(away,home,maxInning=11,keep=true){
    }else{
     if(keep)b.ab++;
     if(z<walk+hit){
-     let roll=Math.random(),hr=clamp(.08+(bat.val-69)*.005+bat.slug*.004-(arm.val-70)*.002-arm.movement*.0025,.01,.30);
+     let roll=Math.random(),hr=clamp(.072+runEnv(S.y)*.65+(bat.val-69)*.00285+bat.slug*.00565-(arm.val-70)*.002-arm.movement*.0025,.01,.32);
      let n=roll<hr?4:roll<hr+.016?3:roll<hr+.205?2:1;
      if(keep){b.h++;p.h++;b.tb+=n;if(n===4){p.hr++;b.hr++}}
      for(let j=2;j>=0;j--)if(bases[j]){
@@ -131,12 +160,17 @@ function match(away,home,maxInning=11,keep=true){
 function calculate(t){
  for(let p of S.teams[t]){
   let h=p.last;
+  if(h.roleGames){
+   h.role=Object.keys(h.roleGames).sort((a,b)=>h.roleGames[b]-h.roleGames[a])[0];
+   h.penalty=cost82(p,h.role)
+  }
   if(P(p)){
    h.ip=h.outs/3;h.era=27*h.er/(h.outs||1);h.wp=winRate(h);h.whip=(h.bb+h.h)/(h.ip||1);
    h.war=one(h.ip*(5.25-h.era)/82+.025*(h.sv+h.hold)+.009*(h.k-.8*h.ip))
   }else{
    h.avg=h.h/(h.ab||1);h.obp=(h.h+h.bb)/(h.pa||1);h.slg=h.tb/(h.ab||1);h.ops=h.obp+h.slg;
-   h.war=one((h.ops-.61)*h.pa/32+h.sb*.02+(['C','SS'].includes(h.role)?.65:0)*h.pa/500)
+   let premium=((h.roleGames?.C||0)+(h.roleGames?.SS||0))/(h.g||1);
+   h.war=one((h.ops-.61)*h.pa/32+h.sb*.02+.65*premium*h.pa/500)
   }
   let days=Math.min(160,Math.round(P(p)?Math.max(h.gs*6,h.g*3.8):h.g*1.65));
   let min=S.y<2006?150:145;

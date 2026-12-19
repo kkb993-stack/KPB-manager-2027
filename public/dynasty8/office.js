@@ -4,16 +4,60 @@ function stable(p,key){
  let h=2166136261;for(const c of p.id+'|'+key)h=Math.imul(h^c.charCodeAt(0),16777619);
  return h>>>0
 }
+// 2021 regular season BB. The six-column baseline does not include walks.
+const walks83={2021:{b51817:103}};
+function battingPrior83(p){
+ const start=S?.startYear||S?.career?.at(-1)?.y||S?.y;
+ if(!start||p.draftYear||p.replay||typeof baseline==='undefined')return null;
+ const key='b'+p.id;
+ let pa=0,hr=0,hits=0,ab=0,bb=0,bbPA=0,usage=0,weight=0;
+ for(let i=1;i<=3;i++){
+  let y=start-i,row=baseline[y]?.[key];
+  if(!row||!row[5])continue;
+  let [g,avg,power,h,,n]=row,w=[1,.55,.3][i-1];
+  pa+=n*w;hr+=power*w;usage+=w*clamp(g/games(y),0,1);weight+=w;
+  // Rounded AVG only identifies approximate AB. Non-AB includes HBP and sacrifices.
+  let atBats=avg>0?clamp(Math.round(h/avg),h,n):0;
+  if(atBats){hits+=h*w;ab+=atBats*w}
+  let known=walks83[y]?.[key];
+  if(known!=null){bb+=known*w;bbPA+=n*w}
+  else if(n>=80&&atBats){bb+=clamp(n-atBats-.034*n,.03*n,.17*n)*w*.55;bbPA+=n*w*.55}
+ }
+ if(!pa)return null;
+ return {
+  contact:clamp(Math.round(115*(hits-.268*ab)/(ab+160)),-12,12),
+  slug:clamp(Math.round(435*(hr-.024*pa)/(pa+150)),-12,20),
+  eye:clamp(Math.round(370*(bb-.095*bbPA)/(bbPA+160)),-16,26),
+  durability:clamp(Math.round(44+55*usage/weight),45,98)
+ }
+}
 function traits(p){
  let num=k=>stable(p,k)%21-10;
- return {durability:stable(p,'durability')%101,contact:num('contact'),eye:num('eye'),slug:num('power'),field:num('field'),speed:num('speed'),legs:clamp(7+num('speed')*.65+(p.ov-70)*.16,1,16),breaking:num('breaking'),movement:num('movement'),stamina:num('stamina')+(p.pos==='SP'?5:-5),control:num('control'),stuff:num('stuff')}
+ let t={durability:stable(p,'durability')%101,contact:num('contact'),eye:num('eye'),slug:num('power'),field:num('field'),speed:num('speed'),breaking:num('breaking'),movement:num('movement'),stamina:num('stamina')+(p.pos==='SP'?5:-5),control:num('control'),stuff:num('stuff')};
+ if(!P(p)){
+  let prior=battingPrior83(p);
+  if(prior)Object.assign(t,prior);
+  else{
+   // Unknown profiles use modest variation within this career.
+   let offset=k=>stable(p,(S?.salt||0)+'/'+k)%13-6;
+   t.contact=offset('contact');t.eye=offset('eye');t.slug=offset('power');t.durability=68+3*offset('health')
+  }
+  if(p.amateur83)for(let k of ['contact','slug','eye','speed','field','durability'])
+   if(Number.isFinite(p.amateur83[k]))t[k]=p.amateur83[k]
+ }
+ t.legs=clamp(7+t.speed*.65+((p.ov??70)-70)*.16,1,16);
+ return t
 }
 function unavailable(b,regular,pitch){
  if(!regular)return false;
- if(b.rest>0){b.rest--;return true}
+ if(b.rest>0)return true;
  let risk=(100-b.durability)/100;
- if(Math.random()<(pitch?.02:.009)*(.3+risk)){b.rest=pitch?rand(1,4):rand(4,21);b.h.injury=(b.h.injury||0)+b.rest+1;return true}
- return Math.random()<(pitch?.025+.20*risk:.058+.335*risk)
+ if(Math.random()<(pitch?.014:.008)*(.3+risk)){
+  b.rest=pitch?rand(5,20):rand(5,22);
+  b.h.injury=(b.h.injury||0)+b.rest;return true
+ }
+ let veteranRest=clamp(((b.x?.age||0)-33)*.021,0,.18);
+ return Math.random()<(pitch?.025+.14*risk:.022+.19*risk+veteranRest)
 }
 function runEnv(y){return ({2014:.016,2015:.009,2016:.012,2017:.01,2018:.013,2019:-.006,2021:-.004,2022:-.008,2023:.001,2024:.012,2025:-.012})[y]??0}
 // KBO FA approval announcements for the contract season. Other years use the save's market.

@@ -12,7 +12,7 @@ const refs=[
 ];
 const ctx=vm.createContext({console,refs,count,full:process.argv.includes('--full'),
  document:{getElementById:()=>({value:'audit'})}});
-for(const name of ['history','base','engine','season','baseline','office','league8'])
+for(const name of ['history','identity83','base','engine','season','baseline','office','league8'])
  vm.runInContext(read(name),ctx,{filename:name+'.js'});
 function audit(){
  const failures=[],queue=[],raw=Object.entries(classes).flatMap(([y,a])=>a.map(row=>[Number(y),...row]));
