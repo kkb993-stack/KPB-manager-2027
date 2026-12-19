@@ -41,6 +41,7 @@ function advanceRating(p){
  if(young&&Math.random()<.09){shiftTalent85(p,rand(-5,8));delta+=rand(1,4)}
  if(typeof careerGrowth86==='function')delta=careerGrowth86(p,h,delta);
  if(typeof adjustPath86==='function')delta=adjustPath86(p,delta,h);
+ if(S.data88)delta=emerge88(p,delta,h);
  return clamp(Math.round(p.ov+delta),40,p.pot)
 }
 function eligible8(p){
@@ -84,7 +85,8 @@ function lineup82(t){
  const sorted=S.teams[t].slice().sort((a,b)=>order(b)-order(a)||byOV(a,b));
  const pool=sorted.filter((p,i)=>order(p)>=0||sorted.slice(0,i).filter(q=>P(p)===P(q)).length<14);
  const wanted=p=>p.plan?.role,slots=[...field82,'SP','SP','SP','SP','SP','CL','SU','SU','MR','MR','MR','LR','LR'],selected=[];
- const battingEdge=new Map();
+ const battingEdge=new Map(),trust88=new Map();
+ if(S.data88)for(const p of pool)trust88.set(p,opportunity88(p));
  for(let p of pool)if(p.draftYear&&!P(p)){
   let q=traits(p);
   battingEdge.set(p,clamp((q.contact+q.slug+q.eye)/9,-1,3)+1.5*prospectTrust84(p,t))
@@ -107,6 +109,7 @@ function lineup82(t){
     }
    }
    let s=(typeof pathReady86==='function'?pathReady86(p,t):typeof moundReady86==='function'?moundReady86(p):p.ov)-penalty+(order(p)===1?2:0)+(request?8:0)-(penalty&&!request?8:0);
+   if(pass==='normal')s+=trust88.get(p)||0;
    if(P(p)&&pass!=='pick'&&typeof workloadFit87==='function')s+=workloadFit87(p,r,t);
    if(pass==='normal'&&!P(p))s+=(battingEdge.get(p)||0)+(p.pos===r?1:0);
    if(pass==='normal'&&!request&&typeof secondary87==='function'&&secondary87(p,r))s-=6;
@@ -143,7 +146,7 @@ function lineup82(t){
    queue=queue.filter(p=>p!==q);queue.push(out)
   }
   const bench=queue.filter(p=>order(p)>0);
-  queue=queue.filter(p=>order(p)<=0).sort(byOV);
+  queue=queue.filter(p=>order(p)<=0).sort((a,b)=>(trust88.get(b)||0)-(trust88.get(a)||0)+byOV(a,b));
   const select=predicate=>{
    const idx=queue.findIndex(predicate);
    if(idx>=0&&group.length+bench.length<14)bench.push(queue.splice(idx,1)[0])

@@ -26,6 +26,10 @@ function seedTalent85(p,source,round){
  const key=p.sourceId||p.id;
  let tier=historicalTalent85(p)?.[1]??null;
  const draw=(purpose,size)=>stable({id:key},'talent85/'+(S?.salt??0)+'/'+purpose)%size;
+ if(tier==null&&S?.data88&&(source==='undrafted'||source==='draft')&&p.age<=28){
+  const career=developmentPrior87({...p,draftYear:p.draftYear||S.y});
+  if(career?.weight>=.42)tier=career.weight>=1.08?-9:-8
+ }
  if(tier==null){
   if(source!=='draft'&&source!=='undrafted'){
    // Preserve current ability, including established players already above 94.

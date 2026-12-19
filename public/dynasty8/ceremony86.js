@@ -145,7 +145,7 @@ function careerMoment86(m,book){
 }
 function memoryLine86(m,book,archive=false){
  const {p,team,year,legend,rows}=m;
- const tag=legend?'영구결번 #'+legend.jersey:m.seasons?m.seasons+'시즌':'출장 기록 없음';
+ const tag=legend?'영구결번 #'+legend.jersey:p.past88?'취임 전 은퇴':m.seasons?m.seasons+'시즌':'출장 기록 없음';
  const position=esc(posLabels[p.pos]||p.pos||'');
  const replay=archive&&m.played&&p.id!=null?'<button type="button" class="tributeReplay86" data-memory86="'+esc(p.id)+'">은퇴 기념식 보기</button>':'';
  const stops=[];
@@ -158,7 +158,7 @@ function memoryLine86(m,book,archive=false){
   '<span><b>'+esc(tag)+'</b>'+(m.war!=null?'<small>WAR '+fmt(m.war)+'</small>':'')+'</span></summary>'+
   '<div class="memoryDetail86">'+
   (rows.length?'<p>'+m.first.y+(m.first.y!==year?'–'+year:'')+' · '+m.played+'경기　'+stops.join(' → ')+'</p>':'')+
-  careerMoment86(m,book)+(p.status==='retired'?'<div class="memoryLinks86">'+replay+btn('선수 기록 보기','profile',p.id,'plain')+'</div>':'')+'</div></details>'
+  (p.past88?lifetimeTable88(p):careerMoment86(m,book))+(p.status==='retired'?'<div class="memoryLinks86">'+replay+btn('선수 기록 보기','profile',p.id,'plain')+'</div>':'')+'</div></details>'
 }
 function farewellHero86(m,book){
  const {team,year,number,p,legend}=m;
@@ -173,6 +173,7 @@ function farewellHero86(m,book){
   '</div>'+(known?'<div class="shirt86">'+jerseyHTML(team,number,year,p.name)+'</div>':'')+'</div>'+
   '<div class="careerNumbers86"><span>시즌<b>'+m.seasons+'</b></span><span>경기<b>'+(m.played||'–')+'</b></span><span>누적 WAR<b>'+(m.war==null?'–':fmt(m.war))+'</b></span><small>게임 시작 이후 정규시즌 기준</small></div>'+
   '<div class="memoryDetail86">'+
+  (legend?.mark88?'<p>취임 전 '+legend.actualSeasons88+'시즌을 포함해 통산 '+esc(legend.mark88)+' 달성으로 헌액됐습니다.</p>':'')+lifetimeTable88(p)+
   (m.last?'<p>'+farewellStory86(m,book)+'</p>':'')+
   (legend?'<p>'+ceremonyClub86(team,year,true)+'의 '+number+'번이 영구결번으로 남습니다.</p>':'')+
   careerMoment86(m,book)+'</div>'
@@ -215,7 +216,7 @@ function retirementHall86(){
  }
  classes.sort((a,b)=>(b.year||0)-(a.year||0));
  return '<section class="retirementHall86"><header><div class="kicker86">CAREER ARCHIVE</div><h2>은퇴 선수 기록</h2>'+
-  '<p>'+(classes.length?'이 커리어의 정규시즌 기록입니다. 선수 이름을 누르면 기억에 남을 시즌을 볼 수 있습니다.':'아직 이 목록에 은퇴한 선수가 없습니다.')+'</p></header>'+
+  '<p>'+(classes.length?'선수 이름을 누르면 대표 시즌을 볼 수 있습니다. 취임 전 은퇴자는 확인된 KBO 기록을 표시합니다.':'아직 이 목록에 은퇴한 선수가 없습니다.')+'</p></header>'+
   classes.map(({year,players},i)=>'<details class="class86" data-class86="'+(year||'')+'" '+(!i?'open':'')+'><summary>'+
    (year?year+' 시즌':'은퇴 연도 미기록')+'<span>'+players.length+'명</span></summary>'+
    '<div class="memories86">'+(!i?retiredClass86(players,book):'')+'</div></details>').join('')+'</section>'

@@ -44,11 +44,12 @@ function trimClub86(t,priority){
  const score=p=>{
   const merit=publicRating85(p,t);
   const experience=clamp((p.last?.g||0)/15,0,5);
-  return p.ov+merit+(p.age<=25&&merit>=78?Math.min(9,(merit-p.ov)*.45):0)+experience
+  const future=S.data88?careerArc88(p):null;
+  return p.ov+merit+(future?Math.min(20,26*future.weight):0)+(p.age<=25&&merit>=78?Math.min(9,(merit-p.ov)*.45):0)+experience
  };
  for(const p of roster){
   depth.set(p,score(p));
-  if(p.locked===S.y||p.years>1||p.last?.pa>=150||p.last?.ip>=38||p.last?.g>=45||
+  if(S.data88&&p.age<=32&&careerArc88(p)?.window>=.36||p.locked===S.y||p.years>1||p.last?.pa>=150||p.last?.ip>=38||p.last?.g>=45||
     p.draftYear&&S.y-p.draftYear<=3||p.ov>=80||p.last?.war>=1||
     t===S.team&&(p.plan||priority.has(p)||S.watch.includes(p.id)))protectedIds.add(p)
  }
@@ -68,7 +69,12 @@ function trimClub86(t,priority){
 }
 function closeMarket86(manual,news,others){
  const depth=t=>S.teams[t].filter(x=>!(x.draftYear>=S.y-2&&!x.service)).length;
- const room=(t,p)=>S.teams[t].length<95&&(p.group||p.ov>=76?depth(t)<70:S.teams[t].length<55);
+ // Make at most one extra first-team tryout per club, subject to the
+ // ordinary budget and no immediate re-signing by the releasing club.
+ const seniorTrial=new Set();
+ const tryout=(t,p)=>S.data88&&!p.group&&!p.foreign&&p.age<=30&&p.ov>=55&&!seniorTrial.has(t)&&
+  S.teams[t].length<73&&depth(t)<56&&careerArc88(p)?.window>=.18;
+ const room=(t,p)=>S.teams[t].length<95&&(p.group||p.ov>=76?depth(t)<70:S.teams[t].length<55||tryout(t,p));
  // Process real FA rights before depth signings. Check bids at the actual closing balance.
  const candidates=S.free.slice().sort((a,b)=>Number(!!b.group)-Number(!!a.group)||byOV(a,b));
  for(const p of candidates){
@@ -92,6 +98,7 @@ function closeMarket86(manual,news,others){
    }
   }
   if(!t)continue;
+  if(!p.group&&p.ov<76&&S.teams[t].length>=55)seniorTrial.add(t);
   let a=executeFA87(p,t,structureFA87(p,t,price,years),manual&&p.oldTeam===S.team?'cash':[]);
   if(a.from===S.team&&p.deal.group)news.push(a)
  }

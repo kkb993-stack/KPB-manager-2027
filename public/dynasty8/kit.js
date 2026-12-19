@@ -48,13 +48,17 @@ function uniform84(){
  const smooth=(x)=>Math.exp(-x*x);
  function depth(x,y){
   let w=Math.abs(x);
-  let collar=smooth((y-.534-7.5*x*x)/.04)*smooth(x/.23);
+  let collar=smooth((y-.58-1.2*w)/.039)*smooth(x/.24);
   let fold=(.45+.55*Math.min(1,1.4*w+.85*Math.max(0,-y)));
-  let front=.06+.177*Math.max(0,1-3.34*x*x);
-  let armpit=.026*smooth((w-.48)/.16)*Math.sin(23*y-11*w)*smooth((y-.25)/.26);
-  let drape=.018*Math.cos(23*x+5*y*x+2.8*y*y)+.006*Math.sin(45*x-3*y+2*Math.sin(3*y));
-  let sleeve=.052*smooth((w-.717)/.19)*Math.sin(8*(y-.4*w+.18));
-  return front+fold*drape+armpit+sleeve+.014*collar+.008*smooth(x/.049)
+  // The lower half hangs free. Shoulder tension and the curved armholes
+  // produce diagonal folds while keeping the chest mark comparatively flat.
+  let front=.049+(.189-.037*smooth((y+.73)/.35))*Math.max(0,1-3.21*x*x);
+  const pivot=y+1.15*w-.652;
+  const armpit=.024*smooth((w-.462)/.135)*(smooth(pivot/.066)-.72*smooth((pivot+.09)/.071));
+  const crease=.018*smooth((w-.36)/.168)*Math.sin(20*y+12*w+2*x)*smooth((y+.37)/.24);
+  const drape=(.012*Math.cos(20*x+6*y*x+2.4*y*y)+.005*Math.sin(44*x-3*y+2*Math.sin(4*y)))*(.64+.37*smooth((y+.67)/.44));
+  const sleeve=.062*smooth((w-.703)/.148)*smooth((y-.29+.56*(w-.68))/.235);
+  return front+fold*drape+armpit+crease+sleeve+.014*collar+.006*smooth(x/.041)
  }
  function vertex(x,y,z,nx,ny,nz,rear){
   V.push(x,y,z,nx,ny,nz,(rear?3-x:1+x)/4,(1+y)/2);
@@ -82,20 +86,21 @@ function uniform84(){
  }
  const body=grid(44,36,(i,j)=>{
   const u=i/22-1,v=Math.max(0,(j-12)/24);
-  const x=u*(.53-.031*Math.sin(v*3.6)+.009*v);
+  const x=u*(.53-.025*Math.sin(v*3.87)+.009*v);
   let w=Math.abs(x);
-  const neck=.775+.155*Math.pow(Math.min(1,w/.214),2);
+  const neck=.793+.137*Math.pow(Math.min(1,w/.214),2);
   const shoulder=.928-.45*(w-.214)-.15*(w-.214)**2;
-  const y=j<=12?Math.min(neck,shoulder)*(1-j/12)+.216*j/12:
-   .216-v*(1.118-.116*u*u)+.01*v*Math.sin(18*x);
+  const y=j<=12?Math.min(neck,shoulder)*(1-j/12)+.13*j/12:
+   .13-v*(1.055-.106*u*u)+.008*v*Math.sin(18*x);
   return [x,y]
  });
  function sleeve(side){
   let top=body[0][44].y;
   let g=grid(13,12,(i,j)=>{
    let u=i/13,v=j/12;
-   let x=.541+(.385-.267*v)*u;
-   let y=(1-v)*(top-(top-.205)*u**1.58)+v*(.216-.152*u);
+   // Share the first column with the exact positions of the torso.
+   let x=.53+(.338-.224*v)*u;
+   let y=(1-v)*(top-(top-.137)*u**1.55)+v*(.13-.128*u);
    return [x*side,y]
   });
   return [...g[0],...g.slice(1).map(r=>r[13]),...g[12].slice(0,13).reverse()]
@@ -107,7 +112,7 @@ function uniform84(){
  for(let i=0;i<rim.length;i++){
   const p=rim[i],q=rim[(i+1)%rim.length];
   const y=(p.y+q.y)/2,w=Math.abs(p.x+q.x)/2;
-  const inside=y<-.78||(w>.645&&y<.206)||(w<.217&&y>.74);
+  const inside=y<-.78||(w>.643&&y<.138)||(w<.217&&y>.74);
   let a=V.length/8;
   for(let j of [i,(i+1)%rim.length]){
    const point=rim[j],prev=rim[(j+rim.length-1)%rim.length],next=rim[(j+1)%rim.length];
@@ -164,11 +169,12 @@ function initJersey(c){
  let texCanvas;
  function bitmap(){return texCanvas??=fabric84(c,px>512?2:1,roadKit85)}
  function flat(){
+  wrap.classList.remove('is3d');
   const v=c.cloneNode(false);
   v.style.cursor='pointer';
   v.title='누르면 앞뒤 전환';
   const k=v.getContext('2d');
-  if(!k){flip.hidden=venue.hidden=true;redrawKit85.delete(venue);wrap.classList.remove('is3d');return}
+  if(!k){flip.hidden=venue.hidden=true;redrawKit85.delete(venue);return}
   k.beginPath();
   for(let {x,y} of rim)k.lineTo((x+1)*px/2,(1-y)*px/2);
   k.closePath();k.clip();
@@ -213,7 +219,7 @@ function initJersey(c){
   float fill=max(0.,dot(N,normalize(vec3(.92,.32,.34))));
   float rim=pow(1.-abs(N.z),3.);
   float satin=pow(max(0.,dot(N,normalize(K+vec3(0.,0.,1.)))),9.);
-  light=vec3(.505,.52,.55)+vec3(.51,.50,.48)*key+vec3(.11,.13,.16)*fill+.11*rim+.095*satin;
+  light=vec3(.575,.581,.616)+vec3(.46,.46,.45)*key+vec3(.12,.127,.142)*fill+.085*rim+.048*satin;
  }`;
  const fs=`precision mediump float;
  uniform sampler2D t;
@@ -357,28 +363,37 @@ function uniformDesign85(team,year,away){
    partners:['T Station',away?'':'DOOSAN'],maker:'bars',
    badges:['두산건설','','BEARS','두산에너빌리티']
   });
-  if(year>=2021)return make(away?'bearPatch':'doosan',red,navy,{
-   piping:true,thread:away?white:navy,collar:[[5,away?white:navy]],cuffs:[[177,5,away?white:navy]],
-   edge:red,digits:'square',number:away?white:red,front:away,numberLeft:away,partners:['','T Station'],badges:['두산','', 'BEARS','']
+  if(year>=2010)return make(away?'bearCircle':'doosan',red,navy,{
+   piping:true,thread:away?white:navy,cuffs:[[177,5,away?white:navy]],
+   edge:away?red:navy,digits:'square',number:away?white:red,rearName:away?white:navy,curve:true,
+   front:away,numberLeft:away,partners:year>=2016?['',year>=2018?'T Station':'Hankook']:null,
+   badges:['bearCircle','','DOOSAN','']
   });
-  return make(year>=2010?'archLetters':'block',navy,navy,{pin:year<2010&&!away?20:0,edge:year<2010?red:away?navy:white,
-   cap:year<1999?'OB':'DOOSAN',partners:year>=2016?['','T Station']:null,collar:[[18,red],[11,navy],[5,red]],cuffs:[[175,13,red],[186,3,navy]]});
+  if(year>=2002)return make('bearPocket',navy,navy,{
+   piping:true,thread:away?white:navy,cuffs:[[176,4,away?white:navy]],
+   digits:'plain',numberLeft:true,curve:true,badges:['bearOval','','DOOSAN','']
+  });
+  return make('bearCrescent',navy,navy,{
+   pullover:true,front:false,digits:'plain',curve:true,collar:[[8,away?white:navy]],
+   cuffs:[[171,10,away?white:navy]],badges:['DOOSAN','','mountain','']
+  });
  case 'LG':{
   // LG changed away uniforms during 2011. Use that season's second half.
   const grayRoad=away&&year>=2011&&year<2019;
   return make(year<2017?'oldTwins':'twins','#b10c43',grayRoad?gray:'#101016',{
-   ink:'#b91040',edge:away?'#c4c4c9':'#16161f',pin:away?0:22,pinInk:'#161322cc',
-   shoulder:away&&!grayRoad?white:'#171821',number:away&&!grayRoad?white:'#111216',curve:true,front:false,
+   ink:year>=2017?'#c21a35':'#b91040',edge:away?'#ecebe9':'#16161f',pin:away?0:22,pinInk:'#161322b8',
+   shoulder:away&&!grayRoad?white:year>=2017?null:'#171821',number:away&&!grayRoad?white:'#111216',curve:true,front:false,
    partners:['',''],maker:year>=2022?'speed':null,badges:['LG','','LG',''],digits:'plain'
   })
  }
  case 'LT':
   if(year>=2023)return make('giants','#dc2937','#181b2d',{
+   rearName:away?white:navy,numberInlay:true,
    fabric:away?'#191b2d':'#faf6e9',ink:'#d72732',edge:away?'#f3b4ae':navy,
    front:false,number:away?'#ed3442':'#cf2536',stripes:true,partners:['BNK',''],maker:'arrows',
    badges:['GIANTS','부산','롯데',''],digits:'square',curve:true
   });
-  if(year>=2018)return make('scriptGiants',red,navy,{ink:red,edge:away?red:navy,number:away?white:navy,
+  if(year>=2018)return make('scriptGiants',red,navy,{ink:red,edge:away?red:navy,number:away?white:navy,front:false,partners:['BNK','Kappa'],
    cuffs:[[181,4,red]],badges:['LOTTE','','부산','']});
   return make(away?(year<2009?'blackG':'block'):'scriptGiants','#151d2a','#161922',{
    pin:away?0:21,cap:year>=2009?'LOTTE':null,ink:away?orange:'#c92f21',number:away?orange:black,edge:away?white:orange,piping:away,thread:year>=2009?orange:white,panel:away&&year>=2009?orange:null,
@@ -389,9 +404,9 @@ function uniformDesign85(team,year,away){
    const old=year<2017;
    return make(old?'oldTigers':'tigers',old?'#a10e24':'#c1112c','#b51024',{
     piping:year<2010,thread:away?white:red,panel:year>=2017?(away?white:red):null,
-    edge:away?black:'#21202b',digits:'square',partners:old?null:['금호타이어','KIA'],
-    shoulder:year>=2012&&year<2017?black:null,badges:['TIGERS','','TIGERS','금호타이어'],
-    collar:year<2010?[[4,away?white:red]]:[],cuffs:year<2017?[[180,4,black]]:[]
+    edge:away?black:'#21202b',digits:old&&year>=2010?'plain':'square',partners:old?null:['금호타이어','KIA'],
+    raglan:year>=2012&&year<2017?(away?'#221e28':'#c40c29'):null,badges:['TIGERS','','TIGERS','금호타이어'],
+    collar:year<2010?[[4,away?white:red]]:[],cuffs:year<2017?[[180,4,year>=2012&&!away?red:black]]:[]
    })
   }
   return make('tigers','#181923','#15151b',{
@@ -399,13 +414,35 @@ function uniformDesign85(team,year,away){
    chevron:true,cuffs:[],digits:'square',partners:['금호타이어','KIA'],badges:['TIGERS','현대카드','TIGERS','현대차증권']
   });
  case 'HH':
-  if(year<2025)return make('oldEagles',black,gray,{ink:'#332320',edge:orange,number:away?black:orange,front:false,curve:true,digits:'square',
-   sleeve:year<2015?'#26252c':null,cuffs:[[182,5,orange]],collar:[[5,orange]],
-   partners:['한화생명','Hanwha'],badges:['EAGLES','한화','한화생명','']});
+  if(year<2007){
+   const vest=year>=2005,tee=year<=2002,red='#be1330';
+   return make('daejeon',red,red,{
+    ink:away?white:red,edge:away?'#202030':white,number:away?white:navy,
+    front:false,pullover:tee,vest,sleeve:vest?(away?'#fff':red):null,
+    pin:vest&&!away?21:0,pinInk:'#c320358a',piping:!tee,thread:away?white:red,
+    cuffs:tee?[[180,18,away?white:red],[180,7,navy]]:[],
+    collar:tee?[[18,away?white:red],[8,navy]]:[],
+    badges:null,curve:false,digits:'plain'
+   })
+  }
+  if(year<2015)return make('wingEagles',orange,'#f45213',{
+   edge:away?'#181a24':'#18181f',number:away?white:orange,front:false,
+   sideFlash:away?'#20232b':'#f35516',curve:true,digits:'square'
+  });
+  if(year<2025){
+   const road=away&&year>=2023;
+   return make(road?'eagleCap':'oldEagles',black,gray,{
+    ink:'#332320',edge:orange,number:away?black:orange,front:road,numberLeft:road,
+    curve:true,digits:'square',pin:road?22:0,pinInk:'#1318264f',piping:road,thread:'#242637',
+    cuffs:[[182,5,road?black:orange]],collar:[[5,road?black:orange]],
+    partners:['한화생명','Hanwha'],badges:['EAGLES','한화','한화생명','']
+   })
+  }
   return make(away?'roadEagles':'eagles',orange,gray,{
+   fabric:away?'#adb4c1':white,
    ink:away?'#22212c':'#f56016',edge:away?white:'#fff5e3',number:navy,frontNumber:away?orange:navy,
-   pin:away?21:0,pinInk:'#1119266b',partners:['한화생명','한화'],badges:['한화생명','한화','한화생명','한화솔루션'],
-   curve:true,digits:'square'
+   pin:away?21:0,pinInk:'#11192683',partners:['한화생명','한화'],badges:['한화생명','한화','한화생명','한화솔루션'],
+   curve:true,digits:'plain'
   });
  case 'SK':{
   const blue='#121e80';
@@ -528,11 +565,27 @@ function chest87(g,d){
   for(const p of glyphs){g.fillStyle=c;g.fill(p,'evenodd')}
   g.restore()
  }
+ // Slab serifs on the 2010 home lettering and the smaller road roundel.
+ function bearsBlock(x,y,width,height,road){
+  g.save();g.translate(x,y);g.scale(width/230,height/52);
+  const glyphs=[
+   'M0 0H32L42 10V21L36 26L42 31V42L32 52H0V44H4V8H0ZM15 8V22H27L30 19V11L27 8ZM15 30V44H27L30 41V33L27 30Z',
+   'M45 0H85V13H76V8H60V21H75V30H60V44H76V39H85V52H45V44H49V8H45Z',
+   'M88 52V44H92L106 0H121L135 44H139V52H117V44H123L121 37H105L103 44H109V52ZM107 29H119L113 10Z',
+   'M142 0H172L182 10V23L176 29L183 44H187V52H168V44H171L165 32H157V44H162V52H142V44H146V8H142ZM157 8V23H168L171 20V11L168 8Z',
+   'M189 10L199 0H220L230 10V15H219V11L216 8H204L201 11V18L204 21H221L230 30V42L220 52H199L189 42V37H201V41L204 44H216L219 41V33L216 30H198L189 21Z'
+  ];
+  g.translate(4,5);
+  sew(glyphs,road?'#0c1126':white,[['#10172d',7]]);
+  g.translate(-4,-5);
+  sew(glyphs,road?white:'#ef1e2d',road?[[white,10],['#10172d',8],[red,6]]:[['#10172d',6]]);
+  g.restore()
+ }
  switch(art){
  case 'lions':{
   // A broad L with a split foot, a bowl-shaped i dot and a tapered tail
   // underneath the o. The end of the s dips into the tail.
-  tilt(-.175,-.075);
+  g.translate(9,5);g.scale(.93,1);tilt(-.146,-.078);
   const rim=year>=2024?(away?'#a8c5ff':'#85b1f0'):edge;
   sew([
    'M5 63L13 57L22 7L18 3L47 1L43 7L34 54L49 53L58 46L52 63Z',
@@ -540,24 +593,25 @@ function chest87(g,d){
    'M94 50L97 33Q100 17 124 17Q148 17 145 33L141 50Q138 65 115 65Q91 65 94 50ZM112 52Q111 58 117 58Q122 58 124 52L129 30Q130 24 124 24Q118 24 117 30Z',
    'M144 63L150 56L156 24L152 19L175 18L174 23Q183 16 192 17Q204 17 201 30L195 56L199 62H176L183 29Q184 23 174 31L169 56L172 63Z',
    'M237 32L227 30Q228 20 220 24Q214 27 225 37Q245 57 226 69Q220 73 209 67Q195 59 202 48L212 51Q211 61 217 61Q227 60 212 45Q198 31 210 21Q221 13 240 20Z',
-   'M8 89Q91 61 202 65L211 70Q135 69 40 96Z'
+   'M5 79Q73 63 198 66L204 71Q92 71 40 97Q29 88 5 88Z'
   ],ink,[['#05183944',5.4],[rim,3.5],[fabric,1.35]]);
-  label('SAMSUNG',54,-4,14,75,ink);
+  label('SAMSUNG',52,-6,14,78,ink);
   break
  }
  case 'twins':
+  g.translate(12,8);g.scale(.90,.92);
   // The W has two pointed feet. The S terminates in diagonal cuts.
   sew([
    'M4 13H49V24H34V70L19 74V24H4Z',
    'M53 12H67V53L75 59L82 53V12H96V53L104 59L112 53V12H125V58L104 73L89 62L75 73L53 58Z',
-   'M133 12H148V69H133Z',
-   'M157 12H172L188 43V12H201V71L188 69L170 38V68H157Z',
-   'M209 12H240V25H223V29L240 50V75L208 70V57L227 60V56L209 35Z'
-  ],ink,[[away?'#e1dfe6':'#0a1019',4.7]]);
+   'M131 12H145V68H131Z',
+   'M152 12H168L186 41V12H197V71L185 69L166 38V68H152Z',
+   'M204 12H243V24H218V28L243 49V75L204 70V57L230 60V56L204 35Z'
+  ],ink,[[away?'#eeeae4':'#181620',3.6]]);
   label('LG',211,3,25,46,'#757881');
   break;
  case 'giants':
-  tilt(0,-.17);
+  g.translate(12,-3);g.scale(.90,1.05);tilt(-.012,-.13);
   sew([
    'M1 63V13L12 2H51V14H14V51H37V36H26L30 24H50V63Z',
    'M60 17H73V63H60ZM60 6H73V12H60Z',
@@ -571,7 +625,7 @@ function chest87(g,d){
   }
   break;
  case 'dinos':
-  tilt(-.105,-.13);
+  g.translate(11,10);g.scale(.91,.98);tilt(-.096,-.108);
   sew([
    'M2 11Q16 0 39 0Q65 0 64 16L61 43Q60 65 19 64H5L17 54L20 18L36 14L32 54Q45 52 46 44L49 18Q50 3 7 20Z',
    'M69 24L86 17L84 62H68Z',
@@ -579,10 +633,11 @@ function chest87(g,d){
    'M143 32Q143 15 189 18L187 48Q186 63 141 63ZM157 51Q171 51 171 45L173 29Q159 29 159 34Z',
    'M198 25Q203 18 239 18L233 27Q190 29 219 35Q244 38 235 54Q230 64 191 63L197 53Q237 51 211 46Q188 43 198 25Z'
   ],ink,[['#19273c',6.4],['#c49c67',4.8],[away?'#d7c9ab':'#88a7c9',1.8]]);
-  label('NC',215,7,24,46,ink);
+  // The NC monogram sits on the rising baseline above the S.
+  fill('M178 9V-8L186-13H197L207-5V-13H237L233-6H221V3H236L232 10H211L197-2V9H190V-6H187V9Z',ink);
   break;
  case 'wiz':
-  tilt(-.11,-.22);
+  g.translate(15,7);g.scale(.88,.95);tilt(-.11,-.205);
   sew([
    'M2 5H28L21 12V28L40 8L38 5H59L31 32L51 63H35L21 39V57L26 63H1L7 57V12Z',
    'M59 5H106L101 17L98 14H89V57L95 63H69L75 57V14H60L54 19Z',
@@ -607,20 +662,20 @@ function chest87(g,d){
   ],ink,[[edge,3.8]]);
   break;
  case 'kiwoom':{
-  g.translate(7,0);g.scale(.9,1);tilt(-.056,-.29);
+  g.translate(13,0);g.scale(.86,.93);tilt(-.055,-.36);
   const rim=away?'#ac3857':'#f3b8bb';
   sew([
    'M5 20L22 16V36L38 16H60L34 40L61 70L38 73L22 52V75L4 79V50L0 46L4 43Z',
-   'M62 27H76V66H62ZM62 17H76V24H62Z',
-   'M84 27H97L98 47L104 34H114L117 47L122 27H135L123 66H110L106 53L100 66H85Z',
-   'M137 31L141 27H169L172 31V61L167 66H140L137 62ZM150 39V54H159V39Z',
-   'M175 31L179 27H207L210 31V61L205 66H178L175 62ZM188 39V54H197V39Z',
-   'M214 27H227L234 40L240 27H252L253 66H240V50L234 62L227 50V66H214Z'
+   'M62 17H77V66H62Z',
+   'M83 17H97L98 43L105 28H115L119 43L124 17H137L123 66H110L106 52L100 66H84Z',
+   'M137 24L143 17H169L172 24V61L167 66H140L137 62ZM150 29V54H159V29Z',
+   'M175 24L181 17H207L210 24V61L205 66H178L175 62ZM188 29V54H197V29Z',
+   'M214 17H227L234 34L240 17H252L253 66H240V44L234 58L227 44V66H214Z'
   ],ink,[['#310a2380',5],[rim,3]]);
   break
  }
  case 'landers':{
-  tilt(-.105,-.23);
+  g.translate(10,1);g.scale(.91,.99);tilt(-.086,-.13);
   const gold='#f6ae3f';
   const pieces=[
    'M2 4H24V71H199L191 77H16L5 83L10 9H0Z',
@@ -634,10 +689,11 @@ function chest87(g,d){
   sew(pieces,ink,[[away?'#ad182e':'#fcab73',3]]);
   sew(['M8 68H185L196 58L203 68L223 70L204 76L198 91L191 76L7 92Z'],ink,[[away?'#831931':'#b91a2f',3]]);
   fill('M8 74L191 70L196 63L200 71L212 71L200 74L198 83L194 73L7 87Z',gold);
+  fill('M191 71L196 65L200 71L208 71L199 74L198 81L194 74L187 72Z','#124747');
   break
  }
  case 'bears':
-  g.translate(1,-3);g.scale(.954,1.06);tilt(-.06,-.06);
+  g.translate(11,0);g.scale(.902,1.06);tilt(-.075,.006);
   sew([
    'M18 73C-19 34 40 -16 74 8Q95 23 65 41Q104 59 40 80L21 84Q38 50 36 27L55 18L50 37Q75 27 62 19Q18 5 18 73ZM44 64Q76 56 60 48Q47 47 44 64Z',
    'M95 57C133 53 139 19 111 23C73 26 73 87 118 62L123 50Q96 65 95 57ZM98 48Q117 27 116 37Q117 43 98 48Z',
@@ -648,7 +704,7 @@ function chest87(g,d){
   ],ink,[['#101c34',14],[white,7]]);
   break;
  case 'bearPatch':{
-  g.translate(178,31);g.scale(.43,.43);g.translate(-120,-40);
+  g.translate(180,31);g.scale(.395,.47);g.translate(-120,-40);
   const trim='#e4d5bb';
   sew(['M11 59L42 7L96 -17H147L191 9L226 59L186 113L124 134L45 107Z'],'#172037',[[white,10],[trim,5]]);
   fill('M35 30L96 -8H147L201 29L181 14H57Z',red);
@@ -659,10 +715,10 @@ function chest87(g,d){
   label('BASEBALL',121,107,15,91,trim);break
  }
  case 'eagles':{
-  tilt(-.17,-.19);
+  g.translate(11,0);g.scale(.895,.937);tilt(-.176,-.105);
   // The second bowl of E and the dropped loop of g are open brush strokes.
   sew([
-   'M62 18C91 -19 27 -21 14 12Q5 33 25 37C-41 70 22 104 61 59L58 51C12 88 -1 49 50 36L56 29C-4 30 66 -24 53 19Z',
+   'M2 27C-10 -3 45 -2 70 -10L68 12Q59 4 44 7L33 35L57 27L54 36L30 44L23 63L63 46L58 60L2 83L9 71L28 9Q0 13 12 29Z',
    'M93 27C71 12 45 48 54 64Q62 77 83 60Q87 76 112 54L111 46Q90 66 109 22L96 22ZM68 55C67 47 81 30 89 35Q75 65 68 55Z',
    'M139 26Q125 14 109 34Q84 72 119 68L129 61C130 68 75 80 96 99Q117 118 141 68L157 52L154 45L143 54L156 22H142ZM116 54Q124 30 135 36Q120 64 116 54ZM125 75Q110 99 106 90Q102 84 125 75Z',
    'M162 31Q179 -26 196 0Q207 16 167 44Q158 71 188 47L190 55Q146 92 152 55ZM172 29Q184 2 185 10Q187 17 172 29Z',
@@ -673,26 +729,36 @@ function chest87(g,d){
  }
  case 'roadEagles':
   for(const [i,c] of Array.from('EAGLES').entries()){
-   let x=(i-2.5)*38;
-   g.save();g.translate(104+x,8+x*x*.0013);
-   g.transform(.89,x*.0026,0,1,0,0);
+   let x=(i-2.5)*37;
+   g.save();g.translate(104+x,3+x*x*.0014);
+   g.transform(.85,x*.0028,0,1.18,0,0);
    fill(chestLetters85[c],ink);g.restore()
   }
   break;
  case 'unicorns':
-  tilt(-.025);
-  sew(['M4 10H23V66C23 80 51 84 37 59L33 55V9H53V49Q83 92 40 95Q4 95 4 66Z'],ink,[[black,10],['#006140',7]]);
-  g.save();g.translate(56,53);g.scale(1,1.42);
-  g.font='900 40px Arial,sans-serif';g.lineWidth=8;g.strokeStyle=black;g.strokeText('nicorns',0,0,180);
-  g.lineWidth=5;g.strokeStyle='#006140';g.strokeText('nicorns',0,0,180);g.fillStyle=ink;g.fillText('nicorns',0,0,180);g.restore();
-  label('HYUNDAI',181,7,16,89,'#087556');
+  g.translate(8,-1);g.scale(.92,1);tilt(.018,-.06);
+  sew([
+   'M3 5L21 9L19 50Q18 83 38 68L31 60L33 8L49 5L48 53C82 104 -1 112 4 54Z',
+   'M57 26L70 22V27Q91 11 89 37L88 62H75V36Q75 31 70 35V61H56Z',
+   'M94 25L107 22L106 62H94ZM94 13Q100 5 107 13Q106 23 95 19Z',
+   'M135 36Q123 24 123 45Q124 61 136 46L138 57C113 80 99 28 123 22Q135 20 139 27Z',
+   'M142 33C148 13 172 19 170 38L169 50C168 67 141 69 140 50ZM153 37Q157 24 158 38V49Q155 57 153 49Z',
+   'M174 24L185 22L186 27L198 20L197 33L187 36V62H173Z',
+   'M201 25L211 22V26Q231 10 229 39L228 62H216V37Q216 30 211 35V62H200Z',
+   'M255 35Q241 26 245 36Q265 53 246 63Q235 64 231 58L234 48Q249 60 243 49Q222 34 239 23Q247 19 258 26Z'
+  ],ink,[[black,8],['#006140',5]]);
+  label('HYUNDAI',190,8,16,89,away?'#8cb857':'#087556');
   break;
   case 'oldWiz':
   tilt(-.04,-.06);
-  g.font='900 91px Georgia,serif';g.textAlign='center';
-  g.strokeStyle=away?'#ef1238':'#16181d';g.lineWidth=6;g.strokeText('kt wiz',120,61,228);
-  g.fillStyle=away?'#19161d':'#d51a36';g.fillText('kt wiz',120,61,228);
-  fill('M5 79L121 69L237 79Q186 59 121 64Q44 64 5 79Z',away?white:black);break;
+  g.translate(10,0);g.scale(.89,1.03);
+  sew(['M0 0L26 2L23 31L49 15L63 15L34 36L69 71L44 73L22 48L21 68L4 72L7 11Z',
+   'M66 13L86 6L85 21L101 23L95 34H84L85 53L95 64L69 60L68 36L59 34L61 25L68 24Z',
+   'M100 22L120 23L126 51L136 26L149 25L156 47L164 25L180 24L166 61L146 59L140 43L134 59L113 58Z',
+   'M184 27L199 25L198 60L183 61ZM182 11L194 4L201 17L187 22Z',
+   'M203 26L238 21L239 32L219 52L244 52L236 64L200 60V51L220 34H202Z'],
+   '#da152b',[[away?'#cac8c6':'#151a21',5]]);
+  fill('M27 83L63 66L232 66Q166 57 52 64Z',away?white:black);break;
  case 'archLetters':
   for(const [i,c] of Array.from(d.mark).entries()){
    const u=i-(d.mark.length-1)/2,x=u*(215/d.mark.length);
@@ -718,16 +784,21 @@ function chest87(g,d){
   break;
  case 'oldTigers':
   label('KIA',191,-1,18,49,ink);
+  if(year>=2012)label('ZETT',54,-1,15,47,ink);
   if(year<2010){
    g.font='900 59px Georgia,serif';
    g.lineWidth=7;g.strokeStyle=away?'#161623':'#391827';g.strokeText('TIGERS',3,59,232);
    g.lineWidth=3;g.strokeStyle=away?'#ba1635':'#fff';g.strokeText('TIGERS',3,59,232);
    g.fillStyle=ink;g.fillText('TIGERS',3,59,232)
   }else{
-   tilt(-.05,-.22);
-   g.font='bold italic 72px Arial';g.lineWidth=6;g.strokeStyle='#151623';
-   g.strokeText('Tigers',4,59,225);g.fillStyle=ink;g.fillText('Tigers',4,59,225);
-   fill('M3 71Q74 54 225 68L210 74Q94 64 14 83Z',ink)
+   g.translate(11,6);g.scale(.84,1);tilt(-.035,-.12);
+   sew(['M-2 10L105 1L100 -4L119 -4L104 12L100 7L85 20L59 22L57 71L30 80L36 23L14 27L16 42Z',
+    'M72 28L92 21V62L71 63ZM74 14L93 12L91 18L73 23Z',
+    'M132 23L150 19L144 68Q136 82 102 80L97 69Q126 72 126 59Q92 70 97 38Q107 12 132 23ZM117 43Q119 30 131 34L128 47Q113 57 117 43Z',
+    'M158 56Q141 25 170 21Q199 18 195 44L166 45Q168 52 187 47L185 57Q164 65 158 56ZM167 37H180Q178 25 167 37Z',
+    'M201 22H215L218 26L228 21L225 36L215 37L210 59H194Z',
+    'M263 24L257 35Q240 27 241 35Q268 44 253 58Q239 68 219 58L226 48Q242 58 242 49Q211 36 234 24Q246 18 263 24Z'
+   ],ink,[['#121925',11],[away?'#ac0f25':'#fff',5]])
   }
   break;
  case 'earlySK':
@@ -754,17 +825,87 @@ function chest87(g,d){
   tilt(-.095,-.12);g.font='bold italic 81px Georgia,serif';g.lineWidth=7;g.strokeStyle=year>=2018?white:black;
   g.strokeText('Giants',0,58,235);g.fillStyle=ink;g.fillText('Giants',0,58,235);
   sew(['M13 89Q41 63 227 65L219 71Q62 72 34 92Z'],ink,[[white,4]]);if(year>=2009&&year<2018)label('LOTTE',184,3,13,62,black);break;
+ case 'bearCrescent':
+ case 'bearPocket':{
+  // In 2002 the crescent shrank to a chest patch. Retain the tapered
+  // wing and the rising baseline of the five yellow letters in both.
+  const full=art==='bearCrescent',gold='#ffda55',navy='#0e1932';
+  if(full){
+   sew(['M0 10C6 -1 80 55 120 55C157 55 227 -3 238 10C244 17 210 42 173 80Q119 136 67 80C41 54 -5 19 0 10Z'],ink);
+   g.translate(120,16)
+  }else{
+   g.translate(138,20);g.scale(.82,.85);
+   sew(['M-8 9Q0 5 54 31Q90 22 123 3Q128 5 125 10L82 56Q54 88 27 55L-8 15Z'],ink);
+  }
+  g.transform(1,-.034,-.092,1,0,0);
+  label('DOOSAN',42,2,14,72,ink);
+  const outlines=away?[[navy,8],[gold,4.5]]:[[navy,5]];
+  sew([
+   'M2 6H20Q36 7 26 24Q36 40 18 46L0 49ZM13 14L12 23Q23 18 16 14ZM12 30L11 38Q22 36 17 29Z',
+   'M30 6H54L52 14H41L40 19H50L48 27H39L38 33L49 31L47 39L26 44Z',
+   'M45 39L59 6H72L74 33L64 35V31L56 32L54 37ZM59 25L64 24L63 14Z',
+   'M72 33L77 6H92Q106 7 95 20L99 29L89 30L85 22L82 32ZM85 12L84 18Q95 17 90 12Z',
+   'M115 13Q105 13 112 17Q120 28 98 29L99 23Q108 22 102 18Q94 5 118 6Z'
+  ],away?navy:gold,outlines);
+  break
+ }
+ case 'bearCircle':{
+  // The Seoul roundel worn on the road predates the new shield.
+  const navy='#10192f';
+  g.translate(186,40);g.scale(.81,.81);
+  for(const [r,c] of [[54,white],[52,navy],[41,red],[39,white]]){
+   g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fillStyle=c;g.fill()
+  }
+  label('DOOSAN',0,-20,12,50,navy);
+  bearsBlock(-62,-15,124,28,true);
+  label('SEOUL',0,30,11,34,navy);
+  break
+ }
  case 'doosan':
-  square('BEARS',6,12,228,51,ink,[[blue,7],[white,3.5]]);
-  label('DOOSAN',57,3,18,82,away?white:blue);break;
+  bearsBlock(7,12,226,53,false);
+  g.transform(1,0,-.26,1,0,0);
+  label('DOOSAN',53,3,18,89,'#10192f');break;
  case 'woori':
   sew(['M3 18Q117 -18 237 18V69Q213 62 187 59V80Q116 72 54 80V58Q32 59 3 67Z'],'#6a1932',[[black,3]]);
-  square('WOORI',11,14,219,38,'#fff5b9',[['#b4844e',3]]);
+  sew(['M8 17L27 14L31 38L36 14L47 13L55 36L59 10H75L62 51L49 52L43 36L39 53L26 55Z',
+   'M76 50Q56 4 105 8Q134 3 145 13Q177 23 153 52L139 51Q152 19 127 20Q109 19 117 50L101 50Q113 17 89 20Q74 22 91 51Z',
+   'M166 13H193Q221 19 202 39L216 54H195L181 39V53H166ZM181 23V31Q204 33 194 24Z',
+   'M217 18H231V58L217 55Z'],'#f6ead8',[['#bf9752',4]]);
   label('HEROES',120,71,17,110,'#e8b963');
   break;
  case 'oldLions':
   g.font='900 66px Georgia,serif';g.lineWidth=9;g.strokeStyle=ink;g.strokeText('LIONS',4,61,231);
   g.lineWidth=4;g.strokeStyle=fabric;g.strokeText('LIONS',4,61,231);g.fillStyle=ink;g.fillText('LIONS',4,61,231);
+  break;
+ case 'daejeon':{
+  g.translate(12,1);g.scale(.88,.89);tilt(-.068,-.046);
+  const outline=away?[[black,8]]:[[white,5]];
+  sew([
+   'M4 22C4 0 34 1 68 0L62 18L57 9L40 10L33 33L57 29L53 37L30 41L23 61L50 58L61 50L54 67H6L14 59L27 10Q6 12 12 21Z',
+   'M92 27Q73 17 62 43Q48 81 85 60Q92 74 108 59L108 51Q92 65 106 23H95ZM73 54Q75 32 91 32Q85 54 73 54Z',
+   'M138 28Q119 12 109 38Q92 75 127 61Q128 65 119 69Q96 77 101 89Q114 111 137 68L156 58V50L141 58L150 22H141ZM117 55Q123 30 136 34Q131 54 117 55ZM121 75Q111 92 108 87Q107 81 121 75Z',
+   'M158 27C163 1 174 -10 184 -3C196 10 179 26 166 39Q152 73 186 48L183 55Q142 88 152 46ZM170 27Q177 -3 179 7Q181 11 170 27Z',
+   'M184 52Q220 42 208 25Q190 18 178 41Q161 84 211 59L218 46Q186 66 184 52ZM186 44Q199 21 200 35Q197 42 186 44Z',
+   'M207 50Q219 41 224 18H234Q231 31 239 43C253 75 217 70 206 60L214 50Q236 67 225 39L223 36L213 50Z',
+   'M3 78Q94 62 251 83L239 86Q60 76 5 87Z'
+  ],ink,outline);
+  label('한화',191,129,32,82,away?white:black);
+  break
+ }
+ case 'wingEagles':
+  g.translate(7,0);g.scale(.94,1);tilt(-.04,-.08);
+  g.font='italic 900 74px Arial';g.lineWidth=12;g.strokeStyle=black;g.strokeText('Eagles',15,62,219);
+  g.lineWidth=5;g.strokeStyle=away?'#29232a':white;g.strokeText('Eagles',15,62,219);g.fillStyle=ink;g.fillText('Eagles',15,62,219);
+  sew(['M0 41C-3 3 68 23 95 0L85 15L47 20L27 35L19 30Q4 29 0 41Z',
+   'M20 63Q80 59 234 65Q143 68 17 77Z'],black,[[white,2]]);
+  fill('M2 32Q12 14 61 16L30 20L38 29L24 24Z',white);
+  label('Hanwha',198,6,18,72,away?white:black);
+  break;
+ case 'eagleCap':
+  g.translate(184,31);g.scale(.59,.67);g.translate(-108,-47);
+  sew(['M-9 50Q-6 4 101 11Q187 20 216 0Q208 23 187 36L174 60L135 94H21L53 60Q10 29 -9 50Z'],'#525461',[[black,11],['#babac1',3]]);
+  fill('M13 31Q50 4 143 28L160 24L130 42L102 40L95 53L136 52L124 64H86L79 77L116 78L108 84H49L84 32L34 35Z',black);
+  fill('M13 32Q28 20 60 25L36 27L42 32L26 29Z','#d6d6d9');
   break;
  case 'oldEagles':
   tilt(.035,-.22);
@@ -797,11 +938,45 @@ function details87(g,d){
  g.save();
  if(partners){
   const [left,right]=partners;
-  const level=art==='giants'?115:art==='kiwoom'?130:art==='tigers'?140:art==='landers'?116:122;
-  if(art==='eagles'||art==='roadEagles'||art==='oldEagles'){
+  const level=art==='giants'?116:art==='kiwoom'?134:art==='tigers'?140:art==='landers'?124:art==='dinos'?128:122;
+  if(art==='doosan'||art==='bearCircle'){
+   g.fillStyle='#fff';
+   g.strokeStyle='#141b31';g.lineWidth=2;
+   g.fillRect(159,92,24,21);g.strokeRect(159,92,24,21);
+   g.fillStyle='#cb2637';g.fillRect(163,96,16,4);
+   g.fillStyle='#151d34';g.fillRect(163,102,12,3);g.fillRect(163,104,4,6);
+   if(right==='Hankook'){
+    patch(335,119,79,'Hankook','#181b24','#fff');
+    g.fillStyle='#f49722';g.fill(new Path2D('M299 114L307 110L304 118Z'))
+   }else{
+    for(const [r,c] of [[12,'#fff'],[11,'#d1263a'],[9,'#1c1923']]){
+     g.fillStyle=c;g.beginPath();g.arc(335,104,r,0,Math.PI*2);g.fill()
+    }
+    type('T',335,109,13,14,'#fa823e');
+    type(right,335,132,71,13)
+   }
+  }else if(art==='eagleCap'){
+   patch(172,108,73,left,'#fff','#16181f');
+   type('LIFE PLUS',328,110,76,12,'#262733')
+  }else if(art==='eagles'||art==='roadEagles'||art==='oldEagles'){
    patch(175,106,63,left,'#fdfbf7','#2d2e35');
    type('Hanwha',172,128,75,15,art==='eagles'?ink:darkInk);
-   patch(174,260,72,'한화손해보험',darkInk,away?'#f7f8fc':'#fafafa');
+   if(year>=2025){
+    patch(174,258,68,'한화손보','#fcfbfa','#282832');
+    if(year>=2026){
+     // Black shoulder insect and stepped dash above the final loop.
+     g.save();g.translate(348,95);
+     g.fillStyle='#101627';g.beginPath();g.ellipse(0,0,3,6,0,0,7);g.fill();
+     for(const sign of [-1,1]){
+      g.save();g.scale(sign,1);
+      g.strokeStyle='#161827';g.lineWidth=1.9;
+      g.stroke(new Path2D('M0 -3L5 -6L10 -14M1 -1L7 -3L12 -8M1 1L7 2L12 7M1 3L4 6L8 12'));g.restore()
+     }
+     g.restore();
+     g.fillStyle='#111323';g.fill(new Path2D('M302 121H323L316 130Z'));
+     type('한화',344,129,34,13,'#151827')
+    }
+   }else patch(174,260,72,'한화손해보험',darkInk,away?'#f7f8fc':'#fafafa');
   }else if(art==='tigers'&&year>=2021){
    patch(175,134,75,left,'#171419','#fff');
    if(year>=2023)type('I A B',175,112,48,13);
@@ -809,30 +984,52 @@ function details87(g,d){
    g.beginPath();g.moveTo(304,137);g.lineTo(307,124);g.lineTo(321,136);g.lineTo(341,123);g.lineTo(338,137);g.lineTo(361,123);g.lineTo(358,137);
    g.lineWidth=4;g.strokeStyle=darkInk;g.stroke()
   }else{
+   if(art==='dinos'&&year>=2026){
+    type('Reebok',174,94,56,12);
+    g.fillStyle=away?'#dbaf7a':'#101c34';g.fill(new Path2D('M150 98L179 99L193 96L179 102L191 109L166 101L157 105L164 100Z'))
+   }
+   if(art==='landers'){
+    g.save();g.translate(172,89);
+    g.fillStyle=away?'#fffbf4':'#202433';
+    g.fill(new Path2D('M-19 -8Q-4 -16 17 -10L21 -6L13 7L4 14L-17 2Z'));
+    g.fillStyle=away?'#a71129':'#f7f7f6';
+    g.fill(new Path2D('M-16 -6Q-8 -11 16 -8L14 -3L7 1L4 8L-1 4L-6 7L-9 2H-15L-9 -2L-16 -1Z'));
+    g.restore()
+   }
    const accent=art==='kiwoom'?ink:art==='dinos'&&!away?'#236183':darkInk;
    type(left,176,level,76,art==='landers'?12:14,art==='giants'?'#cc1b29':accent);
-   type(right,337,level,78,16,accent);
+   type(right,337,art==='dinos'?102:level,76,art==='dinos'?12:15,accent);
    if((art==='bearPatch'&&year>=2025)||art==='bears'){
-    g.fillStyle='#ee6732';g.beginPath();g.arc(176,95,12,0,Math.PI*2);g.fill();
-    type('T',176,101,17,17,'#171621')
+    for(const [r,c] of [[13,'#fbf7ee'],[12,'#cf2836'],[10,'#1b1822']]){
+     g.fillStyle=c;g.beginPath();g.arc(176,94,r,0,Math.PI*2);g.fill()
+    }
+    type('T',176,100,17,16,'#ee6732')
    }
   }
  }
  // Do not attribute a real-world championship to a fictional runner-up.
  if(art==='twins'&&year===2026&&(typeof S==='undefined'||!S?.career?.some(r=>r.y===2025&&r.champ!=='LG'))){
-  g.save();g.translate(324,250);
+  g.save();g.translate(322,267);
   g.fillStyle='#363d42';g.fill(new Path2D('M-32 0L-14 -7L0 -26L13 -6L34 1L0 13Z'));
   g.fillStyle='#d1aa5b';g.fill(new Path2D('M-16 -6L-23 -22L-9 -15L0 -29L10 -15L22 -22L17 -5Z'));
   type('CHAMPIONS',0,4,61,11,'#f6e3b2');g.restore()
  }
  if(art==='wiz')type(year>=2025?'K intelligence':'kt',329,241,84,12,dark?'#e1e5eb':'#50535e');
- if(art==='kiwoom')type('키움증권',329,232,81,17,ink);
+ if(art==='kiwoom')type('키움증권',321,231,79,18,ink);
+ if(art==='lions'&&year>=2024){
+  // Compact double arc on the upper chest.
+  g.fillStyle=ink;
+  g.fill(new Path2D('M316 99Q336 117 357 99V109Q337 118 316 109ZM316 121Q336 103 357 121V111Q336 102 316 111Z'),'evenodd')
+ }
  if(maker){
   g.save();g.translate(maker==='speed'?174:335,94);
   g.fillStyle=darkInk;
   if(maker==='bars')for(let i=0;i<3;i++)g.fill(new Path2D('M'+(i*10-19)+' 8l-4 -'+(8+i*7)+' 7 -3 5 '+(11+i*7)+'Z'));
-  if(maker==='arrows')for(let i=0;i<3;i++)g.fill(new Path2D('M'+(i*9-16)+' -11h6l8 11 -8 11h-6l8 -11Z'));
-  if(maker==='speed')g.fill(new Path2D('M-20 -2Q-5 4 24 -10L-4 8L-14 6L-8 3Z'));
+  if(maker==='arrows'){
+   for(let i=0;i<3;i++)g.fill(new Path2D('M'+(i*9-16)+' -11h6l8 11 -8 11h-6l8 -11Z'));
+   type('PLAY',0,20,33,8)
+  }
+  if(maker==='speed')g.fill(new Path2D('M-19 -5H-13L-7 3Q5 3 21 -9Q9 5 -6 8L-11 7Z'));
   if(maker==='NB')type('NB',0,8,33,22);
   g.restore()
  }
@@ -859,7 +1056,7 @@ function sleeve87(g,d,flip,side){
  if(!d.badges)return;
  const [upper,lower]=d.badges.slice(2*which,2*which+2);
  if(!upper)return;
- g.save();g.translate(77,138);g.rotate(.425);
+ g.save();g.translate(84,149);g.rotate(.49);
  if(flip)g.scale(-1,1);
  const colors={SS:'#15438d',LG:'#b00e42',SK:'#253252',LT:'#be283b',BE:'#192238',WO:'#146b7d',HT:'#992135',NC:'#123264',KT:'#ba2036',HH:'#171b25',HD:'#005740'};
  const tone=colors[d.team]||'#172438';
@@ -871,7 +1068,27 @@ function sleeve87(g,d,flip,side){
   g.font=(italic?'italic ':'')+'900 '+h+'px Arial,sans-serif';
   g.fillStyle=color;g.fillText(text,0,y,w)
  }
- if(upper==='TIGERS'||upper==='BEARS'){
+ if(upper==='mountain'){
+  const peak=new Path2D('M-21 9L-16 -8L-7 1L0 -16L8 1L16 -8L21 9Q0 4 -21 9Z');
+  g.strokeStyle='#fff';g.lineWidth=6;g.stroke(peak);
+  g.strokeStyle='#08776e';g.lineWidth=4;g.stroke(peak)
+ }else if(upper==='DOOSAN'&&d.team==='BE'){
+  if(d.year<2010){
+   g.transform(1,0,-.21,1,0,0);
+   for(const [i,c] of ['#244899','#0174ac','#00a6b1'].entries()){
+    g.fillStyle=c;g.fillRect(-24+i*16,-10,16,20)
+   }
+  }
+  tag('DOOSAN',5,46,13,d.year<2010||d.away?'#fff':tone,true)
+ }else if(upper==='bearOval'||upper==='bearCircle'){
+  const old=upper==='bearOval';
+  if(old)g.scale(.86,1.08);
+  ball(22,'#fff');ball(21,tone);ball(16,'#fff');ball(14,old?tone:'#e6ded4');
+  tag('DOOSAN',-7,24,6,old?'#fff':tone);
+  if(!old)tag('SEOUL',12,21,5,tone);
+  g.fillStyle=old?tone:'#ca1b39';g.fillRect(-24,-6,48,13);
+  tag('BEARS',5,46,13,old?'#ffda55':'#fff',old)
+ }else if(upper==='TIGERS'||upper==='BEARS'){
   const diamond=new Path2D('M0 -23L15 -14L26 0L13 14L0 22L-13 15L-26 0L-13 -14Z');
   g.lineWidth=4;g.strokeStyle='#fff';g.stroke(diamond);
   g.fillStyle='#191a23';g.fill(diamond);
@@ -908,7 +1125,7 @@ function number87(g,d,value,x,y,size,color){
  if(d.digits==='sharp')g.transform(1,0,-.065,1,0,0);
  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
  g.font=(d.digits==='plain'?'700 ':'900 ')+(size*1.33)+'px Arial,sans-serif';
- const w=digits.length===1?size*.64:size*(d.digits==='plain'?1.24:1.39);
+ const w=d.team==='HH'?digits.length===1?size*.53:size*1.1:digits.length===1?size*.64:size*(d.digits==='plain'?1.24:1.39);
  g.strokeStyle='#00112948';g.lineWidth=size*.094;g.strokeText(digits,1,size*.058,w);
  g.strokeStyle=outline;g.lineWidth=size*.061;g.strokeText(digits,0,size*.035,w);
  g.fillStyle=color;g.fillText(digits,0,size*.035,w);g.restore()
@@ -974,6 +1191,9 @@ function fabric84(c,scale,away=false){
    g.strokeStyle=trim;g.lineWidth=3.2;g.stroke(p);
    g.fillStyle=numberInk;g.fill(p,'evenodd');
    g.save();g.clip(p,'evenodd');
+   if(design.numberInlay){
+    g.strokeStyle=dark?'#6e1a2b':'#ffe6d8';g.lineWidth=3;g.stroke(p)
+   }
    g.strokeStyle='#ffffff36';g.lineWidth=1;g.setLineDash([1.4,1.1]);g.stroke(p);
    for(let i=-70;i<48;i+=1.5)path('M'+i+' 0l72 72','#ffffff19',.42);
    g.restore();g.translate(56,0)
@@ -1004,7 +1224,12 @@ function fabric84(c,scale,away=false){
   }
   for(let flip=0;flip<2;flip++){
    g.save();if(flip){g.translate(512,0);g.scale(-1,1)}
-   if(rag)path('M0 0H211 Q137 98 124 206 L99 247H0Z',rag);
+   if(rag)path(design.vest?'M0 0H111 Q85 158 121 221L91 259H0Z':'M0 0H211 Q137 98 124 206 L99 247H0Z',rag);
+   if(design.vest&&away)for(let x=30;x<105;x+=18)path('M'+x+' 95l-29 166','#ba132cae',1.6);
+   if(design.sideFlash){
+    const slash='M0 0H219Q140 37 111 113L62 251H0Z';
+    path(slash,design.sideFlash);path('M214 0Q140 37 111 113L62 251','#1f2029',5)
+   }
    if(design.shoulder){
     path('M197 27Q119 45 42 103',design.shoulder,4);
     path('M197 36Q119 54 44 112',design.shoulder,3)
@@ -1012,20 +1237,28 @@ function fabric84(c,scale,away=false){
    if(design.panel){
     path('M108 165Q152 208 143 475H114V170Z',design.panel);
     if(design.sideBars)for(let x of [132,136,140])path('M'+x+' 222q8 122 3 247',fabric,1.65);
+    if(design.team==='NC'&&away&&design.year>=2026){
+     path('M121 208Q136 302 118 463','#f2c487',13);
+     path('M129 210Q143 302 126 465','#77a2c0',8)
+    }
     if(design.art==='lions'){
      const dye=g.createLinearGradient(0,190,0,449);
      dye.addColorStop(0,'#538bbc00');dye.addColorStop(1,away?'#114d9c':'#1764b3');
      path('M110 188L152 195L166 480H110Z',dye)
     }
    }
+   if(design.raglan){
+    const s='M198 36C80 85 161 175 101 205';
+    path(s,design.raglan,5);stitch(s,'#ffffff3f')
+   }
    sleeve87(g,design,flip,side);
-   let seam=rag?'M211 0 Q137 98 124 206':'M110 53 Q141 115 124 206';
+   let seam=design.vest?'M111 56Q85 158 121 221':rag?'M211 0 Q137 98 124 222':'M115 53 Q143 139 120 223';
    path(seam,'#15285638',5);path(seam,'#ffffffa5',2);stitch(seam);
-   path('M122 204 Q143 227 132 464','#0611282b',6);
-   stitch('M125 204 Q146 227 135 464');
+   path('M123 221Q137 307 120 464','#0611282b',5);
+   stitch('M126 221Q140 307 123 464');
    const cuffs=design.cuffs;
-   for(let [y,w,v] of cuffs)path('M0 '+y+'l105 53',v,w);
-   stitch('M0 182l100 51');stitch('M0 174l100 51','#ffffff87');
+   for(let [y,w,v] of cuffs)path('M0 '+(y+10)+'l99 59',v,w);
+   stitch('M0 192l99 59');stitch('M0 186l99 59','#ffffff87');
    path('M197 32Q171 56 106 65','#14192a33',3);stitch('M197 36Q171 60 106 69');
    g.restore()
   }
@@ -1033,9 +1266,9 @@ function fabric84(c,scale,away=false){
   for(let [x,v] of [[0,'#12234462'],[.11,'#ffffff0f'],[.19,'#192d4524'],[.24,'#0e1c383e'],[.27,'#13284b18'],[.43,'#fcfcff05'],[.54,'#ffffff13'],[.69,'#0713260c'],[.76,'#07132638'],[.83,'#04102719'],[.905,'#ffffff12'],[1,'#11274c65']])grad.addColorStop(x,v);
   g.fillStyle=grad;g.fillRect(0,0,512,512);
   g.save();g.globalAlpha=dark?.42:.92;g.fillStyle=cloth;g.fillRect(0,0,512,512);g.restore();
-  path('M116 438Q248 502 396 438','#19284050',4);
-  path('M116 441Q248 505 396 441','#ffffff85',1.6);
-  stitch('M116 434Q248 498 396 434');stitch('M116 447Q248 511 396 447');
+  path('M116 449Q248 503 396 449','#19284050',4);
+  path('M116 451Q248 505 396 451','#ffffff85',1.6);
+  stitch('M116 445Q248 499 396 445');stitch('M116 454Q248 508 396 454');
   if(side){
    for(let [w,col] of design.collar)path('M190 19Q256 114 322 19',col,w);
    stitch('M190 35Q256 129 322 35');
@@ -1043,37 +1276,48 @@ function fabric84(c,scale,away=false){
    if(design.team==='SS'&&design.year>=2024){
     g.fillStyle='#f8f8f8';g.fillRect(226,71,60,18);
     g.textAlign='center';g.font='900 12px sans-serif';g.fillStyle='#164986';g.fillText('삼성카드',256,85,55)
+   }else if(design.team==='HT'&&design.year>=2026){
+    g.textAlign='center';g.font='700 15px Arial';g.fillStyle=color;g.fillText('Seltos',256,83,61)
    }else if(design.team==='HT'&&design.year>=2023){
     g.textAlign='center';g.font='900 11px Arial';g.fillStyle=color;g.fillText('I A B',256,78,36);
     g.font='700 7px Arial';g.fillText('S T U D I O',256,87,42)
    }
-   nameplate87(g,design,name||word,label,color,design.edge);
+   nameplate87(g,design,name||word,label,design.rearName||color,design.rearName?fabric:design.edge);
    // Keep the lower digit corners clear of KIA's rising back stripe.
    if(design.chevron)varsity(256,249,1.73);
    else varsity(256,259,1.88)
   }else{
-   const collar='M197 12Q198 71 256 101Q314 71 315 12';
+   const collar=design.team==='SK'&&design.year>=2021?'M196 9Q204 94 256 94Q308 94 316 9':design.team==='WO'?'M195 4Q192 89 256 105Q320 89 317 4':'M197 12Q198 71 256 101Q314 71 315 12';
    path(collar+'Z',dark?'#0c1527':'#c3c7d1');
    path('M199 10Q256 101 313 10',dark?'#12213c':'#e7edf6',13);
    path('M240 59H272L270 78H242Z',dark?'#f3f3ed':'#314054');
    path('M246 65H266M249 69H263',dark?'#1f2e3a':'#ddd',2);
    for(let [w,tone] of [[20,'#071d3a36'],[17,fabric],...design.collar])path(collar,tone,w);
    stitch('M183 14Q186 73 256 115Q327 77 329 14');
+   if(!design.pullover){
    path('M257 101V490','#0813224d',22);path('M256 99V490',fabric,20);
    for(let x of [246,266]){
-    path('M'+x+' 99V500',design.piping?band:'#18233f1c',design.piping?3.4:1.5);
+    path('M'+x+' 99V500',design.piping&&!['HD','BE','HH','WO'].includes(design.team)?band:'#18233f1c',design.piping?3.4:1.5);
     stitch('M'+(x<256?249:263)+' 110V500',dark?'#ffffff50':'#21345240')
+   }
+   if(design.team==='HD'||['WO','HH','BE'].includes(design.team)&&design.piping){
+    const lines='M184 15Q183 65 225 98Q246 110 246 133V488M328 15Q329 65 287 98Q266 110 266 133V488';
+    path(lines,band,4);
+    if(design.team==='HD')path(lines,away?'#947f29':'#f0d85b',1.4)
    }
    for(let y=115;y<462;y+=57){
     circle(257,y+1,5.7,'#12182257');circle(256,y,5,dark?'#ffffff60':'#b3bdc9');
     circle(255.4,y-.7,4.4,dark?fabric:'#fff');circle(256,y,2.5,dark?'#ffffff29':'#cbd2d9');
     for(let i of [-1.3,1.3])circle(256+i,y,.75,dark?'#0c1220':'#3d4e60')
    }
+   }
    details87(g,design);
    chest87(g,design);
-   path('M256 140V225','#09132530',1.5);
-   path('M258 140V225','#ffffff3a',1);
-   if(design.front)varsity(design.numberLeft?184:325,262,.69,design.frontNumber)
+   if(!design.pullover){
+    path('M256 140V225','#09132530',1.5);
+    path('M258 140V225','#ffffff3a',1)
+   }
+   if(design.front)varsity(design.numberLeft?180:326,design.team==='BE'?278:264,design.team==='HH'&&design.year>=2025?.73:.66,design.frontNumber)
   }
   for(let [x,y,dx,w] of [[138,238,16,31],[169,275,22,44],[219,320,-8,23],[286,291,11,30],[342,255,-23,41],[369,199,-13,24]]){
    let f=g.createLinearGradient(x,480,x+w,480-dx*w/(480-y));

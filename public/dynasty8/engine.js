@@ -23,7 +23,7 @@ function storeDB(){
  return dbPromise
 }
 function initial(watchDraft=false){
- S={v:8,data87:true,watchDraft85:watchDraft,startYear:yr,era:typeof eraChoice!=='undefined'&&eraChoice,faMode:typeof faChoice!=='undefined'?faChoice:'fixed',salt:rand(1,9999999),team:sel,y:yr,name:$('mgr').value.trim()||'단장',phase:'off',teams:{},free:[],foreignFree:[],retired:[],used:[],log:[],career:[],standings:[],titles:0,attempts:{},streak:{},fees:{},signed:{},draftCost:0};
+ S={v:8,data87:true,data88:true,watchDraft85:watchDraft,startYear:yr,era:typeof eraChoice!=='undefined'&&eraChoice,faMode:typeof faChoice!=='undefined'?faChoice:'fixed',salt:rand(1,9999999),team:sel,y:yr,name:$('mgr').value.trim()||'단장',phase:'off',teams:{},free:[],foreignFree:[],retired:[],used:[],log:[],career:[],standings:[],titles:0,attempts:{},streak:{},fees:{},signed:{},draftCost:0};
  S.historyFirst86=S.era===2;S.era=!!S.era;
  for(let id of league(yr))S.teams[id]=[];
  for(let z of people){
@@ -77,6 +77,17 @@ function expand(t){
   p.pos=r[2];p.oldTeam=t;p.stay=0;
   S.teams[t].push(p);S.used.push(p.id);used.add(p.id)
  }
+ // Expansion in an historical opening is handled by the transaction book.
+ if(launch88()&&S.historyFirst86)return;
+ // In ongoing careers take at most one eligible player per established club.
+ if(S.data88){
+  for(const x of ids().filter(x=>x!==t)){
+   const a=S.teams[x].filter(p=>!p.foreign&&!p.plan&&!p.group&&p.locked!==S.y&&p.draftYear!==S.y-1&&p.years<=1&&
+    !(launch88()&&retiredBy88.some(([y,id])=>y<=S.y&&id===identityKey84(p)))).sort(byOV);
+   if(a.length>20&&S.teams[t].length<39)transfer(a[20],x,t)
+  }
+  return
+ }
  // Keep start-up teams competitive when historical players are already under contract.
  for(let x of ids().filter(x=>x!==t)){
   let a=S.teams[x].filter(p=>!p.foreign).sort(byOV).slice(20,23);
@@ -127,6 +138,7 @@ function enterWinter(){
   }
  }
  undrafted82();if(typeof openingPool87==='function')openingPool87();
+ openingMoves88();addWinterClass88();
  if(S.y===2026&&S.data87&&S.y===S.startYear&&typeof applyArmRole87==='function')all().forEach(applyArmRole87);
  S.approved=S.free.filter(p=>p.group&&p.oldTeam&&p.marketYear===S.y).length;S.bids={};S.talks={};setQuota();freezeRights85();prepareMarket();
  statePlus();makeDraft();reserveRookies85();autoPick(S.watchDraft85?0:Infinity);log(S.y+' 스토브리그 개막')

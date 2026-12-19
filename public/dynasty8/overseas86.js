@@ -30,7 +30,7 @@ function dispatch86(b,freeAgent=false){
   const allowance=one(Math.min(12*scale8(),.13*b.fee*.20));
   (S.reinvest86??={})[b.t]=allowance
  }
- log(p.name+' · '+short(b.t)+' → '+b.league+' '+b.years+'년 '+b.method);return true
+ log(p.name+' · '+short(b.t)+' → '+b.league+' '+(b.prior88?'':b.years+'년 ')+b.method);return true
 }
 function international86(){
  S.reinvest86={};delete S.posting86;
@@ -48,11 +48,14 @@ function international86(){
   }else if(b.method==='해외 FA'||stable(b,'post'+S.y+S.salt)%10<8)dispatch86(b)
  }
  for(const p of back){
-  let x=p.expat86,t=x.t==='HD'&&S.teams.WO?'WO':x.t;
+  const x=p.expat86,destination=x.returnTeam88||x.t;
+  const t=destination==='HD'&&S.teams.WO?'WO':destination;
   S.retired=S.retired.filter(q=>q!==p);delete p.processed;delete p.abroad;delete p.expat86;
   p.oldTeam=t;p.returned86=S.y;p.service=0;p.partial=0;p.ineligible=true;
   p.salary=salary(p.ov);p.ask=p.salary;p.marketYear=S.y;p.status='free';p.origin='해외 복귀';
-  if(S.teams[t]&&x.method==='포스팅'){
+  if(S.teams[t]&&(x.method==='포스팅'||x.returnTeam88)){
+   if(x.returnTeam88&&p.id==='90687'&&S.y===2011){p.salary=.7;p.pos='RP'}
+   if(x.returnTeam88&&p.id==='75421'&&S.y===2020)p.pos='RP';
    p.years=1;p.status='signed';p.signedYear=S.y;p.stay=0;
    delete p.ask;S.teams[t].push(p);log(p.name+' · '+x.league+'에서 '+short(t)+' 복귀')
   }else{
@@ -85,7 +88,7 @@ function postingRoom86(){
 function foreignCareer86(p){
  const a=(S.exits86||[]).filter(b=>b.id===p.id);
  if(!a.length)return '';
- return '<div class="brief gap"><strong>해외 계약 이력</strong>'+a.map(b=>'<p>'+b.y+'년 '+short(b.t,b.y)+' → '+esc(b.league)+' · '+esc(b.method)+'<br>'+b.years+'년 '+cashUSD86(b.offer)+'</p>').join('')+'</div>'
+ return '<div class="brief gap"><strong>해외 계약 이력</strong>'+a.map(b=>'<p>'+b.y+'년 '+short(b.t,b.y)+' → '+esc(b.league)+' · '+esc(b.method)+'<br>'+(b.prior88?'실제 진출 기록'+(b.id==='75421'&&S.y>=2020?' · 2019년 삼성 계약, 2020년 1군 복귀':''):b.years+'년 '+cashUSD86(b.offer))+'</p>').join('')+'</div>'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]');if(!b||b.disabled||!S||S.phase!=='off')return;

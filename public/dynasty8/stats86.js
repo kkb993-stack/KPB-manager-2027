@@ -25,6 +25,12 @@ function statsHistory86(p,historical=false,split=false){
   if(game){if(!historical)out.push({p,h:game});continue}
   // Never fill a missing simulated year with a real-world outcome.
   if(y>=start||p.replay||p.draftYear||!source||typeof baseline==='undefined')continue;
+  if(y<2000&&!historical){
+   const old=earlierYears88(p).filter(x=>x.h.y===y);
+   const main=old.find(x=>x.h.unknownPitchRole&&x.h.g>(old.find(x=>x.h.pa)?.h.pa||0))||old.find(x=>x.h.pa)||old[0];
+   if(main)out.push(main);
+   continue
+  }
   const roles=source[4].filter(x=>x[0]===y).map(x=>[y,x[1],rosterRole86({id,pos:x[2],historical86:true},y,x[1],source[4]),x[3]]),pitch=x=>x[2]==='SP'||relief86.includes(x[2]);
   const b=baseline[y]?.['b'+id],a=baseline[y]?.['p'+id];
   if(!a&&!b)continue;
@@ -131,7 +137,7 @@ function sheet86(rows,kind,advanced,personal,order='war',dir=-1){
   return dir*(left-right)
  });
  const body=sorted.map(({p,h})=>{
-  const team=team86(h.team,h.y),role=h.g===0?'미출장':h.role||(h.pa!=null?'타자':'투수');
+  const team=h.archiveClub88||team86(h.team,h.y),role=h.g===0?'미출장':h.role||(h.pa!=null?'타자':'투수');
   const first=personal?'<b>'+esc(h.y)+'</b><small>'+esc(team+' · '+role)+'</small>':
    btn('<b>'+esc(p.name)+'</b><small>'+esc(team+' · '+role)+'</small>','profile',p.id,'plain');
   const cells=fields.map((k,i)=>{
@@ -172,7 +178,7 @@ function miniHistory86(p){
  const line=rows.slice().reverse().map(({h,real})=>{
   const n=statText86(h,type86(p,h)==='bat'?label==='OPS'?'ops':'avg':'era');
   const type=real?'실제':'게임';
-  return '<span title="'+esc(h.y)+'년 '+type+'">'+(source?'':type+' ')+esc(String(h.y).slice(-2))+' '+esc(team86(h.team,h.y))+' <b>'+n+'</b>'+(!real&&h.g?' · WAR '+statText86(h,'war'):'')+'</span>'
+  return '<span title="'+esc(h.y)+'년 '+type+'">'+(source?'':type+' ')+esc(String(h.y).slice(-2))+' '+esc(h.archiveClub88||team86(h.team,h.y))+' <b>'+n+'</b>'+(!real&&h.g?' · WAR '+statText86(h,'war'):'')+'</span>'
  }).join('');
  return '<span class="mini86">'+source+' '+label+line+'</span>'
 }
@@ -184,7 +190,7 @@ function compactHistory86(p){
  const body=rows.map(({h,real})=>{
   const kind=type86(p,h),bat=kind==='bat',role=bat?'타자':kind==='sp'?'선발':kind==='pitch'?'투수':h.role||'불펜';
   const head='<div class="s86stamp"><b>'+esc(h.y)+'</b><span class="'+(real?'s86real':'s86game')+'">'+(real?'실제':'게임')+'</span>'+
-   '<span>'+esc(team86(h.team,h.y))+' · '+esc(role)+'</span><strong>WAR '+statText86(h,'war')+'</strong></div>';
+   '<span>'+esc(h.archiveClub88||team86(h.team,h.y))+' · '+esc(role)+'</span><strong>WAR '+statText86(h,'war')+'</strong></div>';
   const cells=fields=>fields.map(k=>'<span><small>'+statLabels86[k]+'</small><b>'+statText86(h,k)+'</b></span>').join('');
   const detail=(bat?h.ab:h.outs)!=null&&kind!=='pitch';
   const basic=real&&!detail?(bat?['g','pa','avg','h','hr','rbi']:kind==='rp'?['g','era','k','hold','sv']:['g','era','w','l','k']):

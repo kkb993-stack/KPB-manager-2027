@@ -53,8 +53,8 @@ function stylePrior87(p){
  let total=0,here=0;
  for(let off=-3;off<=3;off++){
   const fy=y+off;
-  if(fy<2000||fy>(known26?2026:2025)||p.draftYear&&fy<p.draftYear)continue;
-  const q=observed87(id,arm,fy);if(!q)continue;
+  if(fy<(S.data88?1998:2000)||fy>(known26?2026:2025)||p.draftYear&&fy<p.draftYear)continue;
+  const q=fy<2000?veteranPrior88(id,arm,fy):observed87(id,arm,fy);if(!q)continue;
   const w=[1,.30,.13,.055][Math.abs(off)]*(off>0?.94:1)*(off?nearby:1);
   const mass=q.size*w;
   total+=mass;if(!off)here=mass;
@@ -65,7 +65,12 @@ function stylePrior87(p){
  }
  if(!total)return;
  // Small samples are pulled toward the player's own tools, not a fixed result.
- const blend=clamp(1-(y-start)*.062,.48,1)*(age!=null?clamp(.48+age*.14+here/(here+seen)*.6,.48,1):1);
+ // A 2014 sample retains its size even when the manager started in 2001.
+ // Preserve more of the signal for full seasons. Game development carries
+ // greater weight for substitutes, injuries and alternate careers.
+ const full=S.data88?clamp(here/(arm?65:375),0,1):0;
+ const history=clamp(1-(y-start)*.062,.48,1);
+ const blend=(history+(1-history)*full*.83)*(age!=null?clamp(.48+age*.14+here/(here+seen)*.6,.48,1):1);
  const trust=total/(total+seen*.8)*blend;
  const group={trust,here};
  for(const k in scores)group[k]=scores[k]/weight[k];

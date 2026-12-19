@@ -64,7 +64,7 @@ function simulateFarm86(t,active){
   if(active.has(p)){h.squad86=1;continue}
   h.squad86=2;
   const roll=k=>stable(p,'futures/'+S.salt+'/'+S.y+k)%1000/1000;
-  if(S.data87){h.farm86=farmLine87(p,roll);continue}
+  if(S.data87){h.farm86=farmLine87(p,roll,t);continue}
   const workload=.46+roll('load')*.54;
   let quality=p.ov-60+(roll('form')-.5)*16;
   if(P(p)){

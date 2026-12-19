@@ -1,3 +1,28 @@
+.work84:has(>.winter88){grid-template-areas:"today lineup" "winter lineup" "ops lineup" "needs news"}
+.work84>.winter88{grid-area:winter}
+.winter88{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.winter88>summary{padding:12px;font-size:14px;cursor:pointer;font-weight:800}
+.winter88>summary span{float:right;color:var(--muted);font-weight:600;font-size:12px;line-height:1.7}
+.winter88>ol{list-style:none;padding:0 12px;margin:0;max-height:min(38vh,350px);overflow:auto}
+.winter88 li{display:grid;grid-template-columns:1fr 1.3fr 1.1fr;gap:6px;font-size:13px;align-items:center;line-height:1.4;min-height:36px;border-top:1px solid var(--line)}
+.winter88 .mine88 b{color:var(--ink)}
+.winter88 li small,.winter88 p{color:var(--muted);font-size:12px}
+.winter88 li small{text-align:right}
+.winter88 p{margin:12px;line-height:1.55}
+@media(max-width:355px){.winter88>summary span{display:block;float:none;margin-left:16px}}
+.lifetime88>summary{font-size:14px;font-weight:800;padding:9px 0;cursor:pointer}
+.lifetime88>summary span{margin-left:8px;font-size:12px;color:var(--ink)}
+.lifetime88 table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lifetime88 td,.lifetime88 th{padding:8px 3px;text-align:right;font-size:13px;border-bottom:1px solid var(--line)}
+.lifetime88 th:first-child{text-align:left}
+.lifetime88 thead th{font-size:12px;color:var(--muted)}
+.lifetime88 td:last-child{font-weight:850;color:var(--ink)}
+.lifetime88 p{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0}
+.lifetime88 .next88{font-size:14px;color:inherit}
+.lifetime88 .next88 b,.milestones88 li button{color:var(--ink)}
+.milestones88 li{grid-template-columns:1fr 1.8fr 1.4fr;min-height:41px}
+.milestones88 li button{text-align:left;font-size:inherit;min-height:40px;padding:0;font-weight:800}
+@media(max-width:375px){.milestones88 li{font-size:12px}.milestones88 li small{font-size:11px}}
 .pick84 .priorityPick87{font:850 22px/1.35 system-ui;vertical-align:middle;white-space:nowrap}
 .pastBook87 summary{cursor:pointer;font-size:14px;font-weight:800;line-height:1.6;padding:8px 0}
 .pastBook87 summary span{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums;margin-left:6px}

@@ -79,7 +79,7 @@ function domestic26_87(){
   const grade=clamp(Math.round((past?.[3]||55)*(1-.78*ratio)+(56+18*ratio)*.78*ratio),50,81);
   const p=fromDB(z,[y-1,t,pos,grade]);
   if(held.has(identityKey84(p)))continue;
-  p.pos=pos;p.oldTeam=t;p.ov=grade;p.pot=Math.max(p.pot,grade);p.salary=salary(grade);
+  p.pos=pos;p.oldTeam=t;p.ov=p.talent85?Math.min(grade,p.pot):grade;p.pot=Math.max(p.ov,p.pot);p.salary=salary(p.ov);
   p.opening87=past?'return':'entry';
   if(z[2]){p.age=y-z[2];p.ageEstimated=false}
   S.teams[t].push(p);S.used.push(id);held.add(id);count[t]=(count[t]||0)+1

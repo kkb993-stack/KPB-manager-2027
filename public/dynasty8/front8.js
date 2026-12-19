@@ -104,9 +104,40 @@ async function boot(){
 }
 const strip=(key,body)=>'<section class="metal"><div class="flag">'+key+'</div>'+body+'</section>';
 const last8=()=>slotList[0];
+// A quick estimate uses only prior seasons. Confirmed winter moves are shared
+// with the historical opening path, without advancing the simulation RNG.
+function openingList88(t,year,historic){
+ const moved=new Map(),removed=new Set(retiredBy88.filter(x=>x[0]<=year).map(x=>x[1]));
+ if(historic){
+  for(const [y,id,,from,to] of arrivalBook88)if(y===year)moved.set(id,to);
+  for(const [y,id,,,,back] of leavingBook88)if(y<=year&&(back?year<back:y===year))removed.add(id);
+  if(year===2013)for(const id of ['97571','79621','79453'])removed.add(id);
+  if(year===2015)for(const id of ['76469','63450'])removed.add(id);
+  if(year===2003)moved.set('73732','HH');
+  if(year===2011)moved.set('90687','LT')
+ }
+ const result=[];
+ for(const [id,name,,foreign,rows] of people){
+  if(foreign||removed.has(id))continue;
+  const previous=rows.filter(r=>r[0]===year-1).sort((a,b)=>b[3]-a[3])[0];
+  if(!previous&&!moved.has(id))continue;
+  const original=previous?.[1]==='HD'&&year===2008?'WO':previous?.[1];
+  if((moved.get(id)||original)!==t)continue;
+  const years=[...new Map(rows.filter(z=>z[0]<year).sort((a,b)=>a[3]-b[3]).map(z=>[z[0],z])).values()].sort((a,b)=>a[0]-b[0]);
+  const line=previous||years.at(-1);
+  if(!line)continue;
+  const pos=rosterRole86({id,pos:line[2]},line[0],line[1],rows);
+  result.push({id,name,s:[line[0],t,pos,prior82(years,line[3])]})
+ }
+ return result.sort((a,b)=>b.s[3]-a.s[3])
+}
+function leaderNames88(t){
+ const rows=openingList88(t,yr,eraChoice===2).slice(0,3);
+ return rows.length?rows.map(q=>q.name).join(' · '):'전력 구성 중'
+}
 function start(){
- const last=last8(),t=sel,teams=league(yr),id=t==='WO'&&yr===2008?'HD':t;
- const leaders=t?people.filter(p=>!p[3]).map(p=>({name:p[1],s:p[4].find(z=>z[0]===yr-1&&z[1]===id)})).filter(p=>p.s).sort((x,y)=>y.s[3]-x.s[3]).slice(0,3):[];
+ const last=last8(),t=sel,teams=league(yr);
+ const leaders=t?leaderNames88(t):'';
  const yearBox=selectBox('startYear','시작 시즌',Array.from({length:26},(_,i)=>[2026-i,2026-i+' 시즌']),yr);
  const resumes=last&&CLUBS[last.team]?btn(crest84(last.team,last.y)+'<span><small>이어하기</small><b>'+last.y+' '+short(last.team,last.y)+' · '+esc(last.name)+'</b></span>'+ico('arrow'),'resume','eight-'+last.id,'return84'):'';
  const tiles=teams.map(x=>{
@@ -115,10 +146,10 @@ function start(){
    crest84(x,yr)+'<span><small>'+c.city+'</small><b>'+name+'</b></span>'+(selected?ico('check'):'')+'</button>'
  }).join('');
  const art=t?'<div class="clubPreview84">'+crest84(t,yr,true)+'<div class="eyebrow84">'+club84(t,yr).city+'<i></i>'+yr+' SEASON</div><h1>'+clubName(t,yr)+'</h1>'+
-  '<span class="lineup84">'+(leaders.length?leaders.map(p=>esc(p.name)).join(' · '):'창단 첫 시즌')+'</span>'+
+  '<span class="lineup84">'+esc(leaders)+'</span>'+
   '<div class="sum84">국내 예산 <strong>'+fmt(budget8(t))+'</strong>억</div>'+
   btn('취임 전 명단 '+ico('arrow'),'scoutStart','','plain scout84')+'</div>'+
-  '<div class="kit84">'+jerseyHTML(t,yr%100,yr)+'</div>':
+  '<div class="kit84">'+jerseyHTML(t,yr%100,yr)+zoomKit88()+'</div>':
   '<div class="openingTitle84"><div class="eyebrow84">ROAD TO DYNASTY</div><h1>로드 투<br><em>왕조</em></h1><div class="league84"><b>'+yr+'</b>시즌<i></i>'+teams.length+'개 구단<i></i>'+games(yr)+'경기</div></div>';
  return '<div class="lobby84">'+
   '<section class="cover84'+(t?' selected':'')+'">'+art+'</section>'+
@@ -127,17 +158,13 @@ function start(){
   '<details class="setup84"><summary>단장 설정 <span>'+(eraChoice===2?'첫해 실제 지명':eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')+'</span></summary>'+
   '<div class="stack"><input id="mgr" aria-label="단장 이름" maxlength="14" placeholder="단장 이름 (선택)">'+
   selectBox('eraChoice','지명 방식',[[0,'자유 드래프트'],[1,'시대별 연고지명 (근사)'],[2,'첫해 실제 지명 우선']],+eraChoice)+
-  selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div><p class="subline" id="guideNote86" '+(eraChoice===2?'':'hidden')+'>첫해 타 구단과 부단장은 실제 지명 선수를 우선합니다. 2026년까지 외국인 영입을 위임하면 그해 소속 선수를 예산 내에서 우선합니다. 직접 다른 선수를 뽑을 수 있습니다. 당시 명단과 순서가 다른 경우는 스카우트 판단을 따르고 다음 해부터는 시대별 지명을 적용합니다.</p></details>'+
+  selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div><p class="subline" id="guideNote86" '+(eraChoice===2?'':'hidden')+'>첫해 타 구단과 부단장은 실제 지명 선수를 우선합니다. 확인된 개막 전 이적과 해외 진출을 반영하며 FA 계약은 직접 결정합니다. 2026년까지 외국인 영입을 위임하면 그해 소속 선수를 예산 내에서 우선합니다. 직접 다른 선수를 뽑을 수 있습니다. 당시 명단과 순서가 다른 경우는 스카우트 판단을 따르고 다음 해부터는 시대별 지명을 적용합니다.</p><p class="subline" id="openNote88" '+(eraChoice===2?'hidden':'')+'>자유·시대별 지명은 이전 시즌 전력에서 출발합니다. 실제 이적과 창단 명단을 우선하려면 첫해 실제 지명을 선택하세요.</p></details>'+
   btn((t?short(t,yr)+' 단장 취임':'구단을 선택하세요')+(t?ico('arrow'):''),'start','','primary full hire84',!t)+
   '<div class="file84">'+btn('저장 파일 불러오기','import','','plain')+btn('7.0 커리어 가져오기','resume','old','plain')+'</div></section></div>'
 }
 function previewStart(){
- let list=people.flatMap(p=>{
-  let years=[...new Map(p[4].filter(z=>z[0]<yr).sort((a,b)=>a[3]-b[3]).map(z=>[z[0],z])).values()].sort((a,b)=>a[0]-b[0]);
-  let r=years.at(-1);if(!r||r[0]!==yr-1||r[1]!== (sel==='WO'&&yr===2008?'HD':sel))return [];
-  return [{name:p[1],s:[...r.slice(0,3),p[3]?r[3]:prior82(years,r[3])]}]
- }).sort((x,y)=>y.s[3]-x.s[3]);
- dlg(clubName(sel,yr),muted('최근 최대 3년 1군 기록 기준 · 계약 및 FA 처리 전')+(list.length?table(['선수','위치','평가'],list.map(x=>tr([esc(x.name),x.s[2],x.s[3]]))):empty('창단 전력 구성 예정')))
+ const list=openingList88(sel,yr,eraChoice===2);
+ dlg(clubName(sel,yr),muted('이전 1군 기록이 있는 국내 선수 기준 · '+(eraChoice===2?'확인된 개막 전 이동 반영 · ':'')+'FA 협상 전 예상 전력')+(list.length?table(['선수','위치','평가'],list.map(x=>tr([esc(x.name),x.s[2],x.s[3]]))):empty('창단 전력 구성 예정')))
 }
 function diamond84(data){
  const coordinates={CF:[50,11],LF:[16,25],RF:[84,25],SS:[35,39],'2B':[65,39],'3B':[16,60],'1B':[84,60],SP:[50,60],C:[50,85],DH:[84,85]};
@@ -192,8 +219,8 @@ function home(){
  btn('<small>선수단</small><b>'+own().length+'</b> 명','go','team')+btn('<small>우승</small><b>'+S.titles+'</b> 회','go','hall')+'</div>';
  return '<div class="office84"><section class="banner84"><div class="gm84"><div class="eyebrow84">'+S.y+' <i></i> STOVE LEAGUE</div>'+
  '<h1>'+crest84(t,S.y)+club+'</h1><span>'+esc(S.name)+(S.name==='단장'?'':' 단장')+' · '+(S.career.length+1)+'년 차</span></div>'+
- '<div class="kit84">'+jerseyHTML(t,ace?.jersey,S.y,ace?.name)+'</div>'+strip+'</section>'+
- frontOffice86()+'<div class="work84">'+today+ops+needs+diamond84(data)+news+'</div></div>'
+ '<div class="kit84">'+jerseyHTML(t,ace?.jersey,S.y,ace?.name)+zoomKit88()+'</div>'+strip+'</section>'+
+ frontOffice86()+'<div class="work84">'+today+winterRecord88()+arrivalsNote88()+ops+needs+diamond84(data)+news+'</div></div>'
 }
 function plan8(p){
  let level=p.plan?.level||'coach',r=p.plan?.role||(P(p)?p.pos==='RP'?'MR':'SP':field82.find(k=>natural82(p,k)));
@@ -343,8 +370,13 @@ function doAuto(){
  assignNumbers();save();render();dlg('업무 보고','<p class="brief">국내 가용 예산 '+fmt(before)+'억 → '+fmt(finances().cash-draftReserve84())+'억</p>'+(notes.map(s=>'<p class="line">'+esc(s)+'</p>').join('')||muted('현재 조건에서 추가로 진행할 업무가 없습니다.')))
 }
 document.addEventListener('input',e=>{if(['bonus8','option8'].includes(e.target.id))updateOffer()});
-document.addEventListener('change',e=>{if(e.target.id==='eraChoice')eraChoice=+e.target.value;if(e.target.id==='faChoice')faChoice=e.target.value;
+document.addEventListener('change',e=>{if(e.target.id==='eraChoice'){
+  eraChoice=+e.target.value;
+  const line=document.querySelector?.('.clubPreview84 .lineup84');
+  if(line&&sel)line.textContent=leaderNames88(sel)
+ }if(e.target.id==='faChoice')faChoice=e.target.value;
  if($('guideNote86'))$('guideNote86').hidden=eraChoice!==2;
+ if($('openNote88'))$('openNote88').hidden=eraChoice===2;
  const note=document.querySelector?.('.setup84 summary span');if(note)note.textContent=(eraChoice===2?'첫해 실제 지명':eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')
 });
 document.addEventListener('click',e=>{

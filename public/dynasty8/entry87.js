@@ -79,8 +79,8 @@ function openingPool87(){
   const grade=clamp(Math.round(base*(1-.78*exposure)+(56+18*exposure)*.78*exposure),50,81);
   const p=fromDB(z,[y-1,t,pos,grade]);
   if(held.has(identityKey84(p))||draft.has(identityKey84(p)))continue;
-  p.pos=pos;p.oldTeam=t;p.ov=grade;p.pot=Math.max(grade,p.pot);
-  p.salary=salary(grade);p.opening87=previous?'return':'entry';
+  p.pos=pos;p.oldTeam=t;p.ov=p.talent85?Math.min(grade,p.pot):grade;p.pot=Math.max(p.ov,p.pot);
+  p.salary=salary(p.ov);p.opening87=previous?'return':'entry';
   if(birth&&birth<y-15&&birth>y-50){p.age=y-birth;p.ageEstimated=false}
   S.teams[t].push(p);S.used.push(id);held.add(id);held.add(identityKey84(p));
   count[t]=(count[t]||0)+1

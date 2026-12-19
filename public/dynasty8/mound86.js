@@ -108,13 +108,85 @@ function penRole86(i,lead,home=false){
  if(i<=5||Math.abs(lead)>=5)return 'LR';
  return 'MR'
 }
-function reliever86(ready,role){
+function reliever86(ready,role,lead=0){
  ready=ready.filter(q=>q.day87==null||q.restThrough86==null||q.day87>q.restThrough86);
+ // Look for an experienced alternate in a save situation. Keep the
+ // manager's explicit assignments and a healthy, established closer.
+ if(role==='CL'&&lead>0&&typeof armUsage87==='function'){
+  const regular=ready.find(q=>q.pen86==='CL');
+  if(!regular?.x.plan){
+   const established=regular?armUsage87(regular.x)?.close||0:0;
+   const alternatives=ready.filter(q=>q!==regular&&!q.x.plan&&(armUsage87(q.x)?.close||0)>=.45);
+   if(alternatives.length){
+    const best=alternatives.sort((a,b)=>armUsage87(b.x).close-armUsage87(a.x).close)[0];
+    const chance=clamp(.23+(armUsage87(best.x).close-established)*.6,.01,.58);
+    if(!regular||Math.random()<chance)return best
+   }
+  }
+ }
  for(const r of penFallback86[role]){
   const options=ready.filter(q=>q.pen86===r);
-  if(options.length)return typeof weightedArm87==='function'?weightedArm87(options,role):pick(options)
+  if(options.length)return typeof weightedArm87==='function'?weightedArm87(options,role,lead):pick(options)
  }
  return ready[0]
+}
+// Earlier clubs used more multi-inning leverage appearances. Preserve
+// flexible coverage when the regular closer needs rest.
+function reliefPlan88(i,lead,home,mid,ready,day,inherited){
+ const r=penRole86(i,lead,home);
+ const close=lead>0&&lead<=3;
+ const cl=ready.find(q=>q.pen86==='CL');
+ const extra=cl&&cl.lastDay86!==day-1;
+ if(mid&&i>=8&&lead>3&&lead<=2+inherited&&cl)return ['CL',9];
+ if(i===8&&close&&extra&&Math.random()<(mid?.32:S.y<=2002?.64:S.y<=2010?.29:S.y<=2018?.15:.06))return ['CL',9];
+ if(i===7&&close&&!mid&&Math.random()<(S.y<=2002?.92:S.y<=2010?.55:S.y<=2018?.34:.13))return ['SU',8];
+ if(i===6&&close&&Math.random()<(S.y<=2002?.91:S.y<=2010?.5:S.y<=2018?.27:.05))return ['SU',7];
+ if(i===6&&close)return ['SU',i];
+ if(i===9&&!close&&cl&&day-(cl.lastDay86??0)>=3&&Math.abs(lead)<=5)return ['CL',i];
+ if(i>=9&&lead===4&&Math.random()<.72)return ['MR',i];
+ if(r==='CL'&&lead<=0&&!extra)return ['MR',i];
+ if(r==='SU'&&!close&&(i===7||lead<0)&&Math.random()<.18)return ['MR',i];
+ return [r,r==='LR'&&i<8?i+1:i]
+}
+// At most one pitching change during an inning. The runner count is part
+// of the save situation, including when the tying run is on deck.
+function splitFrame88(arm,i,lead,outs,bases){
+ if(i<5||i>9||outs===0||!arm.beforeFrame88||arm.role==='CL')return false;
+ const loaded=bases.some(Boolean);
+ if(i>=8&&lead>=4&&lead<=5&&bases.filter(Boolean).length>=lead-2)return Math.random()<.51;
+ if(i===9||lead===3&&arm.lead88===3)return false;
+ const rate=S.y<=2002?.012:S.y<=2010?.14:S.y<=2018?.2:.49;
+ const need=lead>=1&&lead<=4?.59:Math.abs(lead)<=3?1:.55;
+ return Math.random()<rate*need*(loaded?1:.3)
+}
+// All inherited runners retain their original pitcher. A tying runner
+// charged to the departed reliever voids his hold as well as the new arm's.
+function runOwner88(runner,current,lead){
+ const owner=runner.source88||current;
+ if(lead===1){current.blown88=true;owner.blown88=true}
+ return owner
+}
+// Each arm is a game-scoped copy. Assign decisions after both clubs finish:
+// the preceding reliever's hold survives a later blown lead, even in a tie.
+function reliefCredits88(A,H,margin,wp,lp){
+ const win=margin>0?A:margin<0?H:null;
+ if(win){
+  if(wp===win.starter&&wp.h.outs-win.outsBefore<15){
+   // The official scorer chooses the most effective reliever. Approximate
+   // that judgement with outs, runs allowed and order of appearance.
+   const grade=q=>q.h.outs-q.before88-4*(q.h.ra-q.runs88);
+   wp=win.relief88.reduce((a,b)=>!a||grade(b)>grade(a)?b:a,null)||win.arm
+  }
+  wp.h.w++;lp.h.l++
+ }
+ for(const side of [A,H])for(const q of side.relief88){
+  if(win&&(q===wp||q===lp))continue;
+  const n=q.h.outs-q.before88;
+  if(n<1||q.lead88<=0||q.blown88)continue;
+  if(n<9&&!(q.lead88<=3&&n>=3)&&q.lead88>2+(q.inherited88||0))continue;
+  if(q!==side.arm)q.h.hold++;
+  else if(side===win)q.h.sv++
+ }
 }
 function yearPlayers86(t){
  return S.teams[t].concat((S.foreignFree||[]).filter(p=>p.last?.team===t&&p.last.y===S.y&&p.last.g))

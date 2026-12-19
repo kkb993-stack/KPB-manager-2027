@@ -11,7 +11,7 @@ const pastFields87={
 };
 function pastCareer87(p){
  if(p.replay||p.draftYear||p.classYear&&!p.history?.length)return '';
- const rows=statsHistory86(p,true,true);
+ const rows=statsHistory86(p,true,true).concat(earlierYears88(p));
  if(!rows.length)return '';
  const list=rows.filter(x=>x.real),first=list.at(-1)?.h.y,end=list[0]?.h.y;
  if(!list.length)return '';
@@ -29,7 +29,7 @@ function pastCareer87(p){
  return '<details class="pastBook87 gap"><summary>실제 KBO 시즌 기록 <span>'+first+(first===end?'':'–'+end)+'</span></summary>'+
   '<div class="s86 s87archive"><div class="s86bar"><small>'+summary+'</small>'+statToggle86()+'</div>'+
   '<div class="s86basic">'+body(false)+'</div><div class="s86advanced" hidden>'+glossary86(groups.length===1?groups[0].kind:'all')+body(true)+'</div>'+
-  '<p class="s86note">2000년 이후 커리어 시작 전까지의 1군 정규시즌입니다. 투타 겸업 시즌은 타석과 등판이 모두 있을 때 각 표에 표시합니다. 구단 이동이 있는 시즌은 대표 소속과 시즌 합계로 표시합니다.</p></div></details>'
+  '<p class="s86note">커리어 시작 전까지의 1군 정규시즌입니다. 2000년 이전은 확인된 소속과 기록만 표시합니다. 투타 겸업 시즌은 타석과 등판이 모두 있을 때 각 표에 표시합니다. 구단 이동이 있는 시즌은 대표 소속과 시즌 합계로 표시합니다.</p></div></details>'
 }
 function compareLine87(name,sim,actual,n,unit=''){
  if(!Number.isFinite(actual)||!Number.isFinite(sim))return '';

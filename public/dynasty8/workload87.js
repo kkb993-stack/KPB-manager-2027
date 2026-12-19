@@ -21,7 +21,7 @@ function armUsage87(p){
   const old=clamp(blend('start',(size/g-1)/4.6),0,1);
   // Keep the adjacent samples for pitchers with a brief season.
   const start=actual?old+(actual.startShare-old)*clamp(actual.g/16,.15,1):old;
-  const close=clamp(blend('close')/.42,0,1),setup=clamp(blend('setup')/.32,0,1);
+  const close=clamp(blend('close')/.42,0,1.35),setup=clamp(blend('setup')/.32,0,1.35);
   const trust=clamp(a.trust,0,1)*(here?1:.65);
   const length=clamp((size/g-(1-start))/Math.max(.25,start),4,7.2);
   profile={start,close,setup,trust,size,g,length}
@@ -56,9 +56,9 @@ function workloadFit87(p,r,t){
   if(p.pos!=='SP'&&starter&&!requested)score+=clamp(18*trust*start,0,11)
  }else{
   const fit=regular*5.5-10*start;
-  if(r==='CL')score=trust*(fit+28*close-6*setup);
-  else if(r==='SU')score=trust*(fit+19*setup+8*close);
-  else if(r==='MR')score=trust*(fit+3*setup);
+  if(r==='CL')score=trust*(fit+52*close-14*setup);
+  else if(r==='SU')score=trust*(fit+39*setup+23*close);
+  else if(r==='MR')score=trust*(fit+6*setup+11*close);
   else score=trust*(regular+3*start);
   if(p.pos==='SP'&&!starter&&r!=='LR'&&!requested)score+=Math.min(11,15*trust)
  }
@@ -115,18 +115,22 @@ function reliefEffect87(e,a){
 function startRest87(q,day){
  q.restThrough86=day+3
 }
-function weightedArm87(options,r){
+function weightedArm87(options,r,lead=0){
  if(options.length===1)return options[0];
  const weights=options.map(q=>{
   const a=armUsage87(q.x);
   // Keep a GM pick available for the requested situation when another arm
   // could cover an unrelated inning. Emergency cover remains possible.
-  const priority=q.x.plan?.level==='pick'?(q.x.plan.role===r?.65:-1.55):0;
-  const fit=a?a.trust*(clamp((a.g-40)/30,-1,1)+(r==='SU'?a.setup*.7:0)):0;
+  const pick=q.x.plan?.level==='pick',requested=pick&&q.x.plan.role===r;
+  const priority=pick?(requested?.65:-1.55):0;
+  const leverage=lead>0&&lead<=3;
+  const weight=!a?0:r==='SU'?(leverage?(a.setup-.47)*6.9:-a.setup*.16):r==='CL'?a.close*3.6:0;
+  const score=a?a.trust*(clamp((a.g-40)/30,-1,1)+weight):0;
+  const fit=requested?Math.max(0,score):score;
   // Share the remaining work with the fresher option instead of forcing
   // a prescribed appearance count or repeatedly using one setup pitcher.
   const fatigue=Math.max(0,q.h.outs/3-79)*.075+Math.max(0,q.h.g-65)*.07;
-  return Math.exp(clamp(fit*.95+priority-q.h.g*.018-fatigue,-3,1.5))
+  return Math.exp(clamp(fit*.95+priority-q.h.g*.018-fatigue,-3,3.5))
  });
  let roll=Math.random()*sum(weights,w=>w);
  for(let i=0;i<options.length;i++)if((roll-=weights[i])<=0)return options[i];
