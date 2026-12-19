@@ -1,5 +1,5 @@
 'use strict';
-// Run at the repository root. Optional argument is a pristine 8.3 public/dynasty8 directory.
+// Run at the repository root. Optional argument is a pristine 8.3 or 8.4 public/dynasty8 directory.
 // Existing player histories and browser storage are never read or changed.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 function engine(dir){
@@ -25,7 +25,10 @@ function sign([first,second]){
  let seed=7361;
  Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  yr=first.year;sel=orders[yr][0];initial();
- let p=candidates().find(x=>x.name===first.name&&x.school===first.school);
+ const entry=classes[yr][first.index];
+ if(!entry&&yr===2007&&[67,72].includes(first.index))return null;
+ const alias=yr===2006&&first.index===1&&entry[0]==='남윤성'?'남윤성':first.name;
+ let p=candidates().find(x=>x.name===alias&&x.school===first.school);
  assert(p,'first choice unavailable '+first.name);
  assert(take(p.id));S.watch??=[];if(!S.watch.includes(p.id))S.watch.push(p.id);
  return {game:JSON.stringify(S),key:p.id,year:second.year}
@@ -46,14 +49,18 @@ function advance(input,first){
  assert.equal(all().filter(same).length,1,first.name+' duplicate after');
  assert.equal(all().find(same).id,input.key)
 }
+let oldCases=0;
 for(const c of cases){
  assert.equal(c.length,2);
  for(const src of prior?[current,prior]:[current]){
   const input=run(src,sign,c);
+  if(!input&&src===prior)continue;
+  if(src===prior)oldCases++;
   run(current,advance,input,c[0])
  }
 }
-console.log('Pass',cases.length,'repeat draftees ×',prior?2:1,'versions');
+if(prior)assert(oldCases>=15);
+console.log('Pass',cases.length,'current repeat draftees and',oldCases,'prior saves');
 function legacyChanges(){
  let n=0;
  for(const [year,i,name,school,oldId,newId] of draftLinks84){

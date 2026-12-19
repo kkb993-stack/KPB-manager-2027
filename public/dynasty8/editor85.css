@@ -1,0 +1,83 @@
+/* The editor is a separate, opt-in view. Keep these rules inside its dialog. */
+#modal:has(.ed85){width:min(760px,calc(100vw - 22px))}
+#modal .ed85,#modal .edWarn85{line-height:1.5;font-variant-numeric:tabular-nums}
+#modal :is(.ed85,.edWarn85) p{font-size:14px;line-height:1.55;color:var(--muted);margin:6px 0 12px;word-break:keep-all;overflow-wrap:anywhere}
+#modal :is(.ed85,.edWarn85) h3{font-size:18px;line-height:1.35;font-weight:850;overflow-wrap:anywhere}
+#modal .edWarn85 h3{margin:14px 0 9px}
+#modal .edWarn85 .primary{margin-top:8px}
+#modal .ed85 button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#modal .ed85 .plain{color:var(--ink);font-size:14px;font-weight:750}
+.edTools85{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#modal .edTools85 input{grid-column:1/-1;width:100%;font-size:16px;max-width:none}
+#modal .ed85 select{width:100%;font-size:14px;padding:7px;line-height:1.3}
+.edSort85,.edNav85,.edPages85{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.edSort85{padding:6px 0}
+#modal .edSort85 select{background:transparent;border:none;width:auto;color:var(--ink);margin-left:auto;max-width:50%}
+#modal .edSort85 select option{background:var(--surface);color:var(--fg)}
+.edSort85>span{font-size:14px;font-weight:800}
+#modal .edGrid85{
+ display:grid;align-items:center;gap:6px;grid-template-columns:minmax(0,1fr) repeat(4,minmax(50px,11%));
+ width:100%;font-size:14px;text-align:center;line-height:1.3;border:0;border-radius:0;
+ border-bottom:var(--rule84);padding:9px 8px
+}
+#modal .edGrid85>span:first-child{min-width:0;text-align:left;overflow-wrap:anywhere}
+#modal .edLabels85{background:var(--soft);color:var(--muted);font-size:13px;font-weight:800;border-top:var(--rule84)}
+#modal .edPlayer85{min-height:60px;color:var(--fg);font-weight:700;background:var(--surface)}
+#modal .edPlayer85 b{font-size:16px;font-weight:800}
+.edPlayer85 .edSub85{display:block;margin-top:3px;font-weight:500}
+.edPlayer85 small{color:var(--muted);font-size:13px}
+.edPlayer85 em{color:var(--ink);font-size:12px;font-style:normal;margin-left:5px}
+#modal .edPlayer85 .grade{justify-self:center;display:grid;place-items:center;width:26px;height:26px;font:700 17px/1 var(--num)}
+#modal .edPlayer85 strong{font:700 24px/1 var(--num);color:var(--gold)}
+#modal .edPlayer85>span:nth-child(3){font:700 20px/1 var(--num)}
+.edPinned85{border-left:3px solid var(--signal)}
+.edPinned85>.spread{padding:0 8px;font-size:14px;background:var(--soft)}
+#modal .edPinned85 .edPlayer85{background:var(--tint84)}
+.edPages85{justify-content:center;padding:12px 0}
+.edPages85 span{min-width:78px;text-align:center;font-size:14px}
+.edPages85 button{padding:5px 18px}
+#modal .ed85 p.edMessage85{background:var(--tint84);color:var(--ink);font-weight:700;padding:9px}
+#modal .edNav85{margin:-7px 0 5px}
+#modal .edCard85{padding:14px 14px 10px;background:var(--soft);border-left:3px solid var(--team)}
+#modal .edCard85 h3{font-size:23px}
+.edCard85 h3 small{color:var(--muted);font-size:15px}
+#modal .edCard85 p{margin:2px 0}
+.edMetrics85{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:var(--rule84)}
+.edMetrics85>span{text-align:center;padding:12px 1px}
+.edMetrics85>span+span{border-left:var(--rule84)}
+.edMetrics85 small{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+.edMetrics85 b{font:700 28px/1.25 var(--num)}
+.edMetrics85 span:last-child b{color:var(--gold)}
+.edBand85{font-size:14px;color:var(--gold);text-align:center;padding:10px 0;background:var(--soft);font-weight:750}
+#modal .ed85 .opinion85{padding:10px 12px;margin:10px 0 18px}
+#modal .ed85 .opinion85 p{margin:0}
+.edSetup85{border-top:var(--rule84);padding-top:14px}
+.edInputs85{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 90px auto;margin:9px 0 8px}
+.edInputs85:has(input[hidden]){grid-template-columns:minmax(0,1fr) auto}
+#modal .edInputs85 input{font-size:16px;text-align:center;padding:7px;width:100%}
+#modal .edInputs85 button{padding:7px 10px;font-size:14px}
+#modal #edHint85{font-size:13px}
+#edPreview85{color:var(--red);font-size:14px;scroll-margin-bottom:10px}
+.edConfirm85{background:var(--soft);color:var(--fg);padding:14px;border-top:3px solid var(--signal)}
+.edConfirm85 strong{font-weight:850;font-size:18px}
+.edConfirm85>div{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2fr);gap:8px}
+.edConfirm85 button{font-size:14px;padding:7px}
+@media(hover:hover){
+ #modal .ed85 .edPlayer85:hover{background:var(--tint84);filter:none}
+}
+@media(max-width:620px){
+ .edTools85{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #modal .edGrid85{grid-template-columns:minmax(0,1fr) 32px 33px 39px 35px;padding:8px 2px;gap:3px;font-size:12px}
+ #modal .edPlayer85 b{font-size:15px}
+ #modal .edPlayer85 small{font-size:12px}
+ #modal .edPlayer85 strong{font-size:21px}
+ #modal .edPlayer85>span:nth-child(3){font-size:18px}
+ .edPlayer85 em{font-size:11px}
+ #modal .ed85 p{font-size:13px}
+ #modal .ed85 .edCard85 h3{font-size:21px}
+ .edMetrics85 small{font-size:12px}
+ .edMetrics85 b{font-size:25px}
+ .edBand85{font-size:13px}
+ .edInputs85{grid-template-columns:minmax(0,1fr) 65px auto;gap:6px}
+ .edConfirm85{padding:10px}
+}

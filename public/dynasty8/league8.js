@@ -1,6 +1,6 @@
 'use strict';
 const scale8=()=>clamp(.46+((S?.y||yr)-2001)*.022,.46,1.22);
-const budget8=t=>one((206+({SS:9,LG:13,HT:11,WO:-16,HD:-9,BE:-6,SK:7}[t]||0))*scale8()+42*(1-scale8()));
+const budget8=t=>one((187+({SS:9,LG:13,HT:11,WO:-16,HD:-9,BE:-6,SK:7}[t]||0))*scale8()+42*(1-scale8()));
 function prepareMarket(){
  S.bids={};S.competitors={};
  const profiles=Object.fromEntries(ids().map(t=>[t,chart(t)]));
@@ -43,8 +43,14 @@ function advanceRating(p){
   let practice=clamp((h.pa||0)/120,0,1);
   delta+=room*(upside*.8+hitting*.5)*(young?.55+practice*1.35:.25+exp*1.2)
  }
+ const risk=p.talent85?.adaptation;
+ if(risk&&p.pos==='RP'&&p.draftYear&&S.y>p.draftYear&&S.y<=p.draftYear+8&&p.ov>=56){
+  // Productive seasons and a specific coaching assignment soften stagnation.
+  const relief=clamp((h.war||0)*.55,0,1.5)+(p.plan?.level==='pick'?1:0);
+  delta-=clamp((risk===2?5.8:2.7)-relief,0,p.ov-54)
+ }
  if(h.injury)delta-=Math.min(2,h.injury/10);
- if(young&&Math.random()<.09){p.pot=clamp(p.pot+rand(-5,8),p.ov,99);delta+=rand(1,4)}
+ if(young&&Math.random()<.09){shiftTalent85(p,rand(-5,8));delta+=rand(1,4)}
  return clamp(Math.round(p.ov+delta),40,p.pot)
 }
 function eligible8(p){
@@ -84,7 +90,7 @@ function lineup82(t){
  const battingEdge=new Map();
  for(let p of pool)if(p.draftYear&&!P(p)){
   let q=traits(p);
-  battingEdge.set(p,clamp((q.contact+q.slug+q.eye)/9,-1,3)+1.5*prospectTrust84(p))
+  battingEdge.set(p,clamp((q.contact+q.slug+q.eye)/9,-1,3)+1.5*prospectTrust84(p,t))
  }
  // Reserve explicit assignments, then fill eligible positions before emergency coverage.
  for(let pass of ['pick','normal','cover'])for(let [i,r] of slots.entries()){
@@ -132,14 +138,14 @@ function migrate82(){
   }
   if(p.status!=='retired')source82(p);
   if(p.plan&&!field82.includes(p.plan.role)&&!pitch82.includes(p.plan.role))p.plan.role=field82.find(r=>natural82(p,r))||p.pos;
-  if(S.phase==='off'&&p.foreign&&((p.released===S.y&&p.last?.y===S.y-1)||(!S.career.length&&!p.last&&p.stint===1&&!p.released))&&p.oldTeam&&S.foreignFree.includes(p)&&!p.retention&&p.passed82!==S.y&&S.pending?.id!==p.id)reserve82(p,p.oldTeam)
+  if(S.phase==='off'&&p.foreign&&!p.openMarket85&&((p.released===S.y&&p.last?.y===S.y-1)||(!S.career.length&&!p.last&&p.stint===1&&!p.released))&&p.oldTeam&&S.foreignFree.includes(p)&&!p.retention&&p.passed82!==S.y&&S.pending?.id!==p.id)reserve82(p,p.oldTeam)
  }
 }
 function undrafted82(){
  if(S.y===2006&&!all().some(p=>p.id==='76290')){
   let p=source82(person('76290','김현수','LF',18,55,rand(76,95)));
   Object.assign(p,{status:'free',ask:.3,draftYear:2006,undrafted:true,marketYear:2006,scout:79,uncertainty:10});
-  S.free.push(p)
+  seedTalent85(p,'undrafted',9);S.free.push(p)
  }
 }
 function reserve82(p,t){
@@ -166,7 +172,7 @@ function settleForeign82(auto=false){
  for(let p of [...S.foreignFree].sort(byOV)){
   let a=p.retention;if(!a||auto&&a.team!==S.team)continue;
   let price=Math.max(a.target,a.need);
-  if((auto||a.team!==S.team)&&!legal(p,a.team,price)&&p.ov>=(p.asia?68:72)&&price<=a.target*1.22)contract(p,a.team,price,1);
+  if((auto||a.team!==S.team)&&!legal(p,a.team,price)&&p.ov>=(p.asia?68:72)&&price<=a.target*1.22&&(p.asia||importLedger85(a.team).left+(S.y>=2023?10*(p.stint||0):0)-price>=Math.max(0,forLimit(a.team)-importLedger85(a.team).used-1)*85))contract(p,a.team,price,1);
   else end82(p,auto?'AI 판단':'시장 마감')
  }
 }
@@ -179,10 +185,10 @@ function form82(p,h){
  h.swing=d;return d
 }
 const tools82=p=>P(p)?[['구위','stuff'],['제구','control'],['변화구','breaking'],['무브먼트','movement'],['체력','stamina']]:[['컨택','contact'],['장타력','slug'],['선구안','eye'],['주루','speed'],['수비','field']];
-function ceiling82(p){return p.scout!=null&&(!p.draftYear||S.y-p.draftYear<3)?Math.max(p.ov,p.scout):p.pot}
+function ceiling82(p){return publicRating85(p)}
 function skill82(p,k){
  let v=traits(p)[k],cur=clamp(p.ov+v,25,99);
- return [cur,clamp(ceiling82(p)+v+stable(p,'peak'+k)%9-4,cur,99)]
+ return [cur]
 }
 function replayImports82(pool){
  // Only in the opt-in historical replay era. Never duplicate a player who is active.

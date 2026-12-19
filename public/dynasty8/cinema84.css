@@ -10,7 +10,7 @@
  touch-action:pan-y pinch-zoom;
  filter:drop-shadow(0 8px 7px #01081952)
 }
-.jersey-wrap button.flip84{
+.jersey-wrap :is(button.flip84,button.venue85){
  position:absolute;z-index:1;
  right:0!important;bottom:0!important;
  display:inline-flex;align-items:center;justify-content:center;gap:5px;
@@ -20,20 +20,27 @@
  font:700 13px/1.2 var(--display);letter-spacing:-.025em;
  box-shadow:0 3px 6px #03081938
 }
-.jersey-wrap button.flip84 svg{width:21px;height:21px;flex:none}
-.jersey-wrap button.flip84:hover{background:#23344b;color:#fff;border-color:#fff9}
-.jersey-wrap button.flip84:focus-visible,#modal .spot button:focus-visible{outline:3px solid #ffda7a;outline-offset:2px}
-.jersey-wrap button.flip84[hidden]{display:none}
+.jersey-wrap button.venue85{left:0;right:auto!important}
+.jersey-wrap :is(button.flip84,button.venue85) svg{width:21px;height:21px;flex:none}
+.jersey-wrap :is(button.flip84,button.venue85):hover{background:#23344b;color:#fff;border-color:#fff9}
+.jersey-wrap :is(button.flip84,button.venue85):focus-visible,#modal .spot button:focus-visible{outline:3px solid #ffda7a;outline-offset:2px}
+.jersey-wrap :is(button.flip84,button.venue85)[hidden]{display:none}
 @container (width < 240px){
- .jersey-wrap button.flip84{padding:0;border:0;box-shadow:none;background:transparent}
- .jersey-wrap button.flip84 svg{
+ .jersey-wrap :is(button.flip84,button.venue85){padding:0;border:0;box-shadow:none;background:transparent}
+ .jersey-wrap button.flip84 svg,.jersey-wrap button.venue85 span{
   width:34px;height:34px;padding:6px;
   background:#0d192be8;border:1px solid #ffffff7d;border-radius:5px;
   box-shadow:0 2px 6px #02081a29
  }
- .jersey-wrap button.flip84:hover{background:transparent}
- .jersey-wrap button.flip84:hover svg{background:#21344f}
- .jersey-wrap button.flip84 span{display:none}
+ .jersey-wrap button.venue85 span{display:grid;place-items:center;padding:0;font-size:12px}
+ .jersey-wrap :is(button.flip84,button.venue85):hover{background:transparent}
+ .jersey-wrap button.flip84:hover svg,.jersey-wrap button.venue85:hover span{background:#21344f}
+ .jersey-wrap button.flip84 span,.jersey-wrap button.venue85 svg{display:none}
+}
+@container (width < 148px){
+ .jersey-wrap :is(button.venue85,button.flip84){align-items:flex-end}
+ .jersey-wrap button.venue85{justify-content:flex-start}
+ .jersey-wrap button.flip84{justify-content:flex-end}
 }
 
 /* The scene has no dependency on remote stadium photography. */
@@ -116,6 +123,7 @@
  animation:ballIn84 680ms cubic-bezier(.18,.8,.3,1) both
 }
 #modal>.spot>.prize .flip84{bottom:9px!important;right:calc((var(--size) - min(456px,100vw - 24px))/2 + 12px)!important}
+#modal>.spot>.prize .venue85{bottom:9px!important;left:calc((var(--size) - min(456px,100vw - 24px))/2 + 12px)}
 #modal>.spot h2{
  margin:21px 0 0;padding:0;
  color:var(--signal);font:800 17px/1.35 var(--display);
@@ -168,6 +176,7 @@
  #modal>.spot>.prize .jersey-wrap{position:static;container-type:normal;isolation:auto}
  #modal>.spot>.prize .jersey-canvas{inset:50% auto auto 50%;width:var(--size);height:var(--size);transform:translate(-50%,-50%)}
  #modal>.spot>.prize .flip84{bottom:12px!important;right:12px!important}
+ #modal>.spot>.prize .venue85{bottom:12px!important;left:12px}
  #modal>.spot h2{align-self:end;margin-top:12px;font-size:19px}
  #modal>.spot h1{font-size:39px}
  #modal>.spot p{font-size:16px;margin:12px 0 5px}

@@ -54,13 +54,14 @@ function traits(p){
    t.durability=clamp(Math.round(t.durability+8*mature),0,98)
   }
  }
+ matureTools85(p,t);
  t.legs=clamp(7+t.speed*.65+((p.ov??70)-70)*.16,1,16);
  return t
 }
 // Only estimates available to the club enter playing-time decisions.
-function prospectTrust84(p){
+function prospectTrust84(p,t=S.team){
  if(!p.draftYear||P(p)||p.age>26)return 0;
- return clamp(((p.scout??p.ov)-68)/20,0,1)*clamp((27-p.age)/3,0,1)
+ return clamp((entryOpinion85(p,t)-68)/20,0,1)*clamp((27-p.age)/3,0,1)
 }
 function unavailable(b,regular,pitch){
  if(!regular)return false;
@@ -101,7 +102,7 @@ function bestPick(list,t,style){
  for(let x of draft().history)if(x.team===t){let k=role(x);count[k]=(count[k]||0)+1}
  let score=p=>{
   let w=style==='future'?.85:style==='now'?.20:.60;
-  return (p.scout??p.ov)*w+p.ov*(1-w)+needValue(c,p)-Math.min(10,(count[role(p)]||0)*(P(p)?2:4))+((t===S.team&&S.watch?.includes(p.id))?4:0)+(style==='future'&&p.age<21?2:0)
+  return entryOpinion85(p,t)*w+p.ov*(1-w)+needValue(c,p)-Math.min(10,(count[role(p)]||0)*(P(p)?2:4))+((t===S.team&&S.watch?.includes(p.id))?4:0)+(style==='future'&&p.age<21?2:0)
  };
  let best=null,value=-Infinity;
  for(let p of list){let n=score(p);if(n>value){best=p;value=n}}
@@ -126,7 +127,7 @@ function protectionPlan(n,style='balanced',locked=[],exclude=[]){
  const weight={balanced:.34,now:.1,future:.58}[style]??.34;
  function quality(p){
   let cover=(c[role(p)]||[]).indexOf(p)<(targets[role(p)]||1);
-  return p.ov*(1-weight)+p.pot*weight+clamp((29-p.age)*weight,-6,5)+(cover?3:0)+clamp(p.last?.war||0,-2,5)+Number(S.watch?.includes(p.id))*2
+  return p.ov*(1-weight)+publicRating85(p)*weight+clamp((29-p.age)*weight,-6,5)+(cover?3:0)+clamp(p.last?.war||0,-2,5)+Number(S.watch?.includes(p.id))*2
  }
  for(let p of list.sort((a,b)=>quality(b)-quality(a)))if(!result.includes(p)&&result.length<n)result.push(p);
  return result.map(p=>p.id)

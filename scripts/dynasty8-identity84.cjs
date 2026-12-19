@@ -41,7 +41,8 @@ function inspect() {
   const years = Object.keys(classes).map(Number);
   for (const year of years) {
     const entries = classes[year];
-    if (entries.length !== original.classes[year]?.length) errors.push(['draft size changed',year]);
+    const appended = {2004:'박권수',2007:'김동명 임태훈 나현수 김광현 최진호 장필준 이상화 이재곤 봉중근 김유선 정영일',2009:'성영훈 정성철 오병일 오지환 김상수'}[year]||'';
+    if(entries.slice(original.classes[year].length).map(row=>row[0]).join(' ')!==appended || entries.length<original.classes[year].length) errors.push(['draft size changed',year]);
     // Use an isolated empty roster so all historical rows can be examined before signing.
     S = {y:year,startYear:year,teams:Object.fromEntries(league(year).map(t=>[t,[]])),
       used:[],retired:[],free:[],foreignFree:[],career:[],streak:{},team:league(year)[0],salt:1};

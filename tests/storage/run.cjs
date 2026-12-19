@@ -83,7 +83,7 @@ async function main(){
   assert.equal(d('draft().done'),true);
   assert.equal(d('draft().history.find(x=>x.team===S.team).strategy'),mode||'balanced');
   assert.match(d('reportText'),/국내 FA 전후 가용 예산/);
-  assert.match(d('reportText'),/전체 가용 예산/);
+  assert.match(d('reportText'),/국내 가용 예산/);
  }
  console.log('PASS: concurrent slots, queued writes, stale tab, invalid index, legacy import, orphan key, result copy, 3 draft styles, FA budget');
 }

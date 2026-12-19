@@ -39,7 +39,7 @@ function prep(t){
  }
  const entry=x=>{
   let val=clamp(x.ov-x.last.penalty+form82(x,x.last),30,108);
-  let grade=x.ov*.6+val*.4+12*prospectTrust84(x);
+  let grade=x.ov*.6+val*.4+12*prospectTrust84(x,t);
   return {x,h:x.last,val,...traits(x),rest:0,grade,share:Math.exp((grade-70)/5.5)}
  };
  let reserve=field.findIndex((p,i)=>i>=9&&p.pos==='C');
@@ -57,9 +57,24 @@ function match(away,home,maxInning=11,keep=true){
    let counts=q.h.roleGames??={};
    counts[r]=(counts[r]||0)+1
   }
-  let hitters=t.b.slice(0,9),bench=t.b.slice(9).filter(q=>!q.rest);
+  // Before 2020 registration and game-day limits may differ. Reserve a spot for
+  // today's starter, then batters and relievers. A benched import cannot enter in relief.
+  const starterIndex=(t.st.w+t.st.l+t.st.d+(!keep?rand(0,4):0))%Math.min(5,t.p.length);
+  let starter=t.p[starterIndex]||t.p[0];
+  const limit=regularGameLimit85(t.st.id);
+  const blocked=new Set();
+  if(limit<forLimit(t.st.id)){
+   const order=[starter,...t.b,...t.p.filter(q=>q!==starter)].filter(q=>q?.x.foreign&&!q.x.asia);
+   for(const q of order.slice(limit))blocked.add(q)
+  }
+  let hitters=t.b.slice(0,9),bench=t.b.slice(9).filter(q=>!q.rest&&!blocked.has(q));
+  for(const [i,b] of hitters.entries())if(blocked.has(b)){
+   let j=bench.findIndex(q=>natural82(q.x,b.h.role));
+   const sub=bench.splice(Math.max(0,j),1)[0]||t.b.slice(9).find(q=>!blocked.has(q)&&!hitters.some(h=>h.x===q.x));
+   if(sub)hitters[i]={...sub,h:sub.h,subRole85:b.h.role}
+  }
   for(let [i,b] of hitters.entries()){
-   let r=b.h.role;
+   let r=b.subRole85||b.h.role;
    // Share starts only with a competitive reserve at this position.
    const peer=bench.some(q=>natural82(q.x,r)&&q.val>=b.val-9);
    const rotate=keep&&peer&&b.x.plan?.level!=='pick'&&Math.random()<clamp(.28-(b.val-69)*.011,.015,.34);
@@ -81,9 +96,8 @@ function match(away,home,maxInning=11,keep=true){
   }
    hitters.sort((a,b)=>b.val-a.val);
    if(hitters.length>=4)hitters.splice(2,0,...hitters.splice(0,1));
-  let starter=t.p[(t.st.w+t.st.l+t.st.d+(!keep?rand(0,4):0))%Math.min(5,t.p.length)]||t.p[0];
-  let reserve=t.p.slice(13).filter(q=>!q.rest);
-  let relief=t.p.slice(5,13).filter(q=>!q.rest);
+  let reserve=t.p.slice(13).filter(q=>!q.rest&&!blocked.has(q));
+  let relief=t.p.slice(5,13).filter(q=>!q.rest&&!blocked.has(q));
   if((reserve.length||relief.length)&&unavailable(starter,keep,true)){
    starter=reserve.find(q=>q.x.pos==='SP')||reserve[0]||relief.at(-1)
   }

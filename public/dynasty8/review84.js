@@ -89,7 +89,7 @@ function frontReport84(r){
    if(now.ours&&now.h.g>0)current.add(x.id);
    const mode=priorities.find(pair=>pair[0]===x.strategy)?.[1];
    const description=items([finite(x.round)&&roundName(x.round),x.ai?'AI '+(mode||'지명'):x.ai===false?'직접 지명':'',
-    x.pos&&position(x.pos),['S','A','B','C'].includes(x.grade)&&'당시 평가 '+x.grade]);
+    x.pos&&position(x.pos),['S','A','B','C','D'].includes(x.grade)&&'당시 평가 '+x.grade]);
    const season=items([now.h&&!now.ours&&club(now.h.team,r.y),stat(now.h),ago&&finite(now.h?.war)&&'WAR '+war(now.h.war)]);
    const summary=items([r.y+'년 '+season,ago&&volume(total)&&'누적 '+volume(total),
     ago&&!finite(total.war)&&finite(x.war)&&'지명 시즌 WAR '+war(x.war)]);
