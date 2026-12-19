@@ -1,0 +1,84 @@
+.brief{background:var(--soft);border:1px solid var(--line);padding:16px;border-radius:13px}
+.brief p,.brief strong,.brief small{display:block}
+.brief p{margin-top:6px}
+.draftAI{padding:12px 17px;background:var(--surface);border:1px solid var(--line);border-radius:13px}
+.draftAI button,.finder button,.guardTools button{flex:none;white-space:nowrap}
+.guardTools,.controls,.order,.comparebar{display:flex;align-items:center;gap:8px}
+.guardTools{margin:10px 0}
+.guardTools input[type=search],.controls input[type=search]{min-width:0;flex:1;width:0}
+.protect label[hidden]{display:none}
+.protect{max-height:clamp(132px,90dvh - 416px,420px);border-block:1px solid var(--line);overscroll-behavior:contain}
+.protect label{cursor:pointer;min-height:44px;padding:9px 6px}
+.protect label:has(:checked){background:var(--wash)}
+.protect label .pos{width:34px;text-align:center}
+.protect label small:first-of-type{color:var(--ink);font-weight:800}
+.guardEnd{position:sticky;bottom:0;background:var(--surface);padding-block:10px 0}
+.guardEnd p{font-weight:700;color:var(--ink);margin-bottom:10px}
+.finder{padding:14px 20px 16px}
+.controls{margin-top:10px}
+.controls input,.controls select,.guardTools input,.guardTools select{font-size:14px;padding:8px 10px;min-height:39px}
+.order{border-radius:10px;border:1px solid var(--line);gap:0}
+.order select{border:none;min-height:37px}
+.order button{min-width:36px;min-height:37px;border-left:1px solid var(--line);border-radius:0;font-size:17px;color:var(--ink)}
+.comparebar{margin-top:12px}
+.comparebar button{min-height:34px}
+.range{display:grid;justify-items:end;gap:3px}
+.range small{font-size:12px;font-weight:700}
+.listTable th,.records th{padding-block:2px}
+.listTable th button,.records th button{min-height:40px}
+.listTable td{padding-block:9px}
+.listTable td:first-child .item span:last-child{white-space:normal}
+#reportTeam{justify-self:start}
+summary{cursor:pointer}
+@media(max-width:620px){
+ .controls{gap:6px;flex-wrap:wrap}
+ .controls input,.controls select{padding-inline:5px;font-size:13px}
+ .controls input[type=search]{min-width:78px;padding-left:9px}
+ .controls:has(#clubFilter) input[type=search]{flex-basis:100%}
+ .controls #clubFilter{flex:1}
+ .order button{min-width:31px}
+ .finder{padding:10px}
+ .finder .spread{gap:3px}
+ .finder .seg button,.finder .smallBtn{padding-inline:7px;font-size:12.5px}
+ .draftAI{gap:8px;padding:10px 12px}
+ .draftAI small{font-size:12px}
+ .draftAI button,.two button{font-size:13px;padding-inline:8px}
+ .listTable td,.listTable th{padding-inline:6px}
+ .listTable :is(td,th):first-child{padding-left:10px}
+ .listTable :is(td,th):last-child{padding-right:10px}
+ .listTable .item{gap:6px}
+ .listTable .item .pos{min-width:30px;font-size:11px;padding-inline:3px}
+ .listTable .item small{max-width:108px;line-height:1.3;margin-top:3px;white-space:normal}
+ .listTable .item b{font-size:14px;max-width:120px;line-height:1.25}
+ .listTable .smallBtn{min-height:38px;padding-inline:10px}
+ .listTable .item b,.listTable .item small{overflow-wrap:anywhere}
+ .dlg:has(.protect) .head,.dlg:has(.protect) .mb{margin-bottom:8px}
+ .dlg:has(.protect) .gap{margin-top:8px}
+ #planInfo{font-size:12.5px}
+ .guardTools input,.guardTools select{min-height:36px}
+ .protect{max-height:clamp(116px,90dvh - 376px,360px)}
+ .guardEnd p{font-size:13px}
+}
+@media(max-width:370px){
+ .controls select{max-width:82px}
+ .finder .seg button{padding-inline:6px}
+ .listTable td,.listTable th{padding-inline:4px}
+ .listTable .item small{max-width:84px}
+ .listTable .item b{max-width:90px}
+}
+.drafthead .smallBtn{background:#fff;color:#153357}
+#toast{pointer-events:none}
+#preview.risk{color:var(--red)}
+.summaryStrip{display:flex;gap:12px;align-items:center;background:var(--wash);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:14px;font-weight:750}
+.summaryStrip button{margin-left:auto;white-space:nowrap}
+.guardEnd{box-shadow:0 -5px 15px var(--surface)}
+.guardTools select{max-width:42%}
+.draftAI .quick{font-weight:800;display:block;margin-bottom:3px}
+:focus-visible{outline:3px solid #397cf4;outline-offset:1px}
+@media(max-width:620px){
+ .summaryStrip{font-size:13px}
+ .draftAI .quick{font-size:13px}
+ .draftAI button{min-height:44px}
+ .brief{padding:13px}
+ .dlg .two button{min-height:43px}
+}

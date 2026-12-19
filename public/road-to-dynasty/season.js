@@ -12,7 +12,7 @@ function leaders(rows,pit,m,y){
 function awardSeason(rows){
  let board=rows.filter(x=>x.h.g).sort((a,b)=>b.h.war-a.h.war),out=[],won=new Set();
  function put(x,type,cat){
-  if(!x)return;let {p,h}=x;out.push({...summaryPlayer(p,h),type,cat});p.awards.push({year:S.y,type,cat,team:h.team})
+  if(!x)return;let {p,h}=x;out.push({...summaryPlayer(p,h),type,cat});(p.awards??=[]).push({year:S.y,type,cat,team:h.team})
  }
  put(board[0],'MVP','정규시즌');
  put(board.find(({p})=>p.draftYear&&!p.foreign&&S.y-p.draftYear<=5&&sum(p.history.slice(0,-1),h=>h.ip??h.pa??h.ab+h.bb)<=(P(p)?30:60)),'신인왕','신인상');
@@ -43,15 +43,23 @@ function prep(t){
   x.last={team:t,y:S.y,ov:x.ov,war:0,g:0,k:0,h:0,bb:0,hr:0,...(P(x)?{w:0,l:0,hold:0,sv:0,er:0,outs:0,ip:0,gs:0}:{rbi:0,pa:0,ab:0,tb:0,sb:0,r:0})};
   x.history.push(x.last)
  }
- const entry=x=>({x,h:x.last,val:x.ov+rand(-6,6),slug:rand(-9,11),legs:rand(1,15)});
+ const entry=x=>({x,h:x.last,val:x.ov+rand(-6,6),...traits(x),rest:0});
  return {st,b:field.map(entry),p:arms.map(entry),meet:{}}
 }
 function match(away,home,maxInning=11,keep=true){
  function initSide(t){
   let hitters=t.b.slice(0,9),bench=t.b.slice(9,16);
-  for(let i=0;i<hitters.length&&bench.length;i++)if(Math.random()<.14)hitters[i]=bench.splice(rand(0,bench.length-1),1)[0];
+  for(let i=0;i<hitters.length&&bench.length;i++){
+    let b=hitters[i];if(unavailable(b,keep,false)){
+     let at=bench.findIndex(q=>role(q.x)===role(b.x)&&!q.rest);
+     if(at<0)at=rand(0,bench.length-1);
+     hitters[i]=bench.splice(at,1)[0]
+    }
+   }
+   hitters.sort((a,b)=>b.val-a.val);
+   if(hitters.length>=4)hitters.splice(2,0,...hitters.splice(0,1));
   let starter=t.p[(t.st.w+t.st.l+t.st.d+(!keep?rand(0,4):0))%Math.min(5,t.p.length)]||t.p[0];
-  if(t.p.length>12&&Math.random()<.09)starter=pick(t.p.slice(12,16));
+  if(t.p.length>12&&unavailable(starter,keep,true))starter=pick(t.p.slice(12,16));
   let arm=starter,bat=0,used=new Set(),relief=t.p.slice(5,13),threshold=clamp(Math.round(5.4+((arm?.val||50)-70)*.055+rand(-1,1)),4,8);
   if(!arm)arm=starter={val:36,h:{}};
   if(!hitters.length)hitters=[{val:34,slug:0,legs:0,h:{}}];
@@ -69,7 +77,7 @@ function match(away,home,maxInning=11,keep=true){
  function half(off,def,inn,bottom){
   def.change(inn,def.runs-off.runs);let arm=def.arm,p=arm.h,outs=0,bases=[null,null,null];
   while(outs<3){
-   let bat=off.hit(),b=bat.h,z=Math.random(),diff=bat.val-arm.val,walk=clamp(.084+diff*.0009,.035,.16),hit=clamp(.241+diff*.0021,.12,.39);
+   let bat=off.hit(),b=bat.h,z=Math.random(),diff=bat.val-arm.val,walk=clamp(.095+diff*.0009+(bat.eye-arm.control)*.001,.035,.168),hit=clamp(.241+runEnv(S.y)+diff*.0021+(bat.contact-arm.stuff)*.0007,.12,.39);
    if(keep)b.pa++;
    let scored=[];
    if(z<walk){
@@ -82,12 +90,14 @@ function match(away,home,maxInning=11,keep=true){
      let n=roll<hr?4:roll<hr+.016?3:roll<hr+.205?2:1;
      if(keep){b.h++;p.h++;b.tb+=n;if(n===4){p.hr++;b.hr++}}
      for(let j=2;j>=0;j--)if(bases[j]){
-      let goal=j+n+(j>=1&&Math.random()<.56?1:0);
-      if(goal>=3)scored.push(bases[j]);else bases[goal]=bases[j];bases[j]=null
+      let goal=j+n+(j+n===2&&Math.random()<.63?1:0);
+      if(goal===2&&bases[2])goal--;if(goal>=3)scored.push(bases[j]);else bases[goal]=bases[j];bases[j]=null
      }
      if(n===4)scored.push(bat);else bases[n-1]=bat
     }else{
-     outs++;if(keep){p.outs++;if(z>.81+diff*.002){b.k++;p.k++}}
+     outs++;let strike=z>.805+diff*.002-arm.stuff*.002;
+     if(keep){p.outs++;if(strike){b.k++;p.k++}}
+     if(!strike&&outs<3&&bases[2]&&Math.random()<.37){scored.push(bases[2]);bases[2]=null;if(keep)b.ab--}
     }
    }
    if(bases[0]&&!bases[1]&&Math.random()<bases[0].legs*.007){bases[1]=bases[0];bases[0]=null;if(keep)bases[1].h.sb++}
@@ -173,7 +183,7 @@ function playYear(){
  let me=order.find(x=>x.id===S.team);
  for(let t of ids()){calculate(t);S.streak[t]=finances(t).over?(S.streak[t]||0)+1:0}
  let rec={...me,y:S.y,team:S.team,champ,second,ps,finalOrder,standings:order};
- S.career.unshift(rec);S.standings=order;if(champ===S.team)S.titles++;S.phase='result';
+ rec.highlights=highlights(rec);S.career.unshift(rec);S.standings=order;if(champ===S.team)S.titles++;S.phase='result';
  awardSeason(seasonRows(S.y));log(S.y+' 정규 '+me.rank+'위 · 한국시리즈 우승 '+short(champ));save();return moves
 }
 function seasonRows(y){return all().flatMap(p=>p.history.filter(h=>h.y===y&&h.g).map(h=>({p,h})))}

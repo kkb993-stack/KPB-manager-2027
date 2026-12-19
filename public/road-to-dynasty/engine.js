@@ -93,11 +93,11 @@ function autoFA(first=false){
    if((p.ov>=65||first)&&p.age<41)choices.push([t,p,grade])
   }
  }
- for(let args of choices.sort((a,b)=>byOV(a[1],b[1])).slice(0,30))if(S.teams[args[0]].filter(q=>P(q)===P(args[1])).length>(P(args[1])?10:14))listFA(...args)
+ for(let args of choices.sort((a,b)=>byOV(a[1],b[1])).filter(([t,p])=>rand(1,100)<=clamp(26+(p.ov-65)*2+(p.age>=34?8:0),25,92)))if(S.teams[args[0]].filter(q=>P(q)===P(args[1])).length>(P(args[1])?10:14))listFA(...args)
 }
 function enterWinter(){
  S.signed={};S.fees={};S.attempts={};S.phase='off';S.draftCost=0;
- S.quota=clamp(Math.ceil(S.free.filter(p=>p.oldTeam&&p.marketYear===S.y).length/10),1,4);
+ S.approved=S.free.filter(p=>p.oldTeam&&p.marketYear===S.y).length;S.bids={};setQuota();
  statePlus();makeDraft();autoPick();log(S.y+' 스토브리그 개막')
 }
 function makeDraft(){
@@ -121,7 +121,7 @@ function makeDraft(){
   let ov=clamp(Math.round(63-r*1.1+rand(-5,5)+Math.max(0,peak-75)*.43),43,81);
   let pot=clamp(Math.round(Math.max(ov+7,peak-3,85-r*1.7+rand(-9,7))),ov,99);
   let p=person(id,name,pos,/대$/.test(school)?23:19,ov,pot);
-  p.school=school;p.replay=y>2027;p.ageEstimated=true;p.salary=.3;p.scout=clamp(pot+rand(-6,5),50,99);p.grade=p.scout>=90?'S':p.scout>=83?'A':p.scout>=74?'B':'C';p.local=r===0?t:null;players.push(p)
+  p.uncertainty=rand(4,11);p.school=school;p.replay=y>2027;p.ageEstimated=true;p.salary=.3;p.scout=clamp(pot+rand(-p.uncertainty,p.uncertainty),50,99);p.grade=p.scout>=90?'S':p.scout>=83?'A':p.scout>=74?'B':'C';p.local=r===0?t:null;players.push(p)
  }
  players.sort((a,b)=>b.scout-a.scout||byOV(a,b));
  let queue=[],regional=entries.some(x=>x[3]===0)&&y<=2022;
@@ -160,7 +160,7 @@ function autoPick(){
   if(!turn()||!d.players.length){d.done=true;break}
   let list=candidates();if(!list.length){d.pick++;continue}
   if(turn()[0]===S.team)break;
-  selectPlayer(list[0])
+  selectPlayer(bestPick(list,turn()[0],'balanced'))
  }
  assignNumbers()
 }
@@ -183,7 +183,7 @@ function forLimit(t){
 const dollars=p=>p.usd??Math.min(100,Math.max(25,Math.round((p.ov-52)*3)));
 function foreigners(){
  let held=new Set(all().map(p=>p.id)),pool=[...S.foreignFree];
- for(let z of people)if(z[3]&&z[4][0][0]===S.y&&!held.has(z[0]))pool.push(fromDB(z,z[4][0]));
+ for(let z of people)if(z[3]&&z[4][0][0]===S.y&&!held.has(z[0])){let q=fromDB(z,z[4][0]);q.pot=Math.min(99,q.ov+3+stable(q,'potential')%6);q.oldTeam=null;pool.push(q)};
  for(let [n,pos,from,b,ov,pot,end] of prospects){
   if(S.y>=+from&&S.y<=+end&&!held.has('mlb:'+n))pool.push({...person('mlb:'+n,n,pos,S.y-b,+ov,+pot,true),origin:'MLB'})
  }
@@ -191,7 +191,7 @@ function foreigners(){
  if(S.y>=2026&&S.y<=2027)asiaPool.forEach((n,i)=>{
   if(!held.has('aq'+i))pool.push({...person('aq'+i,n,['SP','SP','SP','RP','RP','RP','SP','IF','RP','SP'][i],[29,25,33,27,26,26,28,26,32,27][i]+S.y-2026,[76,73,72,72,68,71,70,70,72,73][i],84,true),asia:true,origin:'아시아',usd:[20,10,20,18,13,12,15,15,20,13][i]})
  });
- return pool.filter(p=>!p.asia||S.y>=2026).sort(byOV)
+ return pool.filter(p=>!p.asia||S.y>=2026).map(p=>{if(S.attempts[p.id]?.usd)p.usd=S.attempts[p.id].usd;return p}).sort(byOV)
 }
 function maxUSD(p,t){
  let prior=p.oldTeam===t?p.stint||0:0;
@@ -218,6 +218,7 @@ function legal(p,t,price=asking(p,t)){
  return ''
 }
 function contract(p,t,price,years,protectedIds=[]){
+ if(p.group&&!p.foreign&&p.oldTeam&&p.oldTeam!==t&&(S.signed[t]||0)>=S.quota)throw Error('외부 FA 한도 도달');
  let from=p.oldTeam,external=from&&from!==t,comp=null,fee=0;
  if(p.foreign){
   p.renewals=from===t?p.stint||0:0;p.stint=p.renewals+1;p.usd=price;p.salary=one(price*.13);
@@ -237,7 +238,7 @@ function contract(p,t,price,years,protectedIds=[]){
   p.salary=price;S.free=S.free.filter(x=>x.id!==p.id)
  }
  if(external){p.stay=0;p.moved=true;p.jersey=null}
- p.years=years;p.status='signed';p.signedYear=S.y;S.teams[t].push(p);
+ p.deal={y:S.y,from,fee,comp:comp?.name||'',years,price,group:p.group||'',foreign:p.foreign};p.years=years;p.status='signed';p.signedYear=S.y;S.teams[t].push(p);
  if(!S.used.includes(p.id))S.used.push(p.id);
  if(t===S.team||from===S.team)log(p.name+' · '+short(t)+' '+years+'년 계약');
  return {p,comp,fee,from,t}
@@ -246,7 +247,7 @@ function rivals(){
  let news=[],pool=foreigners(),others=ids().filter(x=>x!==S.team);
  for(let p of [...S.free].sort(byOV)){
   let t=others.filter(t=>S.teams[t].length<(p.group?70:57)&&!legal(p,t)).sort((x,y)=>(y===p.oldTeam?55:0)-(x===p.oldTeam?55:0)+finances(y).cash-finances(x).cash)[0];
-  if(t){let res=contract(p,t,asking(p,t),rand(1,4));if(res.from===S.team)news.push(res)}
+  if(t){let bid=S.bids?.[p.id];if(bid&&!legal(p,bid.t,bid.price))t=bid.t;let res=contract(p,t,bid?.t===t?bid.price:asking(p,t),bid?.t===t?bid.years:rand(1,4));if(res.from===S.team)news.push(res)}
  }
  for(let i=0;i<5;i++)for(let t of others){
   let index=pool.findIndex(p=>!legal(p,t));if(index===-1)continue;
@@ -276,7 +277,7 @@ function rollover(){
    p.age++;p.stay=(p.stay||0)+1;
    p.service=(p.service||0)+(p.last?.credit||0);
    p.payHist=[...(p.payHist||[]),p.salary].slice(-3);
-   p.ov=clamp(p.ov+(p.age<=26?rand(-1,5):p.age>=34?-rand(1,5):rand(-2,2)),40,p.pot);
+   p.ov=advanceRating(p);
    if(p.age>=42||(p.age>=35&&p.ov<58)||(p.age>28&&p.ov<55&&p.last?.g===0)){
     S.teams[t]=S.teams[t].filter(q=>q!==p);p.status='retired';S.retired.push(p);continue
    }
