@@ -68,7 +68,15 @@ document.addEventListener('click',e=>{
   case 'planStyle':offerState.guard.style=k;modal.querySelectorAll('[data-do=planStyle]').forEach(a=>a.classList.toggle('on',a===b));fillPlan();break;
   case 'plan':fillPlan();break;
   case 'unpin':offerState.guard.manual.clear();$('nameGuard').value='';$('showGuard').value='all';fillPlan();break;
-  case 'quota':S.faMode=k;setQuota();save();render();settings();break
+  case 'quota':{
+   const old=S.faMode;S.faMode=k;setQuota();
+   if((S.signed[S.team]||0)>S.quota){
+    S.faMode=old;setQuota();settings();
+    $('modal').querySelector('.brief')?.insertAdjacentHTML('beforeend','<p class="bad gap" role="alert">올해 영입 인원이 선택한 한도를 넘었습니다. 다음 시즌에 변경할 수 있습니다.</p>');
+    break
+   }
+   save();render();settings();break
+  }
  }
 });
 let board={},comparison=[],statsDir=-1;
@@ -111,7 +119,7 @@ function deskRows(kind){
  const header=fields.map(k=>btn(labels[k]+(key===k?(board.dir>0?' ↑':' ↓'):''),'order',k,'plain '+(key===k?'link':'')));
  if(!r)header.push('');
  return table(header,rows.map(p=>{
-  let reason=r||d?'':legal(p,S.team),detail=d?(p.school||'미상')+' · '+p.age+'세'+(p.ageEstimated?' 추정':''):r?clubs.get(p)+' · #'+(p.jersey??'–'):f?p.origin+(p.replay?' · 역대 '+p.classYear:''):p.group?value(p,'club')+' · '+p.group:'자유계약';
+  let reason=r||d?'':offerLimit84(p),detail=d?(p.school||'미상')+' · '+p.age+'세'+(p.ageEstimated?' 추정':''):r?clubs.get(p)+' · #'+(p.jersey??'–'):f?p.origin+(p.replay?' · 역대 '+p.classYear:''):p.group?value(p,'club')+' · '+p.group:'자유계약';
   if(!(d&&key==='age')&&!fields.includes(key)&&!['club','school','group','pos'].includes(key))detail+=' · '+labels[key]+' '+(value(p,key)??'–');
   let cells=[player({...p,name:(watched(p)?'★ ':'')+p.name},(p.plan?'◆ '+(p.plan.level==='pick'?'단장 픽':'추천')+' · ':'')+detail),'<b>'+p.ov+'</b>'];
   if(r)cells.push(ceiling82(p),p.age,fmt(p.salary)+'억',p.years+'년',p.last?fmt(p.last.war):'–');

@@ -18,7 +18,7 @@ function parseSlots8(raw){
 function nextSlot(){return {id:0}}
 function save(loadedRaw){
  if(!slot||!S)return Promise.resolve(false);
- const career=S,target=slot,raw=JSON.stringify(S),summary={team:S.team,y:S.y,name:S.name,phase:S.phase,titles:S.titles};
+ const career=S,target=slot,raw=JSON.stringify(S),summary={team:S.team,y:S.y,name:S.name,phase:S.phase,titles:S.titles,pickName:S.draft?.history?.filter(x=>x.team===S.team).at(-1)?.name};
  const resumeOnly=raw===loadedRaw;
  writes=writes.then(async()=>{
   let db=await storeDB();
@@ -88,27 +88,46 @@ async function load8(id){
 }
 async function saves8(){
  try{slotList=parseSlots8(await read8(metaKey))}catch{notify('보관함 목록을 확인하지 못했습니다.')}
- dlg('커리어 보관함','<div class="stack">'+btn('새 커리어 · 구단 선택','lobby','','primary')+slotList.map(x=>'<div class="line">'+btn(emblem(x.team,false,x.y)+' '+x.y+' '+short(x.team,x.y)+' · '+esc(x.name),'resume','eight-'+x.id,'plain')+btn('결산 복사','backup',x.id,'smallBtn')+'</div>').join('')+muted('결산 복사는 마지막 결산을 새 슬롯으로 엽니다.')+btn('7.0 저장 복사','resume','old')+btn('JSON 파일로 새 슬롯 만들기','import')+'</div>')
+ dlg('커리어 보관함','<div class="stack">'+btn('새 커리어 · 구단 선택','lobby','','primary')+slotList.map(x=>{
+  const current=S&&(slot?.id||slot)===x.id;
+  const detail=x.phase==='result'?'시즌 결산':x.pickName?'최근 지명 '+x.pickName:'스토브리그';
+  return '<div class="line shelf84">'+btn(emblem(x.team,false,x.y)+'<span><small>슬롯 '+x.id+(current?' · 현재':'')+' · '+esc(detail)+'</small><b>'+x.y+' '+short(x.team,x.y)+' · '+esc(x.name)+'</b></span>','resume','eight-'+x.id,'plain')+btn('결산 복사','backup',x.id,'smallBtn')+'</div>'
+ }).join('')+muted('결산 복사는 마지막 결산을 새 슬롯으로 엽니다.')+btn('7.0 저장 복사','resume','old')+btn('JSON 파일로 새 슬롯 만들기','import')+'</div>')
 }
 function showLobby(){close();slot=0;sel='';S=null;page='home';catalog=[];comparison=[];render();window.scrollTo(0,0)}
 async function boot(){
- try{sound=localStorage.getItem('dynasty-sound')==='true';root.classList.toggle('dark',localStorage.getItem('road-kbo-theme')==='dark')}catch{}
+ try{sound=localStorage.getItem('dynasty-sound')==='true';root.classList.toggle('dark',localStorage.getItem('road-kbo-theme')!=='light')}catch{}
  try{slotList=parseSlots8(await read8(metaKey))}catch{notify('브라우저 저장소를 확인하세요.')}
  sel='';render()
 }
 const strip=(key,body)=>'<section class="metal"><div class="flag">'+key+'</div>'+body+'</section>';
 const last8=()=>slotList[0];
 function start(){
- const last=last8(),t=sel,a=people.filter(p=>!p[3]).map(p=>({name:p[1],s:p[4].find(z=>z[0]===yr-1&&z[1]===(t==='WO'&&yr===2008?'HD':t))})).filter(p=>p.s).sort((x,y)=>y.s[3]-x.s[3]);
- let form=selectBox('startYear','시작 시즌',Array.from({length:26},(_,i)=>[2026-i,2026-i+' 시즌']),yr);
- return '<div class="launch stack"><div class="spread"><span class="flag">NEW CAREER　/　08</span>'+btn('저장 관리','saves','','smallBtn')+'</div>'+
- (last?btn('이어하기　'+last.y+' '+short(last.team,last.y)+' · '+esc(last.name)+ico('arrow'),'resume','eight-'+last.id,'resume'):'')+
- '<div class="stadium hero"><div><div class="label">ROAD TO DYNASTY　·　'+yr+'</div><h1>'+(t?clubName(t,yr):'어느 구단을<br>맡으시겠어요?')+'</h1><p>'+(t?(a.length?a.slice(0,3).map(p=>esc(p.name)).join(' · '):'신생 구단 · 첫 시즌') :league(yr).length+'개 구단　/　'+games(yr)+'경기')+'</p></div>'+(t?'<div class="kit">'+jerseyHTML(t,yr%100,yr)+'</div>':'<div class="ball8"></div>')+'</div>'+
- '<section class="panel"><div class="spread mb"><h2>구단 선택</h2>'+form+'</div><div class="teamtiles">'+league(yr).map(x=>btn(emblem(x)+'<span>'+clubName(x,yr)+'</span>'+(t===x?ico('check'):''),'choose',x,'tile '+(t===x?'active':''))).join('')+'</div>'+
- (t?'<div class="spread gap">'+muted('운영 예산 '+fmt(budget8(t))+'억 · '+games(yr)+'경기')+btn('취임 전 명단','scoutStart','','plain link')+'</div>':'')+
- '<details class="gap"><summary>단장 설정 · '+(eraChoice?'시대별':'자유')+' 드래프트</summary><div class="stack gap"><input id="mgr" maxlength="14" placeholder="단장 이름 (선택)">'+selectBox('eraChoice','지명 방식',[[0,'자유 드래프트'],[1,'시대별 연고지명 (근사)']],+eraChoice)+selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div></details>'+
- btn((t?short(t,yr)+' 단장 취임':'구단을 선택하세요')+' '+ico('arrow'),'start','','primary full gap',!t)+'</section>'+
- '<div class="center">'+btn('7.0 커리어 가져오기','resume','old','plain link')+'</div></div>'
+ const last=last8(),t=sel,teams=league(yr),id=t==='WO'&&yr===2008?'HD':t;
+ const leaders=t?people.filter(p=>!p[3]).map(p=>({name:p[1],s:p[4].find(z=>z[0]===yr-1&&z[1]===id)})).filter(p=>p.s).sort((x,y)=>y.s[3]-x.s[3]).slice(0,3):[];
+ const yearBox=selectBox('startYear','시작 시즌',Array.from({length:26},(_,i)=>[2026-i,2026-i+' 시즌']),yr);
+ const resumes=last&&CLUBS[last.team]?btn(crest84(last.team,last.y)+'<span><small>이어하기</small><b>'+last.y+' '+short(last.team,last.y)+' · '+esc(last.name)+'</b></span>'+ico('arrow'),'resume','eight-'+last.id,'return84'):'';
+ const tiles=teams.map(x=>{
+  const c=club84(x,yr),name=clubName(x,yr),selected=t===x;
+  return '<button type="button" data-do="choose" data-key="'+x+'" class="club84" style="--paint:'+c.color+';--edge:'+c.hi+'" aria-pressed="'+selected+'">'+
+   crest84(x,yr)+'<span><small>'+c.city+'</small><b>'+name+'</b></span>'+(selected?ico('check'):'')+'</button>'
+ }).join('');
+ const art=t?'<div class="clubPreview84"><div class="eyebrow84">'+club84(t,yr).city+'<i></i>'+yr+' SEASON</div><h1>'+clubName(t,yr)+'</h1>'+
+  '<span class="lineup84">'+(leaders.length?leaders.map(p=>esc(p.name)).join(' · '):'창단 첫 시즌')+'</span>'+
+  '<div class="sum84">운영 예산 <strong>'+fmt(budget8(t))+'</strong>억</div>'+
+  btn('취임 전 명단 '+ico('arrow'),'scoutStart','','plain scout84')+'</div>'+
+  '<div class="kit84">'+jerseyHTML(t,yr%100,yr)+'</div>':
+  '<div class="openingTitle84"><div class="eyebrow84">ROAD TO DYNASTY</div><h1>로드 투<br><em>왕조</em></h1><div class="league84"><b>'+yr+'</b>시즌<i></i>'+teams.length+'개 구단<i></i>'+games(yr)+'경기</div></div>';
+ return '<div class="lobby84">'+
+  '<section class="cover84'+(t?' selected':'')+'">'+art+'</section>'+
+  '<section class="pickClub84"><div class="launchTop84"><span class="eyebrow84">NEW CAREER</span>'+btn('저장 관리','saves','','plain small link')+'</div>'+resumes+
+  '<div class="selectTeam84"><h2>구단 선택</h2>'+yearBox+'</div><div class="teams84">'+tiles+'</div>'+
+  '<details class="setup84"><summary>단장 설정 <span>'+(eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')+'</span></summary>'+
+  '<div class="stack"><input id="mgr" aria-label="단장 이름" maxlength="14" placeholder="단장 이름 (선택)">'+
+  selectBox('eraChoice','지명 방식',[[0,'자유 드래프트'],[1,'시대별 연고지명 (근사)']],+eraChoice)+
+  selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div></details>'+
+  btn((t?short(t,yr)+' 단장 취임':'구단을 선택하세요')+(t?ico('arrow'):''),'start','','primary full hire84',!t)+
+  '<div class="file84">'+btn('저장 파일 불러오기','import','','plain')+btn('7.0 커리어 가져오기','resume','old','plain')+'</div></section></div>'
 }
 function previewStart(){
  let list=people.flatMap(p=>{
@@ -118,21 +137,61 @@ function previewStart(){
  }).sort((x,y)=>y.s[3]-x.s[3]);
  dlg(clubName(sel,yr),muted('최근 최대 3년 1군 기록 기준 · 계약 및 FA 처리 전')+(list.length?table(['선수','위치','평가'],list.map(x=>tr([esc(x.name),x.s[2],x.s[3]]))):empty('창단 전력 구성 예정')))
 }
+function diamond84(data){
+ const coordinates={CF:[50,11],LF:[16,25],RF:[84,25],SS:[35,39],'2B':[65,39],'3B':[16,60],'1B':[84,60],SP:[50,60],C:[50,85],DH:[84,85]};
+ const layout='<svg class="fieldArt84" aria-hidden="true" viewBox="0 0 400 310" preserveAspectRatio="none"><defs>'+
+ '<pattern id="grass84" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="32" height="32" fill="#18554c"/><rect width="16" height="32" fill="#114d47"/></pattern>'+
+ '<radialGradient id="lights84"><stop stop-color="#5eb58a" stop-opacity=".2"/><stop offset="1" stop-color="#06252a" stop-opacity=".45"/></radialGradient></defs>'+
+ '<path d="M200 273L-12 101Q58 9 200 9Q342 9 412 101Z" fill="#a26940" stroke="#f1bc69" stroke-width="2"/>'+
+ '<path d="M200 273L-4 107Q60 19 200 19Q340 19 404 107Z" fill="url(#grass84)"/>'+
+ '<path d="M200 273L63 163Q89 99 200 99Q311 99 337 163Z" fill="#9b6749"/>'+
+ '<path d="M200 264L104 190L200 119L296 190Z" fill="url(#grass84)"/>'+
+ '<path d="M95 190L200 110L305 190L200 273Z" fill="none" stroke="#ffe8c7" stroke-opacity=".72"/>'+
+ '<circle cx="200" cy="273" r="19" fill="#aa7651"/><ellipse cx="200" cy="191" rx="25" ry="19" fill="#b37a51"/>'+
+ '<path d="M0 111L200 273L400 111" stroke="#eddcb9" fill="none" stroke-width="1.8"/>'+
+ '<path d="M94 190l6-5 6 5-6 5zM200 110l6-5 6 5-6 5zM294 190l6-5 6 5-6 5zM200 273l6-5 6 5-6 5z" fill="#fff"/>'+
+ '<path d="M0 0H400V310H0Z" fill="url(#lights84)"/></svg>';
+ const pins=Object.entries(coordinates).map(([role,[left,top]])=>{
+  const row=data.find(a=>a.r===role),p=row?.players[0];
+  const val=p?p.ov-cost82(p,role):0,weak=!p||cost82(p,role)>=3;
+  const label=posLabels[role]+' '+(p?p.name+' · 기용 평가 '+val:'공석')+(weak?' · 보강 검토':'');
+  return '<button type="button" class="pin84'+(weak?' weak':'')+'" data-do="'+(p?'profile':'read82')+'" data-key="'+esc(p?.id||'')+'" style="left:'+left+'%;top:'+top+'%" aria-label="'+esc(label)+'"><span>'+role+' <strong>'+ (p?val:'–')+'</strong></span><b>'+esc(p?.name||'공석')+'</b></button>'
+ }).join('');
+ return '<section class="board84 lineupBoard84">'+title('예상 선발',go('team','선수단 '+ico('arrow'),'plain link'))+
+  '<div class="diamond84">'+layout+pins+'</div><div class="depth84">'+
+  ['SP','RP','CL'].map(role=>{const r=data.find(x=>x.r===role);return '<span>'+posLabels[role]+' <b>'+r.value+'</b><small>'+r.rank+'위</small></span>'}).join('')+'</div></section>'
+}
 function home(){
  if(S.phase==='result')return report();
- let f=own().filter(p=>p.foreign),d=draft(),m=finances(),r=S.career[0],n=S.free.filter(p=>p.group&&p.oldTeam===S.team).length;
- let ace=own().slice().sort(byOV)[0];
- const available=d.done?0:candidates().length,priority=own().filter(q=>q.plan?.level==='pick').length;
- const lead=d.done?games(S.y)+'경기 시즌 진행':(turn()?.[1]?turn()[1]+'라운드':'1차')+' · 전체 '+(d.pick+1)+'순위';
- return '<div class="stack officeV"><section class="hero stadium"><div><div class="label">'+S.y+'　STOVE LEAGUE</div><h1>'+nm(S.team)+'</h1><p>'+esc(S.name)+' · '+(S.career.length+1)+'년 차　우승 '+S.titles+'회</p><div class="fund">가용 예산 <b>'+fmt(m.cash)+'</b> 억</div></div><div class="kit">'+jerseyHTML(S.team,ace?.jersey,S.y,ace?.name)+'</div></section>'+
- '<div class="grid"><div class="stack">'+
- '<section class="decision"><div class="spread"><span class="kicker">'+(d.done?'개막 준비':'신인 드래프트')+'</span>'+btn(d.done?'재정 상세':'남은 지명 AI 위임',d.done?'finance':'priority','','plain link small')+'</div><h2>'+lead+'</h2><p>'+(d.done?'미계약 내부 FA '+n+'명 · 외국인 선수 '+f.length+'명':'후보 '+available+'명　·　남은 지명권 '+d.queue.slice(d.pick).filter(q=>q[0]===S.team).length+'장')+'</p>'+btn((d.done?'시즌 시작':'지명 후보 보기')+ico('arrow'),d.done?'simulate':'go',d.done?'':'draft','primary full')+'</section>'+
- summary82()+panel(title('선수단 구성',btn('AI 일괄 위임','assistant','','plain link small'))+
- step('fa','fa','FA 협상','내부 '+n+'명 미계약','외부 '+(S.signed[S.team]||0)+' / '+S.quota,false)+
- step('foreign','globe','외국인 선수','재계약 '+S.foreignFree.filter(renewal82).length+'명 · '+f.filter(p=>!p.asia).length+' / '+forLimit(S.team),S.y>=2026?'아시아 '+f.filter(p=>p.asia).length+'/1':'영입',false)+
- step('team','team','단장 픽 · 육성','선수단 '+own().length+'명',priority+' / 3',false))+'</div><div class="stack">'+
-  panel(title('구단 소식',btn('저장 관리','saves','','plain link small'))+S.log.slice(0,4).map(x=>'<div class="log">'+muted(x.y)+esc(x.t)+'</div>').join(''))+
- '</div></div></div>'
+ const t=S.team,club=nm(t),foreign=own().filter(p=>p.foreign),d=draft(),m=finances(),data=analysis82();
+ const retained=S.foreignFree.filter(renewal82),internal=S.free.filter(p=>p.group&&p.oldTeam===t),regular=foreign.filter(p=>!p.asia),asian=foreign.length-regular.length;
+ const ace=own().slice().sort(byOV)[0],priority=own().filter(p=>p.plan?.level==='pick').length;
+ const remain=d.queue.slice(d.pick).filter(q=>q[0]===t).length,round=turn()?.[1];
+ const lead=d.done?'개막 준비':(round?round+'라운드':S.era?'연고 1차':'자유 1차')+' · 전체 '+(d.pick+1)+'순위';
+ const action=d.done?btn('시즌 시작 '+ico('arrow'),'simulate','','primary'):go('draft','지명 후보 보기 '+ico('arrow'),'primary');
+ const today='<section class="today84"><div class="todayText84"><div class="eyebrow84">'+(d.done?'OPENING DAY':'DRAFT  /  '+S.y)+'</div><h2>'+lead+'</h2>'+
+ '<p>'+(d.done?'정규 '+games(S.y)+'경기 · 내부 FA '+internal.length+'명 미계약':'후보 '+candidates().length+'명 · 남은 지명권 '+remain+'장')+'</p></div>'+
+ '<div class="actions84">'+action+btn('AI 일괄 위임','assistant','','auto84')+'</div></section>';
+ const ops='<section class="board84 ops84">'+title('선수단 구성',d.done?btn('재정 상세','finance','','plain link'):btn('남은 지명 AI 위임','priority','','plain link'))+
+ step('fa','fa','FA 협상',internal.length?internal.slice(0,2).map(p=>esc(p.name)).join(' · ')+(internal.length>2?' 외 '+(internal.length-2)+'명':''):'미계약 내부 FA 없음','외부 '+(S.signed[t]||0)+' / '+S.quota,false)+
+ step('foreign','globe','외국인 선수','재계약 '+retained.length+'명'+(S.y>=2026?' · 아시아 '+asian+'/1':''),'일반 '+regular.length+' / '+forLimit(t),false)+
+ step('team','team','단장 픽 · 육성','선수단 '+own().length+'명',priority+' / 3',false)+'</section>';
+ const needs='<section class="board84 needs84">'+title('보강 우선순위',btn('전력 보고서 '+ico('arrow'),'read82','','plain link'))+
+ data.slice(0,3).map((a,i)=>{
+  const diff=one(-a.gap);
+  return '<button type="button" class="track84" data-do="filter82" data-key="'+(d.done?'fa':'draft')+'|'+a.r+'">'+
+  '<span class="rank84">'+(i+1)+'</span><b>'+posLabels[a.r]+'</b><div class="range84"><i style="width:'+clamp((a.value-35)/.65,0,100)+'%"></i><u style="left:'+clamp((a.value+a.gap-35)/.65,0,100)+'%"></u></div><strong>'+a.rank+'위</strong>'+
+  '<small>'+(a.missing?'전문 선수 부족':'평균 '+(diff>0?'+':'')+diff)+'</small>'+ico('arrow')+'</button>'
+ }).join('')+'</section>';
+ const news='<section class="board84 news84">'+title('구단 소식',btn('저장 관리','saves','','plain link'))+
+ S.log.slice(0,4).map(x=>'<div class="log"><time>'+x.y+'</time><span>'+esc(x.t)+'</span></div>').join('')+'</section>';
+ const strip='<div class="ledger84">'+btn('<small>가용 예산</small><b>'+fmt(m.cash)+'</b> 억','finance')+
+ btn('<small>총연봉</small><b>'+fmt(m.pay)+'</b> 억','finance')+
+ btn('<small>선수단</small><b>'+own().length+'</b> 명','go','team')+btn('<small>우승</small><b>'+S.titles+'</b> 회','go','hall')+'</div>';
+ return '<div class="office84"><section class="banner84"><div class="gm84"><div class="eyebrow84">'+S.y+' <i></i> STOVE LEAGUE</div>'+
+ '<h1>'+crest84(t,S.y)+club+'</h1><span>'+esc(S.name)+(S.name==='단장'?'':' 단장')+' · '+(S.career.length+1)+'년 차</span></div>'+
+ '<div class="kit84">'+jerseyHTML(t,ace?.jersey,S.y,ace?.name)+'</div>'+strip+'</section>'+
+ '<div class="work84">'+today+ops+needs+diamond84(data)+news+'</div></div>'
 }
 function plan8(p){
  let level=p.plan?.level||'coach',r=p.plan?.role||(P(p)?p.pos:field82.find(k=>natural82(p,k)));
@@ -152,16 +211,19 @@ function planSave(p){
  else p.plan={level,role:r,until:S.y+Number($('duration8').value)-1};
  log(p.name+' · '+({coach:'현장 위임',suggest:'단장 추천',pick:'단장 픽'})[level]);save();close();render()
 }
-function review8(r){
- let picks=r.picks||[],rows=r.added||[];
- return panel(title('단장 성적표',badge('FRONT OFFICE','blue'))+
- (picks.length?picks.map(x=>'<div class="line">'+player(x,x.role+(x.cost?' (−'+x.cost+')':'')+' · '+x.volume,false)+'<b>WAR '+fmt(x.war)+'</b></div>').join(''):muted('현장 전권 위임'))+
- (rows.length?'<details class="gap"><summary>영입·잔류·신인 '+rows.length+'명　WAR '+fmt(sum(rows,x=>x.war))+'</summary>'+rows.map(x=>'<div class="line">'+player(x,x.kind,false)+'<b>'+fmt(x.war)+'</b></div>').join('')+'</details>':''))
+function review8(r){return frontReport84(r)}
+// Keep the list action and negotiation dialog in agreement for affordable lower bids.
+function offerLimit84(p){
+ const usual=p.foreign?Math.min(asking(p),maxUSD(p,S.team)):asking(p);
+ const why=legal(p,S.team,usual);
+ if(!why||!(why==='예산 부족'||why.startsWith('남은 지명 예산')))return why;
+ const floor=p.foreign?Math.ceil(asking(p)*.85):p.group ? .3 : one(asking(p)*.9);
+ return legal(p,S.team,floor)?why:''
 }
 function offer(id){
  let p=catalog.find(p=>p.id===id);if(!p||S.phase!=='off')return;
  if(S.pending)return resumeOffer();
- offerState={p};let f=p.foreign,market=!!p.group&&!f,m=terms8(p),a=S.talks[id],why=legal(p,S.team,f?Math.min(asking(p),maxUSD(p,S.team),Math.floor(finances().cash/.13)):asking(p)),fee=charge(p,S.team);
+ offerState={p};let f=p.foreign,market=!!p.group&&!f,m=terms8(p),a=S.talks[id],why=offerLimit84(p),fee=charge(p,S.team);
  let showBid=(S.competitors[p.id]||[]).map((x,i)=>'<div class="spread"><span>'+short(x.t)+'　'+(i===0?'제안':'관심')+'</span><strong>'+x.years+'년 '+(i?Math.round(x.price*x.years)+'억 안팎':fmt(x.price*x.years)+'억')+'</strong></div>').join('');
  let x=a?.first||{price:m.ask,years:f?1:m.years,bonus:0,option:0};
  const input=(key,label,v,min=0)=>'<label class="field">'+label+'<input id="'+key+'" type="number" min="'+min+'" max="500" step="'+(f?1:.1)+'" value="'+v+'"></label>';
@@ -178,16 +240,14 @@ function offer(id){
  if(!why)updateOffer()
 }
 function addedTax8(p,price){
- const a=own(),before=finances().tax;
- a.push({...p,salary:price});
- try{return Math.max(0,finances().tax-before)}finally{a.pop()}
+ return Math.max(0,projected84(p,S.team,price).tax-finances().tax)
 }
 function check8(p,x){
  let why=legal(p,S.team,x.price);
  if(why)return why;
  if(!p.group&&!p.foreign&&x.price<one(asking(p)*.9))return '희망 연봉의 90% 미만';
  if(!Number.isInteger(x.years)||x.years<1||x.years>6||[x.price,x.option,x.bonus].some(v=>!Number.isFinite(v)||v<0))return '계약 조건을 확인하세요.';
- if(!p.foreign&&x.price+x.option+x.bonus+charge(p,S.team)+addedTax8(p,x.price)>finances().cash+.001)return '보상·옵션 포함 예산 초과';
+ if(!p.foreign&&x.price+x.option+x.bonus+charge(p,S.team)+addedTax8(p,x.price)+draftReserve84()>finances().cash+.001)return '보상·옵션·남은 지명 포함 예산 초과';
  return ''
 }
 function updateOffer(){
@@ -196,12 +256,16 @@ function updateOffer(){
  let base=x.price*x.years+x.bonus;
  $('total').textContent=p.foreign?x.price+'만 달러':'총 '+fmt(base+x.option)+'억';
  $('odds').textContent=p.foreign?'한도 '+maxUSD(p,S.team)+'만 $':'보장 '+fmt(base)+'억';
- $('error').textContent=err;modal.querySelector('[data-do=propose]').disabled=!!err;offerState.x=x
+ const forecast=projected84(p,S.team,x.price),cash=forecast.cash-charge(p,S.team)-x.bonus-x.option;
+ $('error').className=err?'bad':'forecast84';
+ const reserve=draftReserve84();
+ $('error').textContent=err||('계약 후 '+cash.toFixed(2)+'억 · 세금 '+fmt(forecast.tax)+'억'+(reserve?' · 지명 예정 '+reserve.toFixed(2)+'억':''));
+ modal.querySelector('[data-do=propose]').disabled=!!err;offerState.x=x
 }
 function propose(agree=false){
  let {p,x}=offerState;if(agree)x=S.talks[p.id]?.counter;
  if(!x||S.pending||S.phase!=='off')return;
- let why=check8(p,x);if(why){$('error').textContent=why;return}
+ let why=check8(p,x);if(why){$('error').className='bad';$('error').textContent=why;return}
  if(renewal82(p)&&x.price<p.retention.need)return fail82(p,'재계약 결렬');
  let result=agree||!p.group||p.foreign?'yes':negotiate(p,x);
  if(result==='no'){save();render();return dlg('협상 결렬','<p>'+esc(p.name)+' 선수가 보장 금액과 계약 기간에 합의하지 않았습니다. 이번 시장에는 다시 제안할 수 없습니다.</p>'+btn('시장으로','close','','primary full gap'))}
@@ -256,7 +320,9 @@ function doAuto(){
  assignNumbers();save();render();dlg('업무 보고','<p class="brief">전체 가용 예산 '+fmt(before)+'억 → '+fmt(finances().cash)+'억</p>'+(notes.map(s=>'<p class="line">'+esc(s)+'</p>').join('')||muted('현재 조건에서 추가로 진행할 업무가 없습니다.')))
 }
 document.addEventListener('input',e=>{if(['bonus8','option8'].includes(e.target.id))updateOffer()});
-document.addEventListener('change',e=>{if(e.target.id==='eraChoice')eraChoice=!!+e.target.value;if(e.target.id==='faChoice')faChoice=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='eraChoice')eraChoice=!!+e.target.value;if(e.target.id==='faChoice')faChoice=e.target.value;
+ const note=document.querySelector?.('.setup84 summary span');if(note)note.textContent=(eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')
+});
 document.addEventListener('click',e=>{
  let b=e.target.closest('[data-do]');if(!b||b.disabled)return;let k=b.dataset.key;
  switch(b.dataset.do){
@@ -357,10 +423,10 @@ function read82(){
 }
 function renewPanel82(){
  let rows=S.foreignFree.filter(renewal82);
- return rows.length?panel(title('원소속 선수 협상',badge(rows.length+'명','blue'))+rows.map(p=>{
+ return rows.length?panel('<details class="renewPanel82" open><summary class="title"><h2>원소속 선수 협상</h2>'+badge(rows.length+'명','blue')+'</summary>'+rows.map(p=>{
   let a=p.retention;
   return '<div class="keep82"><div class="spread">'+player(p,(p.last?'WAR '+fmt(p.last.war)+' · ':'')+'희망 '+a.target+'만 $')+btn('재계약','offer',p.id,'smallBtn faint')+'</div><div class="spread">'+muted(a.league?a.league+' 제안 '+a.price+'만 $':'해외 제안 없음')+btn('포기','pass82',p.id,'plain small bad')+'</div></div>'
- }).join('')+muted('개막까지 미계약 시 해외 이적 또는 자유계약으로 전환됩니다.')):''
+ }).join('')+muted('개막까지 미계약 시 해외 이적 또는 자유계약으로 전환됩니다.')+'</details>'):''
 }
 function renewalText82(p){
  let a=p.retention;

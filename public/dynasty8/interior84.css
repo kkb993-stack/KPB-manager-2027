@@ -1,0 +1,533 @@
+/* 8.4 — club workspaces. Leave the launch, office and event stage to their own styles. */
+#main:is([data-page=draft],[data-page=market],[data-page=team],[data-page=report],[data-page=hall]),
+#modal:has(>.dlg){
+  --edge84:clamp(12px,2vw,22px);
+  --tint84:color-mix(in srgb,var(--ink) 10%,var(--surface));
+  --rule84:1px solid var(--line);
+  --display84:var(--num,"Arial Narrow"),system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+#main:has(>.stack):is([data-page=draft],[data-page=market],[data-page=team],[data-page=report],[data-page=hall]){
+  padding-block:clamp(12px,2vw,26px) calc(28px + var(--navH,0px));
+}
+#main:where([data-page=draft],[data-page=market],[data-page=team],[data-page=report],[data-page=hall])>.stack{
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
+}
+#main:is([data-page=team],[data-page=market],[data-page=report])>.stack>.spread:first-child h1{
+  display:flex;align-items:center;gap:12px;
+  font-size:clamp(22px,2.3vw,32px);font-weight:900;letter-spacing:-.055em;
+}
+#main:is([data-page=team],[data-page=market],[data-page=report])>.stack>.spread:first-child h1::before{
+  content:"";width:5px;height:.94em;background:var(--signal);transform:skewX(-9deg);
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg)
+  :is(.panel,.brief,.summaryStrip,.report82,.counter,.metric,.order,button,input,select){
+  border-radius:var(--radius,6px);
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall]) .panel{
+  border:var(--rule84);box-shadow:none;
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg)
+  :is(button,input:not([type=checkbox]),select){
+  min-height:42px;
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg)
+  :is(.pos,.grade,.chip){
+  border-radius:3px;line-height:1.4;letter-spacing:0;
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg) button.primary{
+  min-height:46px;background:var(--signal);color:#12171e;font-weight:850;text-shadow:none;box-shadow:none;
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg)
+  :is(.seg button,.order button,.item,.plain){
+  border-radius:0;
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg) .seg{
+  gap:0;min-width:0;align-items:stretch;
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg) .seg .on{
+  background:transparent;color:var(--fg);box-shadow:inset 0 -3px var(--gold);font-weight:850;
+}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#main[data-page=hall],#modal .dlg)
+  :is(.seg,.table) :focus-visible{
+  outline:2px solid var(--ink);outline-offset:-2px;
+}
+
+/* Draft desk. The round, club, roster constraint and current pick share one score band. */
+#main[data-page=draft] .drafthead{
+  display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr) auto;gap:18px;
+  padding:0 18px 0 0;min-height:96px;border-radius:var(--radius,6px);isolation:isolate;
+  background:linear-gradient(104deg,#09131f 10%,#101d2e 43%,color-mix(in srgb,var(--team) 62%,#0a1019));
+}
+#main[data-page=draft] .drafthead:has(.pick84){grid-template-columns:auto minmax(0,1fr) auto}
+#main[data-page=draft] .drafthead:not(:has(.pick84)){padding-left:18px;border-left:5px solid var(--team)}
+#main[data-page=draft] .pick84{
+  display:grid;align-content:center;justify-items:center;align-self:stretch;
+  min-width:98px;padding:8px 23px 8px 16px;background:var(--signal);color:#111821;
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);
+}
+#main[data-page=draft] .pick84 small{font:850 11px/1.3 system-ui;letter-spacing:.16em;color:inherit}
+#main[data-page=draft] .pick84 b{font:700 49px/.97 var(--display84);letter-spacing:-.03em}
+#main[data-page=draft] .drafthead>div:not(.pick84){
+  display:grid;grid-template-columns:max-content 1fr;align-items:center;
+  padding-block:12px;gap:3px 12px;min-width:0;
+}
+#main[data-page=draft] .drafthead>div:not(.pick84)>small{
+  color:#e1eaf6;font-size:13px;font-weight:650;line-height:1.5;
+}
+#main[data-page=draft] .drafthead>div:not(.pick84)>small:first-child{color:var(--signal)}
+#main[data-page=draft] .drafthead h1{
+  grid-column:1/-1;grid-row:2;order:0;margin:0;
+  font-size:clamp(21px,2.4vw,32px);font-weight:900;letter-spacing:-.045em;color:white;
+}
+#main[data-page=draft] .drafthead>.chip{
+  border:1px solid #ffffff45;background:#09132287;color:white;padding:6px 10px;text-align:center;
+}
+#main[data-page=draft] .draftAI{
+  border:0;box-shadow:none;background:none;padding:0;gap:14px;justify-content:start;
+}
+#main[data-page=draft] .draftAI>span{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px}
+#main[data-page=draft] .draftAI .quick{margin:0;font-size:15px}
+#main[data-page=draft] .draftAI button{
+  border:var(--rule84);background:var(--surface);color:var(--fg);margin-left:auto;padding:8px 14px;font-size:14px;
+}
+#main:is([data-page=draft],[data-page=market]) .report82{
+  font-weight:750;line-height:1.4;color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 27%,var(--line));
+  background:var(--tint84);padding:8px 12px;
+}
+#main[data-page=draft] .grid{gap:14px;grid-template-columns:minmax(0,1fr) minmax(270px,28%)}
+#main[data-page=draft] .grid>.panel:last-child{padding:0;overflow:hidden}
+#main[data-page=draft] .grid>.panel:last-child .title{
+  background:var(--soft);padding:5px var(--edge84);border-bottom:var(--rule84);margin:0;
+}
+#main[data-page=draft] .grid>.panel:last-child .title h2{font-size:18px}
+#main[data-page=draft] .grid>.panel:last-child .line{padding:8px var(--edge84);border-top:0;border-bottom:var(--rule84)}
+#main[data-page=draft] .grid>.panel:last-child .line>b{white-space:nowrap}
+#main[data-page=draft] .grid>.panel:last-child .empty{padding:32px 12px;font-size:14px}
+#main[data-page=draft] .summaryStrip{flex-wrap:wrap;gap:4px 12px;padding:4px 12px}
+@media(min-width:750px){
+  #main[data-page=draft]>.stack:has(>.draftAI + .report82){
+    grid-template-columns:minmax(0,1fr) minmax(270px,28%);gap:12px 14px;
+  }
+  #main[data-page=draft]>.stack>:is(.drafthead,.grid,.brief){grid-column:1/-1}
+  #main[data-page=draft] .grid>.panel:last-child{position:sticky;top:calc(var(--topH,60px) + 12px)}
+}
+@media(max-width:940px){
+  #main[data-page=draft] .grid{grid-template-columns:minmax(0,1fr)}
+  #main[data-page=draft] .draftAI>span{display:block}
+}
+
+/* Recruitment and roster */
+#main[data-page=market]>.stack>div.panel.flush{
+  display:grid;grid-template-columns:1fr auto;align-items:center;border-top:3px solid var(--team);
+}
+#main[data-page=market]>.stack>div.panel.flush>.spread{
+  gap:4px 16px;padding:5px var(--edge84)!important;
+}
+#main[data-page=market]>.stack>div.panel.flush>.spread+.spread{border-left:var(--rule84)}
+#main[data-page=market] [data-do=finance]{color:var(--gold);font-size:17px;letter-spacing:-.025em;white-space:nowrap}
+#main[data-page=market] [data-do=rules]{white-space:nowrap}
+#main[data-page=market] .panel:has(.keep82){padding:14px}
+#main[data-page=market] .panel:has(.keep82) .title{margin-bottom:8px}
+#main[data-page=market] .panel:has(.keep82) .title h2{font-size:17px}
+#main[data-page=market] .renewPanel82>summary{
+  display:flex;align-items:center;gap:8px;min-height:42px;font-weight:800;list-style:none;margin-bottom:0;
+}
+#main[data-page=market] .renewPanel82>summary::-webkit-details-marker{display:none}
+#main[data-page=market] .renewPanel82>summary::after{
+  content:"";width:8px;height:8px;flex:none;margin:0 5px 4px auto;
+  border:solid var(--fg);border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+#main[data-page=market] .renewPanel82[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
+#main[data-page=market] .renewPanel82[open]>summary{border-bottom:var(--rule84);margin-bottom:3px}
+#main[data-page=market] section.panel:has(.renewPanel82){padding-block:5px}
+#main[data-page=market] .keep82{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;gap:0 6px;padding:6px 0;
+}
+#main[data-page=market] .keep82>.spread{display:contents}
+#main[data-page=market] .keep82 .item{grid-area:1/1;min-width:0;gap:6px}
+#main[data-page=market] .keep82 .item b{max-width:none;white-space:normal}
+#main[data-page=market] .keep82 .item small{font-size:12px}
+#main[data-page=market] .keep82 .spread>small{grid-area:2/1/3/4;font-size:12px;padding-left:36px}
+#main[data-page=market] .keep82 [data-do=pass82]{min-width:42px;font-size:13px}
+#main[data-page=market] .keep82 [data-do=offer]{padding:6px 8px}
+#main[data-page=market] .keep82+.keep82{border-top:var(--rule84)}
+#main[data-page=market] .keep82+small{display:block;border-top:var(--rule84);padding-top:8px;line-height:1.5}
+#main[data-page=team]>.stack>.seg,#main[data-page=report]>.stack>.seg,#main[data-page=hall]>.stack>.spread{
+  border-bottom:var(--rule84);
+}
+#main[data-page=team] .cards .panel{padding:14px var(--edge84)}
+#main[data-page=team] .cards .title{margin-bottom:8px}
+#main[data-page=team] .cards .line{padding:5px 0}
+#main[data-page=team] .cards .line>b{font:700 23px/1 var(--display84)}
+#main[data-page=team] .cards details>summary,
+#modal .dlg:has(.skills82)>details>summary{
+  min-height:42px;padding-block:10px;line-height:1.5;
+}
+
+/* Player lists and shared statistics */
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .finder{
+  padding:0 var(--edge84) 12px;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .finder>.spread{
+  border-bottom:var(--rule84);gap:4px;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) [data-do=stars]{
+  padding:0 5px;color:var(--gold);background:none;border:0;min-width:54px;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) [data-do=stars].faint{box-shadow:inset 0 -3px currentColor}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .controls{
+  display:flex;align-items:stretch;gap:8px;margin-top:10px;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .controls :is(input,select,.order){
+  background:var(--soft);min-height:42px;max-width:none;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .controls :is(select,input){padding-block:5px}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .controls input::placeholder{color:var(--muted);opacity:1}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .order{border:none;box-shadow:inset 0 0 0 1px var(--line)}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .order select{background:transparent}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .order button{min-width:42px;color:var(--fg)}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .comparebar{flex-wrap:wrap}
+:is(#main[data-page=draft],#main[data-page=market],#main[data-page=team],#main[data-page=report],#modal .dlg) .table{
+  scrollbar-color:var(--muted) var(--soft);scroll-padding-block:48px 8px;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team],[data-page=report]) .table th{
+  padding-block:0;background:var(--soft);color:var(--muted);border-block:var(--rule84);height:42px;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team],[data-page=report]) .table .link{color:var(--gold)}
+#main:is([data-page=draft],[data-page=market],[data-page=team],[data-page=report]) .table td{font-weight:600}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable td{padding-block:5px}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable td:nth-child(2)>b{
+  font:700 21px/1 var(--display84);letter-spacing:0;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .item{
+  width:100%;min-height:44px;line-height:1.25;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .item small{
+  display:block;font-size:12px;font-weight:550;line-height:1.35;margin-top:2px;max-width:none;
+}
+#main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .pos{
+  padding-block:4px;font:700 15px/1.15 var(--display84);
+}
+#main:is([data-page=draft],[data-page=market]) .listTable :is(td,th):not(:first-child){
+  width:16%;padding-inline:12px;text-align:center;
+}
+#main:is([data-page=draft],[data-page=market]) .listTable :is(td,th):nth-child(3){width:21%}
+#main:is([data-page=draft],[data-page=market]) .listTable :is(td,th):last-child{text-align:right;padding-right:var(--edge84)}
+#main[data-page=market] .listTable td:nth-child(3){font-size:15px;font-weight:750}
+#main[data-page=draft] .listTable .range{grid-template-columns:22px max-content;justify-content:center;align-items:center;gap:6px}
+#main[data-page=draft] .listTable .range .grade{font:700 15px/22px var(--display84);width:22px}
+#main[data-page=draft] .listTable .range .grade.S{background:var(--signal);color:#111821}
+#main[data-page=draft] .listTable .range small{font-size:14px;font-weight:720;letter-spacing:0}
+#main:is([data-page=draft],[data-page=market]) .listTable .smallBtn{
+  min-width:74px;white-space:nowrap;padding:5px 12px;font-size:14px;font-weight:800;
+}
+#main:is([data-page=draft],[data-page=market]) .listTable .smallBtn.faint{
+  background:var(--tint84);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 28%,var(--line));
+}
+@media(min-width:750px){
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .item>span:last-child{
+    display:grid;grid-template-columns:minmax(94px,auto) 1fr;gap:6px;align-items:center;flex:1;
+  }
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .item small{
+    margin:0;font-size:13px;line-height:1.4;
+  }
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .item b{font-size:16px}
+  #main:is([data-page=draft],[data-page=market]) .listTable .range small{font-size:15px}
+  #main[data-page=team] .listTable :is(td,th):first-child{width:32%}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable td:nth-child(2)>b{font-size:23px}
+  #main[data-page=team] .listTable :is(td,th):not(:first-child){padding-inline:10px}
+  #main[data-page=market]>.stack:has(.keep82){
+    grid-template-columns:minmax(0,1fr) minmax(290px,30%);
+  }
+  #main[data-page=market]>.stack:has(.keep82)>*{grid-column:1/-1}
+  #main[data-page=market]>.stack:has(.keep82)>section:has(.keep82){grid-column:2;grid-row:4;align-self:start}
+  #main[data-page=market]>.stack:has(.keep82)>section.flush{grid-column:1;grid-row:4;align-self:start}
+}
+@media(min-width:750px) and (max-width:1023px){
+  #main[data-page=market]>.stack:has(.keep82) .listTable .item>span:last-child{display:block}
+  #main[data-page=market]>.stack:has(.keep82) .listTable .item small{margin-top:3px}
+  #main[data-page=market]>.stack:has(.keep82) .listTable :is(td,th){padding-inline:6px}
+  #main[data-page=market]>.stack:has(.keep82) .listTable .smallBtn{min-width:56px}
+  #main[data-page=market]>.stack:has(.keep82) .finder .seg button{padding-inline:8px}
+  #main[data-page=team] .listTable .item>span:last-child{display:block}
+}
+@media(min-width:1024px){
+  #main:is([data-page=market],[data-page=team]) .finder{
+    display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 24px;
+    padding-block:10px;
+  }
+  #main:is([data-page=market],[data-page=team]) .finder>.spread{gap:12px;border-bottom:none}
+  #main:is([data-page=market],[data-page=team]) .finder .controls{margin:0}
+  #main:is([data-page=market],[data-page=team]) #tray{grid-column:1/-1}
+  #main[data-page=market]>.stack:has(.keep82) .finder{display:block}
+  #main[data-page=market]>.stack:has(.keep82) .controls{margin-top:9px}
+  #main[data-page=market]>.stack:not(:has(.keep82)){
+    grid-template-columns:minmax(0,1fr) minmax(278px,27%);
+  }
+  #main[data-page=market]>.stack:not(:has(.keep82))>:is(.spread,section.flush){grid-column:1/-1}
+}
+@media(hover:hover){
+  #main:is([data-page=draft],[data-page=market]) .listTable .smallBtn.faint:hover{
+    background:var(--signal);color:#101721;border-color:var(--signal);filter:none;
+  }
+}
+
+/* Postseason and retired numbers */
+#main:is([data-page=report],[data-page=hall]) .stadium{
+  min-height:156px;gap:12px;padding:21px 30px;border-radius:var(--radius,6px);
+  background:#0b1423;border-left:5px solid var(--team);
+}
+#main:is([data-page=report],[data-page=hall]) .stadium::after{
+  background:linear-gradient(95deg,#070e19fa 5%,#0a1524ce 45%,#0a132341),
+    linear-gradient(5deg,#040d1bb3,transparent 80%),linear-gradient(-110deg,color-mix(in srgb,var(--team) 55%,transparent),transparent 49%);
+}
+#main:is([data-page=report],[data-page=hall]) .stadium .label{
+  color:var(--signal);font:700 16px/1.2 var(--display84);letter-spacing:.12em;
+}
+#main:is([data-page=report],[data-page=hall]) .stadium h1{
+  margin:5px 0 7px;line-height:1.18;font-size:clamp(24px,3.2vw,42px);font-weight:900;color:#fff;
+}
+#main:is([data-page=report],[data-page=hall]) .stadium p{font-weight:650;letter-spacing:0;font-size:15px;color:#f1f4fa}
+#main:is([data-page=report],[data-page=hall]) .trophy{width:100px;flex-shrink:0}
+#main[data-page=hall] .stadium{border-left-color:var(--signal)}
+#main[data-page=hall] .stadium::after{
+  background:linear-gradient(100deg,#090e19fa,#171b25d9 46%,#28261e77),linear-gradient(0deg,#2b2112c7,#513a124f);
+}
+#main[data-page=hall] .cards .panel{border-top:3px solid var(--signal);padding:16px}
+#main[data-page=hall] .cards .gold{font:700 44px/1 var(--display84);letter-spacing:0}
+#main[data-page=hall] .panel:has(.empty){padding:32px var(--edge84);text-align:center}
+#main[data-page=hall] .empty{padding:0 0 6px;font-size:18px;font-weight:800;color:var(--fg)}
+#main[data-page=hall] .empty+p{font-size:14px}
+#main[data-page=report] .stadium:has(+.panel>.four){border-radius:var(--radius,6px) var(--radius,6px) 0 0}
+#main[data-page=report] .stadium+.panel:has(>.four){
+  margin-top:-14px;padding:0;border-radius:0 0 var(--radius,6px) var(--radius,6px);
+}
+#main[data-page=report] .four,#modal .dlg .three:has(>.metric){gap:0}
+#main[data-page=report] .four>.metric,
+#modal .dlg>.three>.metric,#main[data-page=hall] .two>.metric{
+  padding:13px 6px;background:none;text-align:center;border-radius:0;
+}
+#main[data-page=report] .four>.metric+.metric,
+#modal .dlg>.three>.metric+.metric,#main[data-page=hall] .two>.metric+.metric{border-left:var(--rule84)}
+#main[data-page=report] .four .metric b,
+#modal .dlg>.three>.metric b,#main[data-page=hall] .two>.metric b{
+  font:700 28px/1.1 var(--display84);letter-spacing:0;margin-top:3px;
+}
+#main[data-page=report] .four .metric:nth-child(3) b,#modal .dlg:has(.skills82)>.three>.metric:first-child b{color:var(--gold)}
+#main[data-page=report] .four+.spread{
+  margin:0;border-top:var(--rule84);padding:5px var(--edge84);gap:6px;
+  background:var(--soft);flex-wrap:wrap;
+}
+#main[data-page=report] .four+.spread strong{font:700 21px/1.1 var(--display84)}
+#main[data-page=report] .panel:not(.flush){padding:16px var(--edge84)}
+#main[data-page=report] .panel .title{margin-bottom:9px}
+#main[data-page=report] .panel .title h2{font-size:18px}
+#main[data-page=report] .panel .pad{padding:10px var(--edge84)}
+#main[data-page=report] .panel :is(.line,.award){padding:5px 0;min-height:48px}
+#main[data-page=report] .panel :is(.line,.award)>.item{min-width:0}
+#main[data-page=report] .panel .line>b{white-space:nowrap}
+#main[data-page=report] .panel .line .score{font:700 22px/1 var(--display84)}
+#main[data-page=report] .panel .rank{font:700 20px/1 var(--display84)}
+#main[data-page=report] .panel .first{color:var(--gold)}
+#main[data-page=report] .panel .line:has(.first) .item{font-weight:850}
+#main[data-page=report] .records .table td{padding-block:3px}
+#main[data-page=report] .records .table :is(td,th):first-child,
+#main[data-page=team] .listTable :is(td,th):first-child{border-right:var(--rule84)}
+#main[data-page=report] .proceed8{
+  position:sticky;z-index:4;bottom:var(--navH,0px);padding:8px 0;background:var(--bg);
+  box-shadow:0 -1px var(--line);
+}
+#main[data-page=report] .proceed8 .primary{flex:0 1 auto;min-width:208px}
+#main[data-page=report] .table{max-height:min(65dvh,calc(100dvh - var(--topH,60px) - var(--navH,0px) - 136px))}
+#main[data-page=report] .records{scroll-margin-bottom:calc(80px + var(--navH,0px))}
+@media(min-width:910px){
+  #main[data-page=report]>.stack:has(#reportTeam){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+  #main[data-page=report]>.stack:has(#reportTeam)>*{grid-column:1/-1}
+  #main[data-page=report]>.stack:has(#reportTeam)>.seg{grid-column:1;grid-row:2}
+  #main[data-page=report]>.stack>#reportTeam{grid-column:2;grid-row:2;justify-self:end}
+  #main[data-page=report]>.stack>#reportTeam+.stadium{
+    grid-column:1;grid-row:3;border-radius:var(--radius,6px);
+  }
+  #main[data-page=report]>.stack>#reportTeam+.stadium+.panel:has(>.four){
+    grid-column:2;grid-row:3;margin-top:0;border-radius:var(--radius,6px);
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  #main[data-page=report]>.stack>#reportTeam+.stadium+.panel>.four{flex:1;align-items:center}
+  #main[data-page=report]>.stack:has(#reportTeam)>.panel:has(>.title .chip.blue):has(+.panel>.title .chip.blue){
+    grid-column:1;align-self:start;
+  }
+  #main[data-page=report]>.stack:has(#reportTeam)>.panel:has(>.title .chip.blue)+.panel:has(>.title .chip.blue){
+    grid-column:2;
+  }
+  #main[data-page=report]>.stack:has([data-do=tab][data-key=awards].on){grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  #main[data-page=report]>.stack:has([data-do=tab][data-key=awards].on)>:not(.panel){grid-column:1/-1}
+}
+
+/* General dialogs, player report and contract editor. */
+#modal:has(>.dlg){
+  width:min(572px,calc(100vw - 24px));max-width:none;max-height:92dvh;
+  border-radius:var(--radius,6px);border:var(--rule84);box-shadow:0 20px 80px #0009;
+  scroll-padding-block:60px 16px;overscroll-behavior:contain;
+}
+#modal:has(>.dlg)::backdrop{background:#040912b8;backdrop-filter:blur(3px)}
+#modal .dlg{padding:0 var(--edge84) var(--edge84);background:var(--surface)}
+#modal .dlg>.head{
+  position:sticky;top:0;z-index:6;min-height:54px;padding:5px var(--edge84);
+  margin:0 calc(-1 * var(--edge84)) 12px;border-bottom:var(--rule84);
+  background:var(--surface);
+}
+#modal .dlg>.head h2{
+  border-left:4px solid var(--signal);padding-left:10px;line-height:1.1;font-size:19px;font-weight:900;
+}
+#modal .dlg>.head .x{
+  min-width:42px;min-height:42px;background:var(--soft);color:var(--fg);border:0;font-size:23px;
+}
+#modal .dlg>.head .x:hover{background:var(--wash)}
+#modal .dlg :is(.gap,.mb){--space84:12px}
+#modal .dlg .gap{margin-top:var(--space84)}
+#modal .dlg .mb{margin-bottom:var(--space84)}
+#modal .dlg .line{min-height:46px;padding:5px 0}
+#modal .dlg .two{gap:8px}
+#modal .dlg .counter{border:1px solid var(--ink);background:var(--wash)}
+#modal .dlg .brief{border:var(--rule84);padding:12px;background:var(--soft)}
+#modal .dlg .field{min-width:0}
+#modal .dlg :is(input,select){background:var(--bg)}
+#modal .dlg :is(input,select):focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#modal .dlg .table{max-width:100%;scrollbar-width:thin}
+#modal .dlg .table :is(td,th){padding:10px 7px}
+#modal .dlg .table :is(td,th):first-child{border-right:var(--rule84)}
+#modal .dlg:has(.skills82)>.head{margin-bottom:0}
+#modal .dlg:has(.skills82)>.head+.row{
+  margin-inline:calc(-1 * var(--edge84));padding:7px var(--edge84);gap:16px;align-items:center;
+  background:linear-gradient(112deg,color-mix(in srgb,var(--team) 38%,var(--soft)),var(--soft) 67%);
+  border-left:4px solid var(--team);
+}
+#modal .dlg:has(.skills82)>.head+.row h2{font-size:27px;margin-block:6px 2px}
+#modal .dlg:has(.skills82)>.head+.row small{color:var(--fg)}
+#modal .dlg:has(.skills82)>.three{
+  grid-template-columns:1fr 1fr 1.45fr;
+  margin:0 calc(-1 * var(--edge84));border-block:var(--rule84);
+}
+#modal .dlg>.three>.metric{padding-block:9px}
+#modal .dlg:has(.skills82)>:is(.brief,.note82,.subline){font-size:13px;margin-top:10px;line-height:1.55}
+#modal .dlg .skills82{margin:14px 0 12px;padding:0;border-radius:0;background:none}
+#modal .dlg .skills82>.spread{border-bottom:var(--rule84);padding-bottom:7px;margin-bottom:6px}
+#modal .dlg .skills82>.spread>b{font-size:16px}
+#modal .dlg .bar82{height:29px;grid-template-columns:60px minmax(0,1fr) 75px;gap:5px;font-size:14px}
+#modal .dlg .bar82 i{height:7px;border-radius:1px;background:var(--line)}
+#modal .dlg .bar82 i i{background:color-mix(in srgb,var(--ink) 40%,var(--line))}
+#modal .dlg .bar82 i i+i{background:var(--ink)}
+#modal .dlg .bar82 b{font:700 18px/1.1 var(--display84);letter-spacing:0}
+#modal .dlg .bar82 em{color:var(--muted);font-size:16px}
+#modal .dlg .skills82>small{display:block;margin-top:8px}
+#modal .dlg:has(.skills82) [data-do=plan8]{margin-top:8px}
+#modal .dlg:has(.dealhead) .dealhead{display:flex;gap:8px;flex-wrap:wrap}
+#modal .dlg:has(.dealhead) .dealhead h2{font-size:22px}
+#modal .dlg:has(.dealhead) .dealhead .end{font-weight:800;font-size:15px;color:var(--gold)}
+#modal .dlg:has(.dealhead) .bids{margin-top:6px;padding-block:4px;gap:3px}
+#modal .dlg:has(.dealhead) .bids .spread{color:var(--muted)}
+#modal .dlg:has(.dealhead) .bids strong{color:var(--fg)}
+#modal .dlg:has(.dealhead) .spread:has(#total){
+  border-block:var(--rule84);padding-block:9px;flex-wrap:wrap;gap:3px 10px;
+}
+#modal .dlg #total{color:var(--gold);font-size:17px}
+#modal .dlg #error:empty{display:none}
+#modal .dlg:has(.dealhead) [data-do=propose]+small{line-height:1.45}
+
+@media(max-width:749px){
+  #main:has(>.stack):is([data-page=draft],[data-page=market],[data-page=team],[data-page=report],[data-page=hall]){
+    --edge84:10px;
+    width:100%;padding:10px var(--edge84) calc(20px + var(--navH,64px));
+  }
+  #main:is([data-page=draft],[data-page=market],[data-page=team],[data-page=report],[data-page=hall])>.stack{gap:9px}
+  #main[data-page=draft]>.stack:has(>.draftAI + .report82){grid-template-columns:auto minmax(0,1fr);gap:6px}
+  #main[data-page=draft] .drafthead{
+    margin:-10px calc(-1 * var(--edge84)) 0;min-height:74px;
+    column-gap:8px;padding:0 10px 0 0;border-radius:0;
+  }
+  #main[data-page=draft] .drafthead:has(.pick84){grid-template-columns:auto minmax(0,1fr) auto}
+  #main[data-page=draft] .pick84{padding:7px 15px 7px 8px;min-width:58px}
+  #main[data-page=draft] .pick84 b{font-size:36px;line-height:1}
+  #main[data-page=draft] .pick84 small{font-size:10px}
+  #main[data-page=draft] .drafthead>div:not(.pick84){display:flex;flex-direction:column;align-items:start;gap:1px;padding:9px 0}
+  #main[data-page=draft] .drafthead>div:not(.pick84)>small{font-size:12px;line-height:1.35}
+  #main[data-page=draft] .drafthead h1{font-size:clamp(17px,4.9vw,23px);line-height:1.38}
+  #main[data-page=draft] .drafthead>.chip{font-size:11px;padding:4px 6px;max-width:80px;white-space:normal}
+  #main[data-page=draft] .draftAI>span{display:flex;gap:3px 8px;align-items:center;justify-content:space-between}
+  #main[data-page=draft] .draftAI .quick{font-size:13px}
+  #main[data-page=draft] .draftAI button{font-size:13px;padding:6px 9px;min-height:42px}
+  #main[data-page=draft] .report82{min-height:42px;padding:4px 6px;font-size:12px}
+  #main[data-page=draft] .grid{gap:9px}
+  #main:is([data-page=team],[data-page=market],[data-page=report])>.stack>.spread:first-child h1{gap:8px}
+  #main[data-page=market]>.stack>div.panel.flush{grid-template-columns:minmax(0,1fr)}
+  #main[data-page=market]>.stack>div.panel.flush>.spread{padding:0 10px!important;gap:0 6px}
+  #main[data-page=market]>.stack>div.panel.flush>.spread+.spread{border-left:0;border-top:var(--rule84)}
+  #main[data-page=market] [data-do=finance]{font-size:15px}
+  #main[data-page=market] .seg button{padding-inline:7px}
+  #main[data-page=market] .report82{padding:5px 7px;font-size:13px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .finder{padding:0 8px 7px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .finder .seg button{padding:6px 8px;font-size:13px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .controls{margin-top:6px;gap:5px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .controls input[type=search]{min-width:68px;font-size:16px;padding-inline:8px 3px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .controls input::placeholder{font-size:13px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .controls select{font-size:13px;padding-inline:4px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable{max-height:calc(100dvh - var(--navH,64px) - var(--topH,54px) - 124px)}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable td{padding-block:4px}
+  #main:is([data-page=draft],[data-page=market]) .listTable :is(td,th):not(:first-child){width:1%;padding-inline:5px}
+  #main[data-page=market] .listTable :is(td,th):nth-child(3){width:21%;font-size:13px}
+  #main[data-page=team] .listTable :is(td,th):not(:first-child){padding-inline:3px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable :is(td,th):last-child{padding-right:8px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable :is(td,th):first-child{padding-left:8px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .item{gap:6px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .pos{min-width:28px;padding-inline:4px;font-size:14px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable td:nth-child(2)>b{font-size:19px}
+  #main:is([data-page=draft],[data-page=market]) .listTable .smallBtn{font-size:13px;padding-inline:7px;min-width:49px;min-height:43px}
+  #main[data-page=draft] .listTable .range{grid-template-columns:18px max-content;gap:4px}
+  #main[data-page=draft] .listTable .range .grade{width:18px;font-size:14px;line-height:20px}
+  #main[data-page=draft] .listTable .range small{font-size:13px}
+  #main:is([data-page=report],[data-page=hall]) .stadium{min-height:120px;padding:16px 13px;gap:6px;border-left-width:4px}
+  #main:is([data-page=report],[data-page=hall]) .stadium h1{font-size:clamp(21px,5.7vw,28px)}
+  #main:is([data-page=report],[data-page=hall]) .stadium .label{font-size:14px}
+  #main:is([data-page=report],[data-page=hall]) .stadium p{font-size:13px;letter-spacing:-.02em}
+  #main:is([data-page=report],[data-page=hall]) .trophy{width:66px}
+  #main[data-page=report]>.stack>.seg button{flex:1 0 auto;padding:7px 4px;font-size:13px}
+  #main[data-page=report] .stadium+.panel:has(>.four){margin-top:-9px}
+  #main[data-page=report] .four>.metric{padding-block:10px}
+  #main[data-page=report] .four>.metric b,#modal .dlg>.three>.metric b{font-size:24px}
+  #main[data-page=report] .proceed8{bottom:var(--navH,64px);padding:6px 0;gap:6px;box-shadow:0 -1px var(--line)}
+  #main[data-page=report] .proceed8 .primary{min-width:0;flex:1}
+  #main[data-page=report] .panel:not(.flush){padding:13px 12px}
+  #main[data-page=report] .panel .title h2{font-size:17px}
+  #main[data-page=report] .panel .title{gap:5px}
+  #main[data-page=report] .panel .award{gap:6px}
+  #main[data-page=report] .panel .award .end{white-space:nowrap}
+  #main[data-page=report] .records .pad{padding:5px 10px}
+  #modal:has(>.dlg){max-height:94dvh;--edge84:14px}
+  #modal .dlg>.head{padding-block:3px;min-height:48px;margin-bottom:10px}
+  #modal .dlg>.head h2{font-size:18px}
+  #modal .dlg:has(.skills82)>.head+.row{gap:12px}
+  #modal .dlg:has(.skills82)>.head+.row>div:first-child{width:108px!important}
+  #modal .dlg:has(.skills82)>.head+.row h2{font-size:24px}
+  #modal .dlg .bar82{height:27px;font-size:13px;grid-template-columns:54px minmax(0,1fr) 65px}
+  #modal .dlg .bar82 b{font-size:16px}
+  #modal .dlg .bar82 em{font-size:15px}
+  #modal .dlg .table :is(td,th){padding:9px 5px}
+  #modal .dlg:has(.dealhead) .gap{margin-top:8px}
+  #modal .dlg:has(.dealhead) .brief{padding:8px 10px}
+}
+@media(max-width:390px){
+  #main:is([data-page=draft],[data-page=market]) .listTable :is(td,th):not(:first-child){padding-inline:3px}
+  #main:is([data-page=draft],[data-page=market]) .listTable :is(td,th):last-child{padding-right:6px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .listTable .item b{font-size:14px}
+  #main:is([data-page=draft],[data-page=market],[data-page=team]) .finder .seg button{padding-inline:6px}
+  #main[data-page=team] .listTable .item small{font-size:11.5px}
+  #main[data-page=report]>.stack>.seg button{font-size:12px}
+  #modal .dlg:has(.skills82) h3.mb+.table :is(td,th){padding-inline:3px;font-size:12.5px}
+}
+@media(max-height:480px){
+  #main:is([data-page=draft],[data-page=market],[data-page=team],[data-page=report]) .table{max-height:none}
+  #main[data-page=report] .proceed8,#modal .dlg>.head{position:static}
+}

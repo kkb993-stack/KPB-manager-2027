@@ -37,7 +37,11 @@ function prep(t){
   let role=roles.get(x)||x.pos; x.last={role,penalty:cost82(x,role),team:t,y:S.y,ov:x.ov,war:0,g:0,k:0,h:0,bb:0,hr:0,...(P(x)?{w:0,l:0,hold:0,sv:0,er:0,outs:0,ip:0,gs:0}:{rbi:0,pa:0,ab:0,tb:0,sb:0,r:0})};
   x.history.push(x.last)
  }
- const entry=x=>({x,h:x.last,val:clamp(x.ov-x.last.penalty+form82(x,x.last),30,108),...traits(x),rest:0});
+ const entry=x=>{
+  let val=clamp(x.ov-x.last.penalty+form82(x,x.last),30,108);
+  let grade=x.ov*.6+val*.4+12*prospectTrust84(x);
+  return {x,h:x.last,val,...traits(x),rest:0,grade,share:Math.exp((grade-70)/5.5)}
+ };
  let reserve=field.findIndex((p,i)=>i>=9&&p.pos==='C');
  if(reserve>9)field.splice(9,0,field.splice(reserve,1)[0]);
  return {st,b:field.map(entry),p:arms.map(entry),meet:{}}
@@ -57,10 +61,18 @@ function match(away,home,maxInning=11,keep=true){
   for(let [i,b] of hitters.entries()){
    let r=b.h.role;
    // Share starts only with a competitive reserve at this position.
-   const peer=bench.findIndex(q=>natural82(q.x,r)&&q.val>=b.val-9);
-   const rotate=keep&&peer>=0&&b.x.plan?.level!=='pick'&&Math.random()<clamp(.28-(b.val-69)*.011,.015,.34);
+   const peer=bench.some(q=>natural82(q.x,r)&&q.val>=b.val-9);
+   const rotate=keep&&peer&&b.x.plan?.level!=='pick'&&Math.random()<clamp(.28-(b.val-69)*.011,.015,.34);
    if(bench.length&&(unavailable(b,keep,false)||rotate||keep&&r==='C'&&Math.random()<.13)){
-    let at=rotate?peer:bench.findIndex(q=>natural82(q.x,r));
+    // Weighted rotation among eligible reserves; count prior appearances across all positions.
+    let options=bench.filter(q=>natural82(q.x,r)&&(!rotate||q.val>=b.val-9));
+    let threshold=Math.max(...options.map(q=>q.grade))-12;
+    let at=-1,best=0;
+    for(let q of options){
+     if(q.grade<threshold)continue;
+     let score=q.share/(q.h.g+.5);
+     if(score>best){best=score;at=bench.indexOf(q)}
+    }
     if(at<0)at=bench.findIndex(q=>q.x.pos!=='C'&&q.x.pos!=='DH');
     b=bench.splice(Math.max(0,at),1)[0]
    }
@@ -102,7 +114,7 @@ function match(away,home,maxInning=11,keep=true){
    let bat=off.hit(),b=bat.h,z=Math.random(),diff=bat.val-arm.val;
    let walk=clamp(.095+diff*.0007+bat.eye*.00215-arm.control*.001,.03,.205);
    // A walk removes an at-bat. Keep contact conditional on a non-walk.
-   let hit=clamp(.239+(78-def.defense)*.0016+runEnv(S.y)+diff*.0021+(bat.contact-arm.stuff)*.0007,.12,.39)*(1-walk)/.905;
+   let hit=clamp(.239+(78-def.defense)*.0016+runEnv(S.y)+diff*.0021+bat.contact*.00135-arm.stuff*.0007,.12,.39)*(1-walk)/.905;
    if(keep)b.pa++;
    let scored=[];
    if(z<walk){
@@ -120,7 +132,7 @@ function match(away,home,maxInning=11,keep=true){
      }
      if(n===4)scored.push(bat);else bases[n-1]=bat
     }else{
-     outs++;let strike=z>.805+diff*.002-arm.stuff*.0016-arm.breaking*.002;
+     outs++;let strike=z>.805+diff*.002+bat.contact*.0015-arm.stuff*.0016-arm.breaking*.002;
      if(keep){p.outs++;if(strike){b.k++;p.k++}}
      if(!strike&&outs<3&&bases[0]&&Math.random()<.19){bases[0]=null;outs++;if(keep){p.outs++;b.gdp=(b.gdp||0)+1}}
      else if(!strike&&outs<3&&bases[2]&&Math.random()<.37){scored.push(bases[2]);bases[2]=null;if(keep)b.ab--}

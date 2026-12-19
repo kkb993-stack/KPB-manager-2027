@@ -44,9 +44,23 @@ function traits(p){
   }
   if(p.amateur83)for(let k of ['contact','slug','eye','speed','field','durability'])
    if(Number.isFinite(p.amateur83[k]))t[k]=p.amateur83[k]
+  if(p.draftYear){
+   // A prospect's observed tools separate as he develops. No saved tool is mutated.
+   let mature=clamp(((p.ov??64)-64)/20,0,1)*clamp(((p.age??18)-18)/5,0,1);
+   for(let k of ['contact','slug','eye']){
+    let specialization=clamp(Math.abs(t[k])/7,.35,1);
+    t[k]+=Math.round(t[k]*mature*specialization)
+   }
+   t.durability=clamp(Math.round(t.durability+8*mature),0,98)
+  }
  }
  t.legs=clamp(7+t.speed*.65+((p.ov??70)-70)*.16,1,16);
  return t
+}
+// Only estimates available to the club enter playing-time decisions.
+function prospectTrust84(p){
+ if(!p.draftYear||P(p)||p.age>26)return 0;
+ return clamp(((p.scout??p.ov)-68)/20,0,1)*clamp((27-p.age)/3,0,1)
 }
 function unavailable(b,regular,pitch){
  if(!regular)return false;

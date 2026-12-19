@@ -12,10 +12,14 @@ const refs=[
 ];
 const ctx=vm.createContext({console,refs,count,full:process.argv.includes('--full'),
  document:{getElementById:()=>({value:'audit'})}});
-for(const name of ['history','identity83','base','engine','season','baseline','office','league8'])
+for(const name of ['history','identity83','identity84','intake84','base','engine','season','baseline','office','league8'])
  vm.runInContext(read(name),ctx,{filename:name+'.js'});
 function audit(){
- const failures=[],queue=[],raw=Object.entries(classes).flatMap(([y,a])=>a.map(row=>[Number(y),...row]));
+ const failures=[],queue=[],raw=Object.entries(classes).flatMap(([y,a])=>a.map((row,i)=>{
+  const [name,pos,school,r,t,key]=row,e=events83['d'+y+'_'+i];
+  const linked=e&&e[0]===name&&e[1]===school?e[2]:null;
+  return [Number(y),name,pos,school,r,t,key||linked]
+ }));
  const byName=new Map(),seen=new Set();
  for(const z of people){
   if(seen.has(z[0]))failures.push(['duplicate master ID',z[0]]);
@@ -27,7 +31,10 @@ function audit(){
    queue.push([possible.length?'unlinked with namesake':'unlinked',y,n,school,pos,t,possible]);continue
   }
   const z=master.get(id);
-  if(!z){queue.push(['local or missing key',y,n,id]);continue}
+  if(!z){
+   if(y===2026&&intake84.some(([name,s,k])=>name===n&&s===school&&k===id))continue;
+   queue.push(['local or missing key',y,n,id]);continue
+  }
   if(z[1]!==n)queue.push(['check alias',y,n,id,z[1]]);
   if(z[2]&&(y-z[2]<18||y-z[2]>25))queue.push(['check age',y,n,id,y-z[2]]);
   if(z[4].length&&z[4].every(a=>P({pos:a[2]})!==P({pos})))queue.push(['check role change',y,n,id,pos])

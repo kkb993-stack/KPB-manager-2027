@@ -44,7 +44,7 @@ function run(){
   }
   const stats=r=>Object.fromEntries(Object.keys(r[0]).map(k=>[k,+(sum(r,v=>v[k])/r.length).toFixed(4)]));
   const quant=k=>[.1,.5,.9].map(f=>a.map(v=>v[k]).sort((x,y)=>x-y)[Math.floor((n-1)*f)]);
-  console.log(JSON.stringify({y,n,first100:stats(a.slice(0,100)),mean:stats(a),hr:quant('hr'),bb:quant('bb'),avg:quant('avg')}));
+  console.log(JSON.stringify({y,n,first100:stats(a.slice(0,100)),mean:stats(a),hr:quant('hr'),bb:quant('bb'),avg:quant('avg'),le20:a.filter(s=>s.hr<=20).length,lowAVG:a.filter(s=>s.avg<.230).length}));
  }
  for(let j=1;j<=3;j++){
   setSeed(j);yr=2001;sel='SS';initial();let years=[];

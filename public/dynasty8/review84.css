@@ -1,0 +1,74 @@
+/* Season review · use only inside the new front office report. */
+.rv84{min-width:0;font-variant-numeric:tabular-nums}
+.rv84 .rv84head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rv84 .rv84head h2{font-size:19px;font-weight:900}
+.rv84 .rv84head span{color:var(--gold);font-size:13px;font-weight:800}
+.rv84 h3{
+ display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.4;
+ margin:18px 0 7px;font-weight:850
+}
+.rv84 h3::before{content:"";width:4px;height:14px;background:var(--signal);transform:skewX(-9deg)}
+.rv84 :is(p,small,em){font-size:13px;line-height:1.5;color:var(--muted);font-style:normal;letter-spacing:-.015em}
+.rv84 .rv84note{margin:0 0 9px;word-break:keep-all}
+.rv84 .rv84missing{padding:8px 10px;word-break:keep-all}
+.rv84 details{margin:0;min-width:0;border-top:1px solid var(--line)}
+.rv84 details:last-child{border-bottom:1px solid var(--line)}
+.rv84 .rv84group{background:var(--soft)}
+.rv84 .rv84group[open]{background:var(--surface)}
+.rv84 .rv84group[open]>summary{background:var(--tint84);box-shadow:inset 3px 0 var(--ink)}
+.rv84 details>summary{
+ list-style:none;display:grid;align-items:center;min-height:55px;
+ grid-template-columns:minmax(0,1fr) auto 12px;column-gap:14px;row-gap:3px;
+ padding:9px 15px;line-height:1.3;scroll-margin:14px 0 92px;cursor:pointer
+}
+.rv84 summary::-webkit-details-marker{display:none}
+.rv84 summary>span{display:flex;align-items:baseline;gap:12px;min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+.rv84 summary b{font-size:15px;line-height:1.4;font-weight:800}
+.rv84 .rv84group>summary b{min-width:155px}
+.rv84 summary strong{white-space:nowrap;font:700 19px/1 var(--display84);letter-spacing:0}
+.rv84 .rv84group>summary strong{font-size:25px;color:var(--ink)}
+.rv84 .rv84group>summary strong small{font:700 14px/1 var(--display84);color:inherit}
+.rv84 summary::after{
+ content:"";grid-column:3;grid-row:1;width:7px;height:7px;justify-self:center;
+ border:solid var(--muted);border-width:0 2px 2px 0;
+ transform:translateY(-2px) rotate(45deg)
+}
+.rv84 details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.rv84 .rv84member>summary>small{grid-column:1/-1;color:var(--fg);word-break:keep-all}
+.rv84 .rv84member>summary>small:empty{display:none}
+.rv84 .rv84member[open]>summary b{color:var(--ink)}
+.rv84 .rv84member:last-child{border-bottom:none}
+.rv84 .rv84body{padding:2px 15px 8px}
+.rv84 .rv84body p{margin:0 0 7px;color:var(--fg);font-weight:650;word-break:keep-all}
+.rv84 .rv84year{
+ display:grid;align-items:baseline;grid-template-columns:auto 1fr auto;gap:10px;
+ padding:7px 10px;background:var(--soft);font-size:13px;line-height:1.5;word-break:keep-all
+}
+.rv84 .rv84year+.rv84year{border-top:1px solid var(--line)}
+.rv84 .rv84year b{font:700 16px/1.1 var(--display84);white-space:nowrap;letter-spacing:0}
+.rv84 .rv84profile{color:var(--ink);background:none;border:0;padding:6px 2px;font-size:13px}
+.rv84 :is(button,summary):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media(hover:hover){
+ .rv84 summary:hover{background:var(--tint84)}
+}
+@media(min-width:900px){
+ .rv84 .rv84member>summary{grid-template-columns:minmax(245px,1fr) minmax(0,1.45fr) auto 12px}
+ .rv84 .rv84member>summary>small{grid-column:2;grid-row:1}
+ .rv84 .rv84member>summary strong{grid-column:3}
+ .rv84 .rv84member>summary::after{grid-column:4}
+ .rv84 .rv84body{padding-left:4vw;padding-bottom:12px}
+}
+@media(max-width:749px){
+ .rv84 .rv84head h2{font-size:17px}
+ .rv84 details>summary{padding:8px;gap:2px 8px}
+ .rv84 .rv84group>summary>span{display:grid;gap:1px}
+ .rv84 .rv84group>summary b{min-width:0;font-size:14px}
+ .rv84 .rv84group>summary strong{font-size:21px}
+ .rv84 .rv84group>summary strong small{font-size:12px}
+ .rv84 .rv84member>summary>span{gap:1px 6px}
+ .rv84 .rv84member>summary strong{font-size:16px}
+ .rv84 :is(small,em){font-size:12px;letter-spacing:-.025em}
+ .rv84 .rv84body{padding:0 8px 5px}
+ .rv84 .rv84year{gap:7px;padding:6px;font-size:12px}
+ .rv84 .rv84year b{font-size:14px}
+}
