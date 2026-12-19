@@ -81,9 +81,11 @@ async function load8(id){
   let data=JSON.parse(raw);
   restore(data);slot=existing?num:nextSlot();revisions8.set(data,rev);
   // 변경 없이 이어갈 때는 최근 목록만 갱신해 다른 창의 편집과 충돌하지 않게 한다.
-  await save(existing?raw:undefined);
-  if(S!==data)return;
-  close();window.scrollTo(0,0);if(S.pending){navigate(S.free.some(x=>x.id===S.pending.id)?'fa':'foreign');resumeOffer()}else if(S.receiving)receive8()
+  // Close the old dialog synchronously. A slow index write must never close a new action.
+  const updated=save(existing?raw:undefined);
+  close();window.scrollTo(0,0);
+  if(S.pending){navigate(S.free.some(x=>x.id===S.pending.id)?'fa':'foreign');resumeOffer()}else if(S.receiving)receive8();
+  await updated
  }catch(e){close();notify('저장을 불러오지 못했습니다. 원본은 유지됩니다.')}
 }
 async function saves8(){
