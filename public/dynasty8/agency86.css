@@ -1,0 +1,8 @@
+.compLine86 details{min-width:0;flex:1;line-height:1.6}.compLine86 details>summary{cursor:pointer;font-size:15px}.compLine86 details>summary small{font-size:12px}.compLine86:has(details[open]){flex-wrap:wrap;align-items:start}.compLine86 details[open]{flex-basis:100%}.compLine86:has(details[open])>button{margin-left:auto}.counterCost86{font-weight:700;color:var(--ink)}
+.past86{margin-block:10px}.past86 summary{line-height:1.55;color:var(--ink);font-weight:700}.past86[open] summary .mini86{display:none}.past86 summary .mini86{white-space:normal;flex-wrap:wrap}.rightsline86{padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.rightActions86,.dealPackages86{display:flex;gap:6px;flex-wrap:wrap}.rightActions86{margin-left:auto}.dealPackages86{margin-top:14px}.dealPackages86 button,.rightActions86 button{flex:auto;min-height:40px;font-size:13px;padding:7px 10px}
+.dealUSD86{display:block;line-height:1.5;white-space:nowrap}.dealUSD86 small{display:block;font-size:12px}
+.agent86{line-height:1.6}.agent86 p{margin:6px 0}.counter p{line-height:1.55}
+#agentRead86{color:var(--ink);overflow-wrap:anywhere}#agentRead86:empty{display:none}
+.dlg:has(#agentRead86) .dealhead{flex-wrap:wrap}.dlg:has(#agentRead86) #odds{text-align:right}
+@media(max-width:600px){.rightsline86>div{width:100%}.rightActions86 button,.dealPackages86 button{font-size:12px;padding:6px}.ledger84 button:nth-child(2) b{font-size:13px;line-height:1.5;white-space:normal}}

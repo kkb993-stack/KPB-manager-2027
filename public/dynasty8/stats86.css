@@ -1,0 +1,174 @@
+/* The same stat sheets appear in a full-width report and a narrow profile. */
+.s86,.s86finder{container-type:inline-size;min-width:0;font-variant-numeric:tabular-nums;--rule86:1px solid var(--line)}
+.s86 [hidden]{display:none!important}
+.s86 :is(button,summary):focus-visible,.s86finder button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.s86 .s86bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:49px}
+.s86season .s86bar{padding:6px var(--edge84,14px)}
+.s86 .s86bar h2{font-size:18px;margin-right:auto;font-weight:850}
+.s86bar h2 small{margin-left:4px;font-size:13px;color:var(--muted);font-weight:600}
+.s86roles{display:flex;align-items:stretch;gap:0}
+#main .s86roles button,#main .s86toggle,#modal .s86toggle{
+ color:var(--muted);background:transparent;border:0;border-radius:0;font-size:14px;
+ padding:6px 14px;min-height:42px;white-space:nowrap;font-weight:800
+}
+#main .s86roles button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -3px var(--signal)}
+#main .s86toggle,#modal .s86toggle{
+ color:var(--ink);background:var(--tint84,var(--wash));font-size:13px;border-radius:var(--radius,6px);
+ padding:6px 12px;min-height:40px
+}
+.s86 .s86sheet{overflow:auto;max-height:min(590px,64dvh);scrollbar-width:thin;scrollbar-color:var(--muted) var(--soft);scroll-padding-block:46px 8px}
+.s86sheet .s86row{
+ display:grid;grid-template-columns:minmax(0,2.9fr) repeat(7,minmax(0,1fr)) repeat(var(--extra86),minmax(0,1fr));
+ align-items:center;text-align:center;min-height:48px;border-bottom:var(--rule86);line-height:1.2;
+ font:700 18px/1.25 var(--num);letter-spacing:0
+}
+.s86row>*{min-width:0}
+.s86name{padding:3px 5px 3px 15px;text-align:left;font-family:var(--display);font-size:14px;letter-spacing:-.03em}
+#main .s86name .plain{display:block;width:100%;text-align:left;min-height:42px;padding:0;border:none}
+.s86name b,.s86name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s86name b{font-size:15px;font-weight:800}
+.s86name small{margin-top:2px;font-size:12px;line-height:1.3;color:var(--muted);font-weight:600}
+.s86row .s86war{color:var(--gold)}
+.s86row .s86long{font-size:16px;letter-spacing:-.025em}
+.s86sheet .s86head{
+ position:sticky;top:0;z-index:2;min-height:42px;border-top:var(--rule86);
+ background:var(--soft);font:750 13px/1.4 var(--display);letter-spacing:-.02em;color:var(--muted)
+}
+#main .s86head .plain{
+ display:block;width:100%;height:42px;line-height:1.3;padding:0;border:none;border-radius:0;
+ font:inherit;white-space:nowrap;position:relative;color:inherit
+}
+.s86head>div:first-child,.s86head>div:first-child .plain{text-align:left}
+.s86head>div:first-child{padding-left:15px}
+.s86head [aria-sort]{color:var(--ink)}
+.s86head [aria-sort] .plain::before{
+ content:"";position:absolute;bottom:3px;left:calc(50% - 3px);width:0;height:0;
+ border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid currentColor
+}
+.s86head [aria-sort=ascending] .plain::before{transform:rotate(180deg)}
+.s86 .s86guide{font-size:13px;color:var(--muted);border-top:var(--rule86)}
+.s86guide summary{padding:9px 14px;line-height:1.6}
+.s86guide p{padding:0 14px 12px;font-size:13px;word-break:keep-all;line-height:1.65}
+.s86player h4{font-size:14px;font-weight:800;margin:10px 0 5px}
+.s86player .s86head{min-height:36px}
+.s86player .s86name b{font:700 17px/1.1 var(--num)}
+.s86player .s86row:not(.s86head){min-height:46px}
+.s86history{margin:14px 0 5px;min-width:0}
+.s86none{margin-top:12px;color:var(--muted);font-size:13px}
+.s86history .s86bar{padding-bottom:5px}
+.s86history .s86bar h3{font-size:16px;line-height:1.4}
+.s86seasonLine{padding:10px 0;border-top:var(--rule86)}
+.s86stamp{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:750}
+.s86stamp b,.s86stamp strong{font:700 17px/1.2 var(--num);letter-spacing:0}
+.s86stamp strong{margin-left:auto;color:var(--gold)}
+.s86stamp :is(.s86real,.s86game){padding:2px 6px;border-radius:3px;font-size:11px;font-weight:800;background:var(--soft);color:var(--muted)}
+.s86stamp .s86game{color:var(--ink);background:var(--tint84,var(--wash))}
+.s86metrics{
+ display:flex;align-items:stretch;gap:0;justify-content:space-around;text-align:center;
+ background:var(--soft);border-radius:4px;margin-top:6px;padding:6px 1px
+}
+.s86metrics span{flex:1;min-width:0}
+.s86metrics small,.s86metrics b{display:block}
+.s86metrics small{font-size:12px;line-height:1.3;color:var(--muted);font-weight:650}
+.s86metrics b{margin-top:2px;font:700 17px/1.2 var(--num);letter-spacing:0}
+.s86note{display:block;line-height:1.5;margin:5px 0 10px;color:var(--muted);font-size:12px;word-break:keep-all}
+.mini86{display:inline-flex;align-items:baseline;gap:7px;font-size:12px;line-height:1.35;font-weight:600;color:var(--muted);white-space:nowrap}
+.mini86 span{display:inline-flex;align-items:baseline;gap:3px}
+.mini86 b{font:700 15px/1.25 var(--num);color:var(--fg);letter-spacing:0}
+#main[data-page=market] .listTable:has(.mini86){container:market86 / inline-size}
+@container market86 (max-width:770px){
+ #main[data-page=market] .listTable table{table-layout:fixed}
+ #main[data-page=market] .listTable thead th:nth-child(2){width:48px}
+ #main[data-page=market] .listTable thead th:nth-child(3){width:63px}
+ #main[data-page=market] .listTable thead th:last-child{width:74px}
+ #main[data-page=market] .listTable thead tr th:not(:first-child){padding-inline:3px}
+ #main[data-page=market] .listTable tbody td .smallBtn{min-width:54px;padding-inline:6px}
+ #main[data-page=market] .listTable tbody tr{position:relative}
+ #main[data-page=market] .listTable tbody tr td{padding:5px 4px 29px;text-align:center}
+ #main[data-page=market] .listTable tbody tr td:first-child{position:static;padding-left:9px;text-align:left}
+ #main[data-page=market] .listTable tbody tr td:last-child{padding-right:9px;text-align:right}
+ #main[data-page=market] .listTable .item>span:last-child{min-width:0}
+ #main[data-page=market] .listTable .mini86{
+  position:absolute;inset:auto 8px 6px 9px;gap:8px;text-align:left;font-size:11.5px;line-height:1.35;
+  letter-spacing:-.02em;pointer-events:none
+ }
+ #main[data-page=market] .listTable .mini86 b{font-size:14px}
+}
+.s86expandBar{display:none}
+@container (max-width:760px){
+ .s86expandBar{display:flex;justify-content:flex-end;border-top:var(--rule86)}
+ #main .s86expandBar .plain,#modal .s86expandBar .plain{color:var(--ink);font-size:12px;font-weight:700;min-height:36px;padding:6px 12px}
+ .s86 .s86sheet.s86wide .s86extra{display:block}
+ .s86 .s86sheet.s86wide .s86row{min-width:calc(526px + var(--extra86)*58px);grid-template-columns:120px repeat(7,58px) repeat(var(--extra86),58px)}
+ .s86 .s86wide .s86row>:first-child{position:sticky;left:0;z-index:1;background:var(--soft);box-shadow:1px 0 var(--line);align-self:stretch;display:grid;align-content:center}
+ .s86 .s86sheet .s86extra{display:none}
+ .s86sheet .s86row{grid-template-columns:minmax(0,25%) repeat(7,minmax(0,1fr))}
+ .s86sheet[data-kind=sp] .s86row{grid-template-columns:25% 1.12fr .66fr .66fr 1.25fr 1.12fr 1.14fr 1fr}
+ .s86sheet[data-kind=rp] .s86row{grid-template-columns:25% 1.1fr 1.1fr 1fr .84fr .88fr 1.11fr 1fr}
+ .s86sheet[data-kind=bat] .s86row{grid-template-columns:25% 1fr 1.11fr 1.11fr 1.09fr .89fr .89fr .91fr}
+ .s86name,.s86head>div:first-child{padding-left:8px}
+ .s86sheet .s86head{font-size:12px}
+ .s86 .s86bar{gap:4px}
+ #main .s86roles button{padding:5px 10px}
+}
+@container (max-width:455px){
+ .s86sheet .s86row:not(.s86head){font-size:clamp(13px,4.3cqi,17px)}
+ .s86row .s86long{font-size:clamp(11px,3.8cqi,14px)}
+ .s86sheet .s86head{font-size:clamp(10px,3.25cqi,12px);letter-spacing:-.045em}
+ .s86name b{font-size:14px}
+ .s86name small{font-size:11px}
+ .s86 .s86bar h2{font-size:15px}
+ .s86 .s86bar h2 small{display:none}
+ .s86season .s86bar{padding:4px 8px}
+ #main .s86roles button{font-size:13px;padding:6px 7px}
+ #main .s86toggle,#modal .s86toggle{font-size:12px;padding:6px 9px}
+ .s86metrics b{font-size:16px}
+ .s86stamp{font-size:12px}
+ .s86metrics small{font-size:11.5px}
+}
+@container (max-width:320px){
+ .s86name,.s86head>div:first-child{padding-left:3px}
+ #main .s86roles button{padding-inline:5px}
+ .s86sheet .s86head{font-size:10px}
+}
+
+/* Career search */
+#modal:has(.s86finder){width:min(740px,calc(100vw - 22px))}
+#modal .s86filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(160px,1.1fr);gap:7px}
+#modal .s86filters input[type=search]{grid-column:1/-1;width:100%;font-size:16px}
+#modal .s86filters :is(select,input){padding:6px 8px;min-width:0;font-size:14px;width:100%}
+#modal .s86filters input::placeholder{color:var(--muted);opacity:1}
+.s86ages{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+#modal .s86ages input{text-align:center;font-size:16px;color:var(--fg);padding:6px 2px;appearance:textfield}
+#modal .s86ages input::-webkit-inner-spin-button{appearance:none}
+.s86count,.s86pages{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:750}
+#modal .s86count .plain,#modal .s86back{color:var(--ink);font-size:14px}
+#modal .s86back{margin-bottom:5px}
+#modal .s86findRow{
+ width:100%;display:grid;align-items:center;gap:4px;grid-template-columns:minmax(0,1fr) 12% 16% 12% 10%;
+ text-align:center;font-size:14px;border:none;border-bottom:var(--rule86);border-radius:0;
+ padding:8px 6px;line-height:1.4;background:var(--surface);color:var(--fg)
+}
+.s86findRow>span:first-child{text-align:left;min-width:0;overflow-wrap:anywhere}
+.s86findRow b{font-weight:800;font-size:15px}
+.s86findRow small{display:block;color:var(--muted);font-size:13px;font-weight:550;line-height:1.45;margin-top:2px}
+.s86findRow strong{font:700 21px/1 var(--num)}
+#modal .s86findRow .grade{justify-self:center;display:grid;place-items:center;width:24px;height:24px;font:700 16px/1 var(--num)}
+#modal .s86findHead{
+ background:var(--soft);color:var(--muted);font-size:13px;font-weight:750;border-top:var(--rule86);
+ position:sticky;top:54px;z-index:2
+}
+.s86pages{justify-content:center;padding:12px 0}
+.s86pages b{min-width:65px;text-align:center}
+#modal button.s86findRow{scroll-margin-top:95px}
+@container (max-width:570px){
+ #modal .s86filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #modal .s86findRow{font-size:12px;padding:8px 2px;grid-template-columns:minmax(0,1fr) 37px 45px 34px 31px}
+ .s86findRow small{font-size:12px}
+ .s86findRow b{font-size:14px}
+ .s86findRow strong{font-size:19px}
+}
+@media(max-width:749px){#modal .s86findHead{top:49px}}
+@media(hover:hover){
+ #modal button.s86findRow:hover,.s86sheet .s86row:not(.s86head):hover{background:var(--tint84,var(--wash))}
+}

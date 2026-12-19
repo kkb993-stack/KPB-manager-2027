@@ -72,7 +72,8 @@ function unavailable(b,regular,pitch){
   b.h.injury=(b.h.injury||0)+b.rest;return true
  }
  let veteranRest=clamp(((b.x?.age||0)-33)*.021,0,.18);
- return Math.random()<(pitch?.025+.14*risk:.022+.19*risk+veteranRest)
+ const priority=b.x?.plan?.level==='pick'&&!pitch;
+ return Math.random()<(pitch?.025+.14*risk:(.022+.19*risk+veteranRest)*(priority?.49:1))
 }
 function runEnv(y){return ({2014:.016,2015:.009,2016:.012,2017:.01,2018:.013,2019:-.006,2021:-.004,2022:-.008,2023:.001,2024:.012,2025:-.012})[y]??0}
 // KBO FA approval announcements for the contract season. Other years use the save's market.
@@ -84,7 +85,7 @@ function setQuota(){
  S.salt??=2026;S.talks??={};S.watch??=[];S.bids??={};S.attempts??={}
 }
 const role=p=>['LF','RF','CF'].includes(p.pos)?'OF':p.pos;
-const targets={SP:5,RP:7,C:1,'1B':1,'2B':1,'3B':1,SS:1,OF:3,DH:1,IF:1,B:1};
+const targets={SP:5,RP:8,CL:1,SU:2,MR:3,LR:2,C:1,'1B':1,'2B':1,'3B':1,SS:1,OF:3,DH:1,IF:1,B:1};
 function chart(t){
  let groups={};for(let x of S.teams[t]) (groups[role(x)]??=[]).push(x);
  for(let g of Object.values(groups))g.sort(byOV);return groups
@@ -108,17 +109,22 @@ function bestPick(list,t,style){
  for(let p of list){let n=score(p);if(n>value){best=p;value=n}}
  return best
 }
+function recordedPick86(list){
+ const d=draft(),id=d.guide86?.[d.pick];
+ return id&&list.find(p=>p.id===id)
+}
 function delegateDraft(style='balanced'){
  if(S.pending||S.phase!=='off'||draft().done)return [];
  let d=draft(),start=d.history.length;
  while(!d.done){
   autoPick();if(d.done)break;
-  let p=bestPick(candidates(),S.team,style);
+  let pool=candidates(),actual=recordedPick86(pool);
+  let p=actual||bestPick(pool,S.team,style);
   if(!p)throw Error('지명 후보를 확인해 주세요.');
-  selectPlayer(p);d.history.at(-1).ai=true;d.history.at(-1).strategy=style
+  selectPlayer(p);d.history.at(-1).ai=true;d.history.at(-1).strategy=actual?'recorded':style
  }
  let picked=d.history.slice(start).filter(x=>x.team===S.team);
- log('AI 잔여 지명 완료 · '+picked.length+'명');save();return picked
+ log('부단장 잔여 지명 완료 · '+picked.length+'명');save();return picked
 }
 function protectionPlan(n,style='balanced',locked=[],exclude=[]){
  let eligible=protectable(S.team),c=chart(S.team);

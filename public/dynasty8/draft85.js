@@ -28,6 +28,7 @@ function draftStage85(){
   '<div class="relayKeys85">'+btn('한 명씩 보기','relayOne85')+watch+'</div>'+
   btn((mine<0?'마지막 순위까지':'내 차례까지')+' 건너뛰기 '+ico('arrow'),'relaySkip85','','primary full')+
   '<small>우리 구단 지명권은 자동으로 사용하지 않습니다.</small></div>'+
+  (mine>=0&&!live?briefing86(true):'')+
   (latest?'<div class="justPicked85" aria-live="polite"><small>방금 지명한 선수</small>'+rivalRow85(latest)+'</div>':'')+
   '</section><section class="panel"><div class="spread"><h2>지명 결과</h2>'+muted(d.history.length+'명 · 최신순')+'</div>'+
   (history.length?history.map(rivalRow85).join(''):empty('첫 번째 지명을 기다리고 있습니다.'))+'</section></div>'

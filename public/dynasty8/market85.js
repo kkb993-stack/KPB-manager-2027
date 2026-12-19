@@ -4,12 +4,12 @@
 function importLedger85(t=S.team,addition=null){
  const roster=addition?S.teams[t].concat(addition):S.teams[t];
  const regular=roster.filter(p=>p.foreign&&!p.asia),asian=roster.filter(p=>p.foreign&&p.asia);
- const slots=forLimit(t);
- const limit=S.y>=2023?400+10*sum(regular,p=>p.renewals||0):slots*135;
+ const slots=forLimit(t),swap=S.swap86?.y===S.y&&S.swap86.team===t?S.swap86:null;
+ const limit=S.y>=2023?400+10*(sum(regular,p=>p.renewals||0)+(swap?.credit||0)):slots*135;
  const asiaLimit=S.y>=2026?20+10*sum(asian,p=>p.renewals||0):0;
- const spent=sum(regular,dollars),asiaSpent=sum(asian,dollars);
+ const spent=sum(regular,dollars)+(swap?.fee||0),asiaSpent=sum(asian,dollars);
  return {slots,used:regular.length,limit,spent,left:limit-spent,asiaLimit,asiaSpent,asiaUsed:asian.length,
-  cost:sum(regular.concat(asian),p=>p.salary),capacity:one(.13*(limit+asiaLimit))}
+  cost:one(sum(regular.concat(asian),p=>p.salary)+(swap?.fee||0)*.13),capacity:one(.13*(limit+asiaLimit))}
 }
 function importMax85(p,t){
  const prior=p.oldTeam===t?p.stint||0:0;
@@ -80,7 +80,7 @@ function fillImports85(t,pool,notes=[]){
   const price=importBid85(p,t);
   if(price==null)continue;
   contract(p,t,price,1);pool.splice(pool.indexOf(p),1);
-  notes.push(p.name+' 영입 · '+price+'만 달러')
+  notes.push(p.name+' 영입 · '+cashUSD86(price))
  }
 }
 function freezeRights85(){
@@ -116,7 +116,7 @@ function nextFA85(){
 }
 function importSummary85(){
  const f=importLedger85();
- return '일반 외국인 '+f.used+'/'+f.slots+'명 · 잔액 '+f.left+'만 달러'+(f.asiaLimit?' · 아시아 '+f.asiaUsed+'/1명':'')
+ return '일반 외국인 '+f.used+'/'+f.slots+'명 · 잔액 '+cashUSD86(f.left)+(f.asiaLimit?' · 아시아 '+f.asiaUsed+'/1명':'')
 }
 // Registration days are unavailable before the first record year. Estimate only on
 // creation, never recompute accrued service or change a live contract on load.

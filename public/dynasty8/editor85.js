@@ -167,6 +167,7 @@ function editorProposal85(p,mode,value,attempt){
    '<div class="edMetrics85">'+[['현재 능력',p.ov],['추천 점수',recommendation],['관찰 원점수',p.scout],['실제 포텐',p.pot]]
     .map(([label,n])=>'<span><small>'+label+'</small><b>'+number(n)+'</b></span>').join('')+'</div>'+
    '<div class="edBand85">'+bandText(p.talent85)+(edit?' · '+number(edit.year)+'년 '+(edit.restored?'복원':'편집'):'')+'</div>'+
+   (p.path86?'<p>성장 경로 · '+esc(({breakout:'잠재력 개화형',limited:'조기 완성형',proven:'검증된 상위권'})[p.path86.kind]||'일반')+' / 적응 속도 '+number(p.path86.pace)+(edit&&!edit.restored?' · 수동 편집 중 경로 보정 정지':'')+'</p>':'')+
    scoutReport85(p)+controls+'</div>');
   if(canEdit(row))updateMode()
  }

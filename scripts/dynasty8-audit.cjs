@@ -11,8 +11,11 @@ const refs=[
  ['고우석','73629',1984],['고우석','67119',1998],['김현수','76290',1988,2006]
 ];
 const ctx=vm.createContext({console,refs,count,full:process.argv.includes('--full'),
- document:{getElementById:()=>({value:'audit'})}});
-for(const name of ['history','identity83','identity84','intake84','imports85','base','talentData85','talent85','scout85','class85','faHistory85','market85','engine','season','baseline','office','league8'])
+ document:{getElementById:()=>({value:'audit'}),addEventListener(){}}});
+const index=fs.readFileSync(path.join(__dirname,'../public/dynasty8/index.html'),'utf8');
+const scripts=[...index.matchAll(/<script src="\.\/([a-zA-Z0-9_-]+)\.js\?/g)].map(m=>m[1]);
+if(scripts.pop()!=='app')throw Error('Game order changed');
+for(const name of scripts)
  vm.runInContext(read(name),ctx,{filename:name+'.js'});
 function audit(){
  const failures=[],queue=[],raw=Object.entries(classes).flatMap(([y,a])=>a.map((row,i)=>{

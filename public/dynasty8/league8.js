@@ -10,27 +10,14 @@ function prepareMarket(){
    let need=needValue(profiles[t],p),rank=S.standings.find(q=>q.id===t)?.rank||5;
    let price=one(asking(p,t)*clamp(.82+(stable(p,S.salt+'offer'+S.y+t)%19)/100+need*.012+(p.oldTeam===t?.09:0)+(rank<=3?.05:0),.77,1.25));
    if(!legal(p,t,price)&&(p.oldTeam===t||p.ov+need>=68&&stable(p,S.salt+'suitor'+S.y+t)%100<42))
-    offers.push({t,price,years:p.age>=35?2:p.age>=31?3:4})
+    offers.push({t,price,years:typeof contractYears86==='function'?contractYears86(p):4})
   }
   S.competitors[p.id]=offers.sort((a,b)=>b.price-a.price).slice(0,3);
   S.bids[p.id]=offers[0]||null
  }
 }
-function terms8(p){
- const h=k=>stable(p,S.y+'_'+S.salt+k),teams=ids(),fav=h('fav')%3===0&&S.teams[p.oldTeam]?p.oldTeam:teams[h('club')%teams.length];
- const pref=fav===S.team?'선호':p.oldTeam===S.team?'잔류 희망':h('feel')%3===0?'비선호':'보통';
- let factor=({'선호':.92,'잔류 희망':.95,'보통':1,'비선호':1.13})[pref],years=p.age>=35?2:p.age>=31?3:4;
- let ask=asking(p),rival=S.bids[p.id]?.price||0,goal=Math.max(.4,one(Math.max(ask,rival)*factor*(.98+h('floor')%10/100)));
- return {fav,pref,years,goal,ask,lean:h('style')%2?'보장액 중시':'장기계약 선호',floor:.94+(h('decide')%10)/100}
-}
-function negotiate(p,x){
- let m=terms8(p),last=S.talks[p.id],score=(x.price+(x.bonus+x.option*(m.lean==='보장액 중시'?.24:.45))/x.years)/m.goal-
- Math.max(0,m.years-x.years)*(m.lean==='장기계약 선호'?.09:.04);
- if(score>=(last?m.floor:1.02))return 'yes';
- if(last||score<.64){S.talks[p.id]={closed:true};log(p.name+' 협상 결렬');return 'no'}
- S.talks[p.id]={first:x,counter:{years:m.years,price:m.goal,bonus:0,option:0}};
- return 'counter'
-}
+function terms8(p){return leverage86(p)}
+function negotiate(p,x){return bargain86(p,x)}
 function advanceRating(p){
  let peak=27+stable(p,'peak')%6,h=p.last||{},young=p.age<=26;
  let exp=Math.min(1,P(p)?(h.ip||0)/85:(h.pa||0)/290);
@@ -49,8 +36,11 @@ function advanceRating(p){
   const relief=clamp((h.war||0)*.55,0,1.5)+(p.plan?.level==='pick'?1:0);
   delta-=clamp((risk===2?5.8:2.7)-relief,0,p.ov-54)
  }
+ if(typeof growth86==='function')delta+=growth86(p,h);
  if(h.injury)delta-=Math.min(2,h.injury/10);
  if(young&&Math.random()<.09){shiftTalent85(p,rand(-5,8));delta+=rand(1,4)}
+ if(typeof careerGrowth86==='function')delta=careerGrowth86(p,h,delta);
+ if(typeof adjustPath86==='function')delta=adjustPath86(p,delta,h);
  return clamp(Math.round(p.ov+delta),40,p.pot)
 }
 function eligible8(p){
@@ -58,6 +48,8 @@ function eligible8(p){
  return !!p.draftYear&&!p.foreign&&!p.ineligible&&!z?.[3]&&!['MLB','아시아'].includes(p.origin)&&p.draftYear<=S.y&&S.y-p.draftYear<=5&&!p.awards?.some(a=>a.type==='신인왕')&&sum(p.history.filter(h=>h.y<S.y),h=>P(p)?h.outs??Math.round(3*(h.ip||0)):h.pa??((h.ab||0)+(h.bb||0)))<=(P(p)?90:60)
 }
 function record8(r){
+ if(typeof signedList86==='function')r.deals86=S.announced86===S.y?S.announcements86:signedList86();
+ if(S.swap86?.y===S.y)r.swap86=S.swap86;
  r.picks=own().filter(p=>p.plan).map(p=>({id:p.id,name:p.name,level:p.plan.level,role:p.last.role||p.plan.role,cost:p.last.penalty,g:p.last.g,volume:P(p)?ipText(p.last.outs)+'이닝':p.last.pa+'타석',war:p.last.war}));
  r.added=own().filter(p=>p.signedYear===S.y||p.draftYear===S.y).map(p=>({id:p.id,name:p.name,kind:p.undrafted?'육성':p.draftYear===S.y? p.draftRound+'R':p.foreign?p.renewals?'재계약':'외국인':p.deal?.from===S.team?'잔류':'영입',war:p.last.war})).sort((a,b)=>b.war-a.war)
  if(typeof capture84==='function')capture84(r)
@@ -72,21 +64,25 @@ function before8(){
  S.era??=false;setQuota();if(!S.competitors)prepareMarket()
 }
 
-const field82=['C','SS','CF','2B','3B','RF','LF','1B','DH'],pitch82=['SP','RP','CL'];
-posLabels.CL='마무리';
+const field82=['C','SS','CF','2B','3B','RF','LF','1B','DH'],pitch82=['SP','CL','SU','MR','LR'];
+Object.assign(posLabels,{CL:'마무리',SU:'셋업',MR:'중간계투',LR:'롱릴리프'});
 function natural82(p,r){
- return p.pos===r||r==='DH'&&!P(p)||p.pos==='OF'&&['LF','RF','CF'].includes(r)||p.pos==='IF'&&['1B','2B','SS','3B'].includes(r)||p.pos==='B'&&['1B','LF','RF'].includes(r)
+ return p.pos===r||p.pos==='RP'&&['SU','MR','LR'].includes(r)||r==='DH'&&!P(p)||p.pos==='OF'&&['LF','RF','CF'].includes(r)||p.pos==='IF'&&['1B','2B','SS','3B'].includes(r)||p.pos==='B'&&['1B','LF','RF'].includes(r)
 }
 function cost82(p,r){
+ if(r==='SP'&&typeof pathStarter86==='function'&&pathStarter86(p))return 0;
  if(natural82(p,r))return 0;
- let n=P(p)?(p.pos==='RP'&&r==='CL'?1:3):
+ let n=P(p)?(p.pos==='RP'&&r==='CL'||p.pos==='SP'&&r==='LR'?1:3):
  r==='C'?6:r==='1B'?2:['SS','2B','3B','IF'].includes(p.pos)&&['SS','2B','3B'].includes(r)?(r==='SS'?4:3):
  role(p)==='OF'&&['LF','RF','CF'].includes(r)?(r==='CF'?4:2):5;
  return Math.max(0,n-(p.learn?.[r]||0))
 }
 function lineup82(t){
- const pool=S.teams[t].slice().sort(byOV),roles=new Map(),hard=p=>p.plan?.level==='pick'&&t===S.team;
- const wanted=p=>p.plan?.role,slots=[...field82,'SP','SP','SP','SP','SP','CL',...Array(7).fill('RP')],selected=[];
+ const roles=new Map(),hard=p=>p.plan?.level==='pick'&&t===S.team&&p.age<=28;
+ const order=p=>hard(p)?3:t!==S.team?0:p.squad86==='first'?1:p.squad86==='farm'?-1:0;
+ const sorted=S.teams[t].slice().sort((a,b)=>order(b)-order(a)||byOV(a,b));
+ const pool=sorted.filter((p,i)=>order(p)>=0||sorted.slice(0,i).filter(q=>P(p)===P(q)).length<14);
+ const wanted=p=>p.plan?.role,slots=[...field82,'SP','SP','SP','SP','SP','CL','SU','SU','MR','MR','MR','LR','LR'],selected=[];
  const battingEdge=new Map();
  for(let p of pool)if(p.draftYear&&!P(p)){
   let q=traits(p);
@@ -103,20 +99,61 @@ function lineup82(t){
    if(pass==='normal'){
     if(r==='C'&&p.pos!=='C')continue;
     if(!P(p)&&!natural82(p,r)&&penalty&&!request)continue;
-    if(r==='SP'&&p.pos!=='SP'&&!request&&pool.some(q=>q.pos==='SP'&&!roles.has(q)))continue;
+    if(r==='SP'&&p.pos!=='SP'&&!(typeof pathStarter86==='function'&&pathStarter86(p))&&!request&&pool.some(q=>q.pos==='SP'&&!roles.has(q)))continue;
    }
-   let s=p.ov-penalty+(request?8:0)-(penalty&&!request?8:0);
+   let s=(typeof pathReady86==='function'?pathReady86(p,t):typeof moundReady86==='function'?moundReady86(p):p.ov)-penalty+(order(p)===1?2:0)+(request?8:0)-(penalty&&!request?8:0);
    if(pass==='normal'&&!P(p))s+=(battingEdge.get(p)||0)+(p.pos===r?1:0);
    if(r==='DH'&&p.pos==='DH')s+=6;
    if(r!=='DH'&&p.pos==='DH'&&!request)s-=18;
    if(pass==='cover'&&p.pos==='1B'&&r!=='1B')s-=12;
+   if(pass==='cover'&&p.pos==='C'&&r!=='C'&&r!=='DH'&&!request)s-=20;
+   if(r==='DH'&&p.pos==='C'&&!request&&pool.filter(x=>x.pos==='C'&&!roles.has(x)).length===1)s-=8;
    if(pass!=='pick'&&p.plan&&t===S.team&&!request&&slots.includes(wanted(p))&&slots.indexOf(wanted(p))>i)s-=11;
    if(s>score){score=s;best=p}
   }
   if(best){roles.set(best,r);selected[i]=best}
  }
+ // Use a natural defender when the same nine bats can play at lower cost.
+ const dhSlot=field82.indexOf('DH'),dh=selected[dhSlot],ix=field82.indexOf(dh?.pos);
+ if(dh&&ix>=0&&ix<dhSlot&&!dh.plan&&selected[ix]&&!selected[ix].plan){
+  const other=selected[ix];
+  if(other.pos!==dh.pos&&(!natural82(other,dh.pos)||['OF','IF','B','DH'].includes(other.pos))){
+   selected[ix]=dh;selected[dhSlot]=other;roles.set(dh,dh.pos);roles.set(other,'DH')
+  }
+ }
  let rest=pool.filter(p=>!roles.has(p));
- return {roles,field:selected.slice(0,9).filter(Boolean).concat(rest.filter(p=>!P(p))),arms:selected.slice(9).filter(Boolean).concat(rest.filter(P))}
+ const field=selected.slice(0,9).filter(Boolean),arms=selected.slice(9).filter(Boolean);
+ const reserve=(group,pitching)=>{
+  let queue=rest.filter(q=>P(q)===pitching);
+  
+  // A registration locks a place on the 1st team without promising a start.
+  for(let q of queue.filter(p=>order(p)>0)){
+   if(group.length+queue.filter(p=>order(p)>0).length<=14)break;
+   let removal=p=>p.ov+cost82(q,roles.get(p))*9+(roles.get(p)==='C'&&q.pos!=='C'?90:0);
+   let out=group.filter(p=>order(p)<=0).sort((a,b)=>removal(a)-removal(b))[0];
+   if(!out)break;
+   let r=roles.get(out);roles.delete(out);roles.set(q,r);group[group.indexOf(out)]=q;
+   queue=queue.filter(p=>p!==q);queue.push(out)
+  }
+  const bench=queue.filter(p=>order(p)>0);
+  queue=queue.filter(p=>order(p)<=0).sort(byOV);
+  const select=predicate=>{
+   const idx=queue.findIndex(predicate);
+   if(idx>=0&&group.length+bench.length<14)bench.push(queue.splice(idx,1)[0])
+  };
+  if(pitching)select(q=>q.pos==='SP');
+  else{
+   const catcher=q=>q.pos==='C',middle=q=>['IF','2B','SS','3B'].includes(q.pos),outfield=q=>role(q)==='OF';
+   if(!bench.some(catcher))select(catcher);
+   if(!bench.some(middle))select(middle);
+   if(!bench.some(outfield))select(outfield);
+   if(bench.filter(middle).length<2)select(middle);
+   select(q=>q.pos!=='C'&&q.pos!=='DH')
+  }
+  group.push(...bench,...queue.slice(0,Math.max(0,14-group.length-bench.length)))
+ };
+ reserve(field,false);reserve(arms,true);
+ return {roles,field,arms,farm:sorted.filter(p=>!field.includes(p)&&!arms.includes(p))}
 }
 function adapt82(p){
  let h=p.last;
@@ -137,6 +174,8 @@ function migrate82(){
     for(let k of ['watch','used'])S[k]=(S[k]||[]).map(i=>i==='76290'?p.id:i)
   }
   if(p.status!=='retired')source82(p);
+  if(p.plan?.role==='RP')p.plan.role='MR';
+  if(p.plan?.level==='pick'&&p.age>28&&S.phase==='off')p.plan.level='suggest';
   if(p.plan&&!field82.includes(p.plan.role)&&!pitch82.includes(p.plan.role))p.plan.role=field82.find(r=>natural82(p,r))||p.pos;
   if(S.phase==='off'&&p.foreign&&!p.openMarket85&&((p.released===S.y&&p.last?.y===S.y-1)||(!S.career.length&&!p.last&&p.stint===1&&!p.released))&&p.oldTeam&&S.foreignFree.includes(p)&&!p.retention&&p.passed82!==S.y&&S.pending?.id!==p.id)reserve82(p,p.oldTeam)
  }
@@ -173,7 +212,7 @@ function settleForeign82(auto=false){
   let a=p.retention;if(!a||auto&&a.team!==S.team)continue;
   let price=Math.max(a.target,a.need);
   if((auto||a.team!==S.team)&&!legal(p,a.team,price)&&p.ov>=(p.asia?68:72)&&price<=a.target*1.22&&(p.asia||importLedger85(a.team).left+(S.y>=2023?10*(p.stint||0):0)-price>=Math.max(0,forLimit(a.team)-importLedger85(a.team).used-1)*85))contract(p,a.team,price,1);
-  else end82(p,auto?'AI 판단':'시장 마감')
+  else end82(p,auto?'부단장 판단':'시장 마감')
  }
 }
 function form82(p,h){

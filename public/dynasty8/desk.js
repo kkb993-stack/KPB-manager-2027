@@ -4,7 +4,7 @@ function askDelegate(style='balanced'){
  if(S.phase!=='off'||draft().done||turn()?.[0]!==S.team)return;
  const n=draft().queue.slice(draft().pick).filter(q=>q[0]===S.team).length;
  const p=bestPick(candidates(),S.team,style);
- dlg('남은 드래프트 AI 위임',
+ dlg('부단장에게 남은 지명 맡기기',
  '<div class="stack"><div class="two">'+metric('지명 완료',myPicks().length+'명')+metric('남은 지명권',n+'장')+'</div>'+
  seg(priorities,'priority',style)+
  '<div class="brief">'+muted('이번 순번 추천')+'<div class="spread gap"><strong>'+pos(p)+' '+esc(p.name)+'</strong>'+grade(p.grade)+'</div><p>'+esc(p.school||'')+' · 현재 '+p.ov+' · '+scoutRole85(p)+'</p></div>'+
@@ -17,7 +17,7 @@ function openProtection(){
  dlg('보호선수 명단',
  '<div class="spread mb"><strong>'+esc(p.name)+' · '+p.group+'등급</strong>'+badge('보호 '+n+'인','blue')+'</div>'+
  seg(priorities,'planStyle',offerState.guard.style)+
- '<div class="spread gap">'+btn('AI 자동 선정','plan','','faint')+btn('직접 선택 초기화','unpin','','plain small link')+'</div>'+
+ '<div class="spread gap">'+btn('부단장에게 맡기기','plan','','faint')+btn('직접 선택 초기화','unpin','','plain small link')+'</div>'+
  '<p id="planInfo" role="status" class="subline"></p>'+
  '<div class="guardTools"><input type="search" id="nameGuard" placeholder="이름 검색" aria-label="보호선수 검색"><select aria-label="보호 상태" id="showGuard"><option value="all">전체 명단</option><option value="yes">보호</option><option value="no">미보호</option><option value="pin">직접 선택</option></select></div>'+
  '<div class="protect">'+protectable(S.team).map(q=>'<label><input type="checkbox" value="'+esc(q.id)+'">'+pos(q)+'<b>'+esc(q.name)+'</b><small></small><small class="end">'+q.ov+' / '+scoutGrade85(q)+'</small></label>').join('')+'</div>'+
@@ -36,10 +36,10 @@ function fillPlan(){
 function updateGuard(){
  let {p,guard:g}=offerState,ids=boxes().filter(el=>el.checked).map(el=>el.value),n=protectCount(p),diff=n-ids.length;
  let q=protectable(S.team).find(q=>!ids.includes(q.id)),move=q&&(q.ov>=60||publicRating85(q,p.oldTeam)>=78);
- $('planInfo').textContent='AI 추천 적용 · 직접 선택 '+g.manual.size+'명 고정 · 현재 / 추천';
+ $('planInfo').textContent='부단장 추천 적용 · 직접 선택 '+g.manual.size+'명 고정 · 현재 / 추천';
  $('count').textContent=ids.length+' / '+n+'명';
  modal.querySelector('[data-do=sign]').disabled=!!diff;
- $('preview').textContent=diff?Math.abs(diff)+'명 '+(diff>0?'추가 선택 또는 AI 자동 선정':'보호 해제 필요'):short(p.oldTeam)+' 예상 보상　'+(move?q.name+' + ':'')+fmt(charge(p,S.team,!!move))+'억';
+ $('preview').textContent=diff?Math.abs(diff)+'명 '+(diff>0?'추가 선택 또는 부단장에게 맡기기':'보호 해제 필요'):short(p.oldTeam)+' 예상 보상　'+(move?q.name+' + ':'')+fmt(charge(p,S.team,!!move))+'억';
  $('preview').classList.toggle('risk',!!(!diff&&move&&(q.ov>=75||watched(q))));
  if(S.pending){
   const snapshot={manual:[...g.manual],style:g.style,checked:ids};
@@ -63,7 +63,7 @@ document.addEventListener('click',e=>{
   case 'priority':askDelegate(k||'balanced');break;
   case 'delegate':{
    let picks=delegateDraft(k);close();navigate('draft');
-   if(picks.length)notify('AI 지명 완료 · '+picks.length+'명');break
+   if(picks.length)notify('위임 지명 완료 · '+picks.length+'명');break
   }
   case 'planStyle':offerState.guard.style=k;modal.querySelectorAll('[data-do=planStyle]').forEach(a=>a.classList.toggle('on',a===b));fillPlan();break;
   case 'plan':fillPlan();break;
@@ -89,16 +89,16 @@ function columns(kind){
 }
 function filters(type=''){
  let kind=page==='market'?mode:page;
- let items=type==='foreign'?[['all','전체'],['KBO','KBO'],['MLB','MLB 유망주'],...(S.y>=2026?[['asia','아시아']]:[])]:[['all','전체'],['pitch','투수'],['bat','타자'],...(page==='draft'?[['college','대학']]:type==='fa'?[['mine','내부 FA']]:[])];
+ let items=type==='foreign'?[['all','전체'],['KBO','KBO'],['MLB','MLB 유망주'],...(S.y>=2026?[['asia','아시아']]:[])]:[['all','전체'],['pitch','투수'],['bat','타자'],...(page==='draft'?[['college','대학']]:type==='fa'?[['noPlayer','선수 보상 없음']]:type==='free'?[['released','올해 방출']]:[])];
  board.order||=kind==='draft'?'scout':'ov';
  return '<div class="finder"><div class="spread">'+seg(items,'filter',selection)+btn(board.stars?'★ 관심':'☆ 관심','stars','',board.stars?'faint smallBtn':'smallBtn')+'</div>'+
- '<div class="controls"><input type="search" placeholder="선수 검색" aria-label="선수 검색" id="search" value="'+esc(search)+'">'+selectBox('posFilter','포지션',[['','전 포지션'],...Object.keys(posLabels).filter(k=>k!=='CL').map(k=>[k,k])],board.pos)+
- (kind==='fa'?selectBox('clubFilter','원소속 구단',[['','전 구단'],...ids().map(t=>[t,short(t)])],board.club):'')+
+ '<div class="controls"><input type="search" placeholder="선수 검색" aria-label="선수 검색" id="search" value="'+esc(search)+'">'+selectBox('posFilter','포지션',[['','전 포지션'],...Object.keys(posLabels).filter(k=>!['CL','SU','MR','LR'].includes(k)).map(k=>[k,k])],board.pos)+
+ (kind==='fa'?selectBox('clubFilter','원소속 구단',[['','전 구단'],...ids().filter(t=>t!==S.team).map(t=>[t,short(t)])],board.club):'')+
  '<div class="order">'+selectBox('orderBy','정렬 기준',columns(kind),board.order)+btn(board.dir===1?'↑':'↓','direction','','plain')+'</div></div><div id="tray">'+tray()+'</div></div>'
 }
 function matches(p){
  return (!board.stars||S.watch.includes(p.id))&&(!board.pos||board.pos!=='DH'&&natural82(p,board.pos)||board.pos===p.pos||board.pos==='OF'&&role(p)==='OF')&&(!board.club||p.oldTeam===board.club)&&
- (p.name+(p.school||'')).toLowerCase().includes(search.trim().toLowerCase())&&(selection==='all'||selection==='pitch'&&P(p)||selection==='bat'&&!P(p)||selection==='college'&&college(p)||selection==='mine'&&p.group&&p.oldTeam===S.team||selection==='asia'&&p.asia||selection===p.origin)
+ (p.name+(p.school||'')).toLowerCase().includes(search.trim().toLowerCase())&&(selection==='all'||selection==='pitch'&&P(p)||selection==='bat'&&!P(p)||selection==='college'&&college(p)||selection==='noPlayer'&&!protectCount(p)||selection==='released'&&p.released===S.y||selection==='asia'&&p.asia||selection===p.origin)
 }
 const watched=p=>S.watch.includes(p.id);
 function clubOf(p){return ids().find(t=>S.teams[t].includes(p))||p.oldTeam}
@@ -109,7 +109,8 @@ function comparisonSort(a,b,dir){
 function deskRows(kind){
  let d=kind==='draft',f=kind==='foreign',r=kind==='team',clubs=new Map();
  if(r)for(let t of ids())for(let p of S.teams[t])clubs.set(p,short(t));
- let rows=(d?candidates():r?team==='*'?[...clubs.keys()]:S.teams[team]:catalog).filter(p=>!f||!renewal82(p)).filter(matches);
+ let rows=(d?candidates():r?team==='*'?[...clubs.keys()]:S.teams[team]:catalog).filter(p=>!f||!renewal82(p)).filter(p=>kind!=='fa'||p.oldTeam!==S.team).filter(matches);
+ if(!rows.length&&kind==='fa'&&!search&&!board.stars&&!board.pos)return empty('현재 협상 가능한 외부 FA가 없습니다.');
  if(!rows.length)return empty(board.stars?'조건에 맞는 관심 선수가 없습니다. 이름을 눌러 ★를 추가하세요.':'해당 조건에 맞는 선수가 없습니다.');
  const value=(p,k)=>k==='pot'?ceiling82(p):k==='war'?p.last?.war:k==='club'?r?clubs.get(p):f?p.origin:p.oldTeam?short(p.oldTeam):'':k==='price'?f?dollars(p):asking(p):p[k];
  let key=board.order;
@@ -119,12 +120,13 @@ function deskRows(kind){
  const header=fields.map(k=>btn(labels[k]+(key===k?(board.dir>0?' ↑':' ↓'):''),'order',k,'plain '+(key===k?'link':'')));
  if(!r)header.push('');
  return table(header,rows.map(p=>{
-  let reason=r||d?'':offerLimit84(p),detail=d?(p.school||'미상')+' · '+p.age+'세'+(p.ageEstimated?' 추정':''):r?clubs.get(p)+' · #'+(p.jersey??'–'):f?(p.return85?'KBO 복귀':p.origin)+(p.replay?' · 역대 '+p.classYear:''):p.group?value(p,'club')+' · '+p.group:'자유계약';
+  let reason=r||d?'':offerLimit84(p),detail=d?(p.school||'미상')+' · '+p.age+'세'+(p.ageEstimated?' 추정':''):r?clubs.get(p)+' · #'+(p.jersey??'–'):f?(p.return85?'KBO 복귀':p.origin)+(p.replay?' · 역대 '+p.classYear:''):p.group?value(p,'club')+' · '+p.group:(p.oldTeam?short(p.oldTeam)+' · ':'')+(p.released===S.y?'방출':p.undrafted?'육성':'미계약');
   if(!(d&&key==='age')&&!fields.includes(key)&&!['club','school','group','pos'].includes(key))detail+=' · '+labels[key]+' '+(key==='pot'?scoutGrade85(p):value(p,key)??'–');
   let cells=[player({...p,name:(watched(p)?'★ ':'')+p.name},(p.plan?'◆ '+(p.plan.level==='pick'?'단장 픽':'추천')+' · ':'')+detail),'<b>'+p.ov+'</b>'];
+  if(kind==='fa'||kind==='free'&&p.history?.length)cells[0]+=miniHistory86(p);
   if(r)cells.push(grade(scoutGrade85(p)),p.age,fmt(p.salary)+'억',p.years+'년',p.last?fmt(p.last.war):'–');
   else if(d)cells.push('<div class="range">'+grade(scoutGrade85(p))+'<small>'+shortRole85(p)+'</small></div>',btn(p.paths83?'투타 선택':'지명','take',p.id,'faint smallBtn'));
-  else cells.push(f?dollars(p):fmt(asking(p))+'억',btn(reason?(S.talks[p.id]?.closed?'결렬':'제한'):S.talks[p.id]?.counter?'역제안':'협상','offer',p.id,'smallBtn '+(reason?'':'faint')));
+  else cells.push(f?'<span class="dealUSD86">'+asking(p)+'만 $<small>'+Number((asking(p)*.13).toFixed(2))+'억 원</small></span>':fmt(asking(p))+'억',btn(reason?(S.talks[p.id]?.closed?'결렬':'제한'):S.talks[p.id]?.counter?'역제안':'협상','offer',p.id,'smallBtn '+(reason?'':'faint')));
   return tr(cells,comparison.some(q=>q.id===p.id))
  }),'listTable')
 }
@@ -135,8 +137,8 @@ function roster(){
  team=team||S.team;
  let head='<div class="spread"><h1>선수단</h1>'+selectBox('team','구단',[['*','리그 전체'],...ids().map(t=>[t,nm(t)])],team)+'</div>';
  if(team==='*')board.depth=false;
- return '<div class="stack">'+head+(team==='*'?'':seg([['list','선수 목록'],['depth','포지션 뎁스']],'rosterView',board.depth?'depth':'list'))+
- (board.depth?depthBoard():'<section class="panel flush">'+filters()+'<div id="rows">'+rosterRows()+'</div></section>')+'</div>'
+ return '<div class="stack">'+head+(team==='*'?'':seg([['list','선수 목록'],['room','1·2군 / 육성'],['depth','포지션 뎁스']],'rosterView',board.room86?'room':board.depth?'depth':'list'))+
+ (board.room86&&team!=='*'?squadRoom86(team):board.depth?depthBoard():'<section class="panel flush">'+filters()+'<div id="rows">'+rosterRows()+'</div></section>')+'</div>'
 }
 function depthBoard(){
  const data=analysis82(team),roles=lineup82(team).roles;
@@ -148,16 +150,7 @@ function depthBoard(){
   (players.map(p=>row(p,false)).join('')||muted('공석'))+(bench.length?'<details class="gap"><summary>백업 후보 '+bench.length+'명</summary>'+bench.map(p=>row(p,true)).join('')+'</details>':muted('백업 부족')))
  }).join('')+'</div>'
 }
-function recent(p){
- let end=S.y-(S.phase==='off'?1:0),first=S.career.at(-1)?.y||S.y;
- let fields=P(p)?[['g','경기'],['w','승'],['l','패'],['era','ERA',2],['k','탈삼진'],['sv','세이브'],['hold','홀드']]:[['g','경기'],['avg','타율',3],['hr','홈런'],['h','안타'],['rbi','타점'],['pa','타석']];
- let lines=[];
- for(let y=end;y>end-3;y--){
-  let h=p.history?.find(x=>x.y===y),data=y<first&&baseline[y]?.[(P(p)?'p':'b')+p.id];
-  if(h||data)lines.push(tr([y+(h?' 게임':' 실제'),h?fmt(h.war):'–',...fields.map(([k,l,d],i)=>val(h||{[k]:data[i]},k,d))]))
- }
- return lines.length?'<h3 class="gap mb">최근 3년 기록</h3>'+table(['시즌','WAR',...fields.map(x=>x[1])],lines):''
-}
+function recent(p){return compactHistory86(p)}
 function tray(){
  return comparison.length?'<div class="spread comparebar"><span>'+comparison.map(p=>btn(esc(p.name)+' ×','drop',p.id,'plain small')).join('　')+'</span>'+btn('비교 '+comparison.length+'/2','compare','','smallBtn faint',comparison.length!==2)+'</div>':''
 }
@@ -167,7 +160,7 @@ function actions(p){
 }
 function comparePlayers(){
  let [a,b]=comparison;
- const rows=[['구단',p=>clubOf(p)?short(clubOf(p)):p.school||p.origin||'–'],['포지션',p=>p.pos],['나이',p=>p.age],['현재',p=>p.ov],['추천',p=>scoutGrade85(p)+' · '+scoutRole85(p)],['최근 WAR',p=>p.last?fmt(p.last.war):'–'],['게임 누적 WAR',p=>p.history?.length?fmt(sum(p.history,h=>h.war||0)):'–'],['연봉 / 희망액',p=>p.foreign?dollars(p)+'만 $':fmt(p.status==='free'?asking(p):p.salary)+'억']];
+ const rows=[['구단',p=>clubOf(p)?short(clubOf(p)):p.school||p.origin||'–'],['포지션',p=>p.pos],['나이',p=>p.age],['현재',p=>p.ov],['추천',p=>scoutGrade85(p)+' · '+scoutRole85(p)],['최근 WAR',p=>p.last?fmt(p.last.war):'–'],['게임 누적 WAR',p=>p.history?.length?fmt(sum(p.history,h=>h.war||0)):'–'],['연봉 / 희망액',p=>p.foreign?cashUSD86(dollars(p)):fmt(p.status==='free'?asking(p):p.salary)+'억']];
  if(P(a)===P(b))for(let [n,k] of tools82(a))rows.push([n,p=>skill82(p,k)[0]]);
  dlg('선수 비교',table(['항목',esc(a.name),esc(b.name)],rows.map(([l,fn])=>tr([l,...comparison.map(p=>esc(fn(p)))])))+comparison.map(p=>'<div class="gap">'+player(p)+recent(p)+'</div>').join('')+btn('비교 비우기','clearCompare','','full gap'))
 }
@@ -191,7 +184,7 @@ document.addEventListener('click',e=>{
   case 'order':reorder(k);break;
   case 'direction':reorder(board.order);break;
   case 'stars':board.stars=!board.stars;render();break;
-  case 'rosterView':board.depth=k==='depth';render();break;
+  case 'rosterView':board.room86=k==='room';board.depth=k==='depth';render();break;
   case 'watch':S.watch=S.watch.includes(k)?S.watch.filter(x=>x!==k):[...S.watch,k];save();refreshList();profile(k);break;
   case 'pair':{
    let p=lookup(k);if(!p)break;

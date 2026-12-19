@@ -35,7 +35,7 @@ async function main(){
   const html=check();
   assert.match(html,/추신수/);
   assert.match(html,/직접 지명/);
-  assert.match(html,/AI 균형/);
+  assert.match(html,/부단장 위임 · 균형/);
   assert.equal((html.match(/\d{4} 지명/g)||[]).length,i+1);
   if(!i){
    firstReport=html;
@@ -92,7 +92,7 @@ async function main(){
  assert.match(mixed,/1차/);assert.match(mixed,/2007~2010년 우리 팀 · 3이닝 · WAR 1\.1/);
  assert.match(mixed,/누적 출전 1\/2명 · 올해 0명/);
  assert.match(mixed,/삼성 · 타 구단/);assert.match(mixed,/미출장/);assert.match(mixed,/기록 없음/);
- assert.doesNotMatch(mixed,/마무리|직접 지명|AI 균형|평가 |77\.0/);
+ assert.doesNotMatch(mixed,/마무리|직접 지명|부단장 위임 · 균형|평가 |77\.0/);
  if(process.argv[2]){
   const old=await game(process.argv[2]);
   old("yr=2007;sel='HD';eraChoice=true;initial();"+play+";rollover();"+play);
@@ -101,7 +101,7 @@ async function main(){
   run('restore('+raw+')');
   const back=check();
   assert.match(back,/2007 지명 · 1년 전/);
-  assert.doesNotMatch(back,/직접 지명|AI 균형|평가 |>0R[^0-9]/);
+  assert.doesNotMatch(back,/직접 지명|부단장 위임 · 균형|평가 |>0R[^0-9]/);
   run('rollover();'+play);
   assert.match(check(),/2007 지명 · 2년 전/);
   old("yr=2001;sel='SS';eraChoice=true;initial();"+play);

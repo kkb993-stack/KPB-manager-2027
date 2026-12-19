@@ -18,10 +18,12 @@ function run(){
  }
  function check(){
   for(let t of ids()){
-   let {field,arms}=lineup82(t);
+   let {field}=lineup82(t);
    if(field.some(p=>p.pos==='C'))assert.equal(field[0].pos,'C');
-   assert.equal(sum(arms,p=>p.last.gs),games(S.y));
-   assert.equal(sum(field,p=>p.last.g),9*games(S.y));
+   const entrants=yearPlayers86(t);
+   assert.equal(sum(entrants.filter(P),p=>p.last.gs),games(S.y));
+   assert.equal(sum(entrants.filter(p=>!P(p)),p=>p.last.g),9*games(S.y));
+   for(const p of entrants)if(p.last.squad86===2&&p.last.g)assert(p.last.callups86?.length&&p.squad86!=='farm');
    for(let p of S.teams[t]){
     assert.equal(sum(Object.values(p.last.roleGames||{}),x=>x),p.last.g);
     assert(Number.isFinite(p.last.war))
@@ -39,7 +41,7 @@ function run(){
    a.push({g:q.g,hr:q.hr,bb:q.bb,avg:q.avg,obp:q.obp,ops:q.ops,pa:q.pa,war:q.war,
     expectedRole:+(q.role===(y===2001?'1B':'DH')),qualified:b.filter(h=>h.pa>=paCut(y)).length,
     hr30:b.filter(h=>h.hr>=30).length,lgHR:total('hr')/total('pa'),lgBB:total('bb')/total('pa'),
-    lgAVG:total('h')/total('ab'),lgOPS:(total('h')+total('bb'))/total('pa')+total('tb')/total('ab'),
+    lgAVG:total('h')/total('ab'),lgOPS:(total('h')+total('bb')+total('hbp'))/total('pa')+total('tb')/total('ab'),
     lgERA:27*sum(team,p=>p.last.er||0)/sum(team,p=>p.last.outs||0)})
   }
   const stats=r=>Object.fromEntries(Object.keys(r[0]).map(k=>[k,+(sum(r,v=>v[k])/r.length).toFixed(4)]));

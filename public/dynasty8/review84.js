@@ -5,7 +5,11 @@ function capture84(r){
  const team=new Map(own().map(p=>[p.id,p]));
  const plans=(r.picks||[]).map(({id})=>{
   const plan=team.get(id)?.plan;
-  return {id,role:plan?.role,until:plan?.until}
+  const course=team.get(id)?.course86;
+  const item={id,role:plan?.role,until:plan?.until};
+  if(plan?.level==='pick'&&plan.targetPA!=null&&!P(team.get(id)))item.targetPA=plan.targetPA;
+  if(course?.y===r.y&&typeof courses86!=='undefined')item.course=courses86[course.k]?.[0];
+  return item
  });
  const rookies=(draft().history||[]).filter(x=>x.team===r.team).map(x=>({
   id:x.id,name:x.name,round:x.round,no:x.no,pos:x.pos,grade:x.grade,
@@ -37,7 +41,11 @@ function frontReport84(r){
  const items=parts=>parts.filter(Boolean).join(' · ');
  const stat=(h,full=false)=>{
   if(!h||!finite(h.g))return '기록 없음';
-  if(!h.g)return '미출장';
+  if(!h.g){
+   const f=h.farm86;
+   if(f)return '2군 '+(f.ip!=null?f.ip+'이닝 · ERA '+f.era.toFixed(2):f.pa+'타석 · 타율 '+f.avg.toFixed(3));
+   return '미출장'
+  }
   return items([position(h.role),full&&h.g+'경기',full&&finite(h.gs)&&'선발 '+h.gs+'회',volume(h)])
  };
  function volume(h){
@@ -87,8 +95,8 @@ function frontReport84(r){
    ids.add(x.id);
    if(total.played)played.add(x.id);
    if(now.ours&&now.h.g>0)current.add(x.id);
-   const mode=priorities.find(pair=>pair[0]===x.strategy)?.[1];
-   const description=items([finite(x.round)&&roundName(x.round),x.ai?'AI '+(mode||'지명'):x.ai===false?'직접 지명':'',
+   const mode=x.strategy==='recorded'?'실제 지명':priorities.find(pair=>pair[0]===x.strategy)?.[1];
+   const description=items([finite(x.round)&&roundName(x.round),x.ai?'부단장 위임 · '+(mode||'지명'):x.ai===false?'직접 지명':'',
     x.pos&&position(x.pos),['S','A','B','C','D'].includes(x.grade)&&'당시 평가 '+x.grade]);
    const season=items([now.h&&!now.ours&&club(now.h.team,r.y),stat(now.h),ago&&finite(now.h?.war)&&'WAR '+war(now.h.war)]);
    const summary=items([r.y+'년 '+season,ago&&volume(total)&&'누적 '+volume(total),
@@ -106,13 +114,16 @@ function frontReport84(r){
   const style=x.level==='pick'?'단장 픽':x.level==='suggest'?'단장 추천':'기용 방침';
   const played=(h?.g??x.g)>0;
   const actual=played?items([position(h?.role||x.role),(h?.g??x.g)+'경기',volume(h||{})||x.volume]):
-   (h?.g??x.g)===0?'미출장':'기록 없음';
-  const request=plan?.role?position(plan.role)+' 요청 → ':'';
+   (h?.g??x.g)===0?(h?stat(h):'미출장'):'기록 없음';
+  const target=plan?.targetPA==null?'':plan.targetPA?plan.targetPA+'타석 목표':'풀타임 주전';
+  const request=plan?.role?items([position(plan.role)+' 요청',target])+' → ':'';
   const roles=played?Object.entries(h?.roleGames||{}).filter(([k,n])=>k!=='SP'||n!==h.gs)
    .map(([k,n])=>position(k)+' '+n+'경기'):[];
   const details=items([plan?.until&&plan.until+'년까지',...roles,played&&finite(h?.gs)&&'선발 '+h.gs+'회',
    played&&x.cost>0&&'적응 감점 '+x.cost]);
-  return member(x,style,request+actual,x.war,details?'<p>'+esc(details)+'</p>':'')
+  const outcome=players.get(x.id)?.campReview86?.[r.y]?.outcome;
+  const course=plan?.course?plan.course+' · '+(outcome||'다음 겨울 평가'):'';
+  return member(x,style,items([request+actual,course]),x.war,details?'<p>'+esc(details)+'</p>':'')
  }
  function deals(record){
   if(record.decisions84)return (record.decisions84.contracts||[]).filter(d=>d.y===record.y);
@@ -142,6 +153,14 @@ function frontReport84(r){
   const price=list.every(x=>finite(x.price))?amount(sum(list,d=>d.price)):'';
   return group(prior?'이전 FA 계약':'FA 계약',items([list.length+'명',price&&'연봉 합계 '+price]),values.length?sum(values,x=>x):undefined,body)
  }
+ function midseason(){
+  const x=r.swap86;if(!x?.inId||!x.outId)return '';
+  const line=(id,name,half,payment)=>{
+   const h=career(id,r.y,r.y)[0]?.h;
+   return member({id,name},half,items([stat(h),cashUSD86(payment)]),h?.war,'')
+  };
+  return '<h3>외국인 선수 교체</h3>'+line(x.outId,x.out,'전반기',x.fee)+line(x.inId,x.in,'후반기',x.cost)
+ }
  const picks=r.picks||[],current=deals(r),previous=[];
  for(const rec of years.values())if(rec.y<r.y){
   for(const d of deals(rec))if(d.y+d.years>r.y)previous.push(d)
@@ -151,8 +170,8 @@ function frontReport84(r){
  const otherWAR=other.every(x=>finite(x.war))?sum(other,x=>x.war):undefined;
  const classes=[0,1,2,3].map(n=>years.get(r.y-n)).filter(Boolean).map(cohort).join('');
  return '<section class="panel rv84"><div class="rv84head"><h2>단장 성적표</h2><span>'+r.y+' 정규시즌</span></div>'+
-  '<h3>기용 방침</h3>'+(picks.length?picks.map(planRow).join(''):muted('현장 전권 위임'))+
-  '<h3>계약과 영입</h3>'+(contracts(current,false)+contracts(previous,true)+
+  '<h3>기용 방침</h3>'+(picks.length?picks.map(planRow).join(''):muted('감독에게 맡김'))+
+  midseason()+'<h3>계약과 영입</h3>'+(contracts(current,false)+contracts(previous,true)+
    (other.length?group('기타 영입·재계약',other.length+'명',otherWAR,otherRows):'')||muted('기록된 계약 없음'))+
   '<h3>지명 연도별 성과</h3>'+(classes?'<p class="rv84note">우리 팀 누적 WAR · 지명 연도부터 '+r.y+'년까지</p>'+
    (r.decisions84?.rookies?.length===0?'<p class="rv84note">'+r.y+'년 지명 없음</p>':'')+classes:muted('최근 4개 시즌의 지명 기록 없음'))+

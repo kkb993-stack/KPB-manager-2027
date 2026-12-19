@@ -1,0 +1,11 @@
+.roombanner86{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px;background:linear-gradient(106deg,#0d1a31 15%,color-mix(in srgb,var(--team),#0a1528 55%));border-radius:16px;color:white}
+.roombanner86 .label{color:#a8c7fa;font:700 13px Barlow,sans-serif;letter-spacing:.085em}.roombanner86 h2{font-size:23px;line-height:1.2;margin:5px 0}.roombanner86 p{margin:0;font-size:13px;color:#e6eefb}
+.squadCols86,.staff86,.assignment86{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.staff86{margin:14px 0}.staff86 section{border-top:1px solid var(--line);padding:13px 0}.staff86 p{font-size:14px;color:var(--muted)}
+.assignment86{margin-top:14px;padding:12px;background:var(--soft);border-radius:12px;gap:8px}
+.squadLine86,.squadActions86{display:flex;align-items:center;gap:7px}.squadLine86{justify-content:space-between;min-height:65px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.squadLine86>div>small{display:block;font-size:12px;margin-top:6px}.squadLine86 .item small{white-space:normal;line-height:1.45}
+.squadActions86 select,.squadActions86 button{min-height:40px;font-size:13px;padding:7px 10px}.squadActions86{margin-left:auto}
+.clubShort86{display:flex;gap:8px;margin:0 0 4px}.clubShort86 button{flex:1;min-height:42px}
+@media(min-width:940px){.squadCols86{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:560px){.squadLine86 .item .pos{display:none}.squadLine86 .item{padding:0}.squadActions86 select,.squadActions86 button{font-size:12px;padding:6px}.squadLine86 .item small{font-size:11px}.squadActions86{gap:4px}.squadCols86 .panel{padding:12px}}
