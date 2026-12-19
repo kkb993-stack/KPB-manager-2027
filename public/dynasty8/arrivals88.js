@@ -46,7 +46,7 @@ function addWinterClass88(){
   const p=source82(person(id,name,pos,age,grade,grade+(age<=26?12:4)));
   Object.assign(p,{age,ageEstimated:false,oldTeam:t,origin,opening88:true,signedYear:y,school:schoolMap.get(id)||highSchool87.get(id)||p.school||''});
   if(development){
-   Object.assign(p,{undrafted:true,draftYear:y,salary:.3,uncertainty:10});
+   Object.assign(p,{undrafted:true,draftYear:y,salary:S.data89?floor89():.3,uncertainty:10});
    seedTalent85(p,'undrafted',9)
   }else seedTalent85(p,'return');
   arrivalRating88(p);
@@ -103,7 +103,7 @@ function addWinterClass88(){
    arrivalRating88(p)
   }
   if(walk&&walk[0]===y&&p.status==='signed'&&!p.foreign&&!p.draftYear&&!p.replay){
-   Object.assign(p,{draftYear:y,undrafted:true,origin:'육성 계약',salary:.3,uncertainty:10});
+   Object.assign(p,{draftYear:y,undrafted:true,origin:'육성 계약',salary:S.data89?floor89():.3,uncertainty:10});
    seedTalent85(p,'undrafted',9)
   }
  }

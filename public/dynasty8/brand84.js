@@ -56,8 +56,8 @@ function badgeArt85(team,y){
   case 'SS':{
    const blue=y<2008?'#073689':'#0067b5';
    if(y<2008)return circle(47,w)+path('M10 31A44 44 0 0 1 90 31','none','#acacad',3.1)+
-    path('M19 35A34.5 34.5 0 1 0 81 35','none','#00865d',3)+
-    arc('SAMSUNG LIONS PRO-BASEBALL TEAM',blue,212,true,7.3,42)+
+    path('M20 37A32.6 32.6 0 1 0 80 37','none','#00865d',2.5)+
+    arc('SAMSUNG LIONS PRO-BASEBALL TEAM',blue,217,true,6.6,41.9)+
     path('M32 47Q27 45 23 37L30 33L31 29L40 23Q48 7 67 21Q53 14 46 26Q57 14 73 29Q61 21 54 28Q76 24 76 43Q77 55 58 61Q45 66 49 78Q37 62 55 55Q71 47 56 33Q64 48 49 52Q36 56 40 68Q29 54 45 47Q59 41 50 34Q53 44 40 46L34 51L32 45Q45 44 40 38Q34 35 30 41Z',blue)+
     path('M33 32L38 29L36 33Z',w);
    return panel('SAMSUNG','BASEBALL CLUB','#d7d9dc','#b2b6be',blue)+ball()+
@@ -109,18 +109,40 @@ function badgeArt85(team,y){
   }
   case 'LT':{
    const ink='#05274e',red='#e60031';
-   if(y<2003)return path('M87 13Q57 6 34 24Q21 10 10 17Q-6 32 20 49Q12 75 39 82Q57 89 77 74L80 54Q102 51 96 39L81 43L83 35L57 38L52 34Q61 26 84 28Z',k,'#ddd',3)+
-    path('M14 26Q27 32 27 20M10 41Q7 26 25 35M30 22Q39 44 57 44M19 49Q36 60 60 57L57 67Q40 72 36 55M80 44V54M47 40L67 38L65 48L56 49','none',silver,2.5);
-   if(y<2009)return circle(44,'#cecece','#ab0049',1.6)+circle(28,w,'#ab0049',1.4)+
-    path('M22 51H78A28 28 0 0 1 22 51Z','#7cc8ea')+seams('#ab0049',90)+seams('#ab0049')+
-    '<g transform="rotate(-47 50 50)">'+arc('BUSAN',k,81,false,10,36)+arc('LOTTE GIANTS',k,131,true,9,36)+'</g>'+
-    path('M52 42Q56 36 57 25Q75 13 87 5L82 17L71 27L62 47L64 56L76 55Q78 68 65 70L61 62L54 59Q42 62 34 68L22 72L6 88L26 54Q28 52 40 50L36 43L32 39L42 38Z',w,k,1.3)+
-    path('M76 12L88 4L84 14L78 19L80 13L75 17L78 11L73 15ZM6 89L17 68L17 75L21 72L19 78L25 73L19 83Z',k,silver,.5)+
-    path('M35 42L29 38L38 40ZM55 55L60 56L62 59L60 63L56 61L56 58L53 57Z','#ffdd23',k,.9)+dot(41,40,.8,k);
-   if(y<2018)return circle(41,'#121212',w,2)+path('M9 50A41 41 0 0 1 91 50Z','#ee521c')+circle(30,'#00a8db')+
-    path('M21 54H79A29 29 0 0 1 21 54Z',w)+arc('BUSAN',w,60,false,6,35)+arc('LOTTE GIANTS',w,117,true,6,35)+
-    path('M33 38Q48 14 58 19Q65 7 92 3L76 11Q71 32 55 33L41 37Z',w,k,1.4)+path('M24 37L32 41L39 34M57 41L64 44L70 38','none',w,2)+
-    path('M4 72L14 78Q34 68 78 68L91 60Q32 58 4 72Z','#ec4c0a',k,3)+script('Giants',61,27,82,k,'#ed5719',-3);
+   if(y<2003){
+    const shell='#18171f',rim='#dbdbe2';
+    return path('M87 13Q55 6 31 25Q17 12 7 24Q-4 40 21 50Q13 75 39 82Q61 88 76 75L78 56Q91 57 92 51Q101 48 96 40L80 43L81 35L52 40L53 43L44 36Q56 26 85 28Z',shell,rim,3.6)+
+     path('M31 25Q38 37 55 42L52 40L81 35L76 75Q55 89 34 80M21 50Q37 58 57 57L56 62Q41 66 39 56M79 45L94 43M78 50L90 48','none',rim,2.35)+
+     path('M12 26Q25 34 24 20L27 22Q23 35 12 26M11 44Q8 24 26 34Q11 31 11 44M31 25L32 34L28 23M52 41L61 41L60 47L50 48M78 48L88 48L85 50H77Z',rim)+
+     path('M31 27Q39 38 54 42L52 47L60 47L58 57Q42 58 22 50M78 44L91 42M78 50L87 48','none',rim,1.7)+
+    path('M52 46L54 42L79 38L75 73Q62 83 43 81Q58 81 73 72L76 40L60 43L59 47Z',shell)+
+    path('M57 56L61 46L54 46L55 42L80 38L77 72M79 46L92 43Q96 47 91 47Q89 55 79 52','none',rim,2.1)
+   }
+   if(y<2009){
+    const trim='#a40048';
+    return circle(43,'#c5c5c5',trim,1.5)+circle(27,w,trim,1.5)+
+     path('M24 55H76A26.5 26.5 0 0 1 24 55Z','#74bce8')+
+     '<g stroke="'+trim+'" fill="none"><path d="M49 24C37 45 60 54 51 76M24 49C47 60 51 43 76 50" stroke-width="1.2"/><path d="M49 24C37 45 60 54 51 76M24 49C47 60 51 43 76 50" stroke-dasharray="1 1.85" stroke-width="4"/></g>'+
+     '<g transform="rotate(-47 50 50)">'+arc('BUSAN',k,78,false,10,35.4)+arc('LOTTE GIANTS',k,137,true,9.8,35.4)+'</g>'+
+     path('M47 41Q51 36 52 24Q73 12 87 5Q87 15 66 29L58 49L61 54L71 54Q72 67 59 68L56 60L49 58Q41 64 32 66Q16 87 7 87L27 53Q37 53 42 48L32 37L40 39Z',w,k,1.3)+
+     path('M75 11L87 5Q86 15 77 19L81 14L74 17L81 12L76 14L81 10L73 13ZM7 87L15 73L14 79L19 75L16 80L23 75L21 80Q12 88 7 87Z',k)+
+     path('M37 42L32 37L40 39L38 40ZM53 57L58 59L60 63L55 61L53 61ZM57 54L62 56L62 59L59 59Z','#ffdd23',k,.8)+dot(42,40,.85,k)
+   }
+   if(y<2018){
+    const coal='#211d1c',orange='#ef521c';
+    const band='M2 69Q34 63 71 62Q83 61 81 57L86 53Q96 65 77 66Q21 66 13 77L7 72Z';
+    const word='M29 45C25 28 1 49 8 59Q11 63 23 56C22 65 12 72 6 68M15 51L29 49M33 49Q21 64 38 55M48 48C44 42 34 55 39 58Q44 60 50 47Q43 61 54 55L59 47L53 58C61 48 68 44 64 51Q55 65 72 54M77 42Q61 66 80 54M68 49L80 47M87 48C84 44 76 48 82 52C91 58 77 61 77 54M36 43L35 44';
+    const strokes=(ink,sw)=>path(word,'none',ink,sw);
+    return '<g transform="translate(0 3)">'+dot(54,51,40,coal,coal,1.2)+path('M14 51A40 40 0 0 1 94 51Z',orange)+dot(54,51,31,'#00adda')+
+     path('M24 55H84A30.3 30.3 0 0 1 24 55Z',w)+
+     '<g transform="translate(4 1)"><g transform="rotate(-26 50 50)">'+arc('BUSAN',w,50,false,6.8,35)+'</g>'+'<g transform="rotate(-7 50 50)">'+arc('LOTTE GIANTS',w,85,true,5.6,35.8)+'</g>'+'</g>'+
+     path('M40 67L36 76M70 67L74 76','none',orange,1)+'<path d="M40 67L36 76M70 67L74 76" stroke="'+orange+'" stroke-width="3.9" stroke-dasharray=".85 2"/>'+
+     type('SINCE 1982',74,3.6,20,k,'none',0,0,'italic Arial',55)+
+     path('M45 32L61 19L70 20L67 12L73 14L75 17Q78 16 80 8L99 3Q97 11 87 14L79 23L84 25Q83 32 76 33L75 27L63 27Q55 33 45 32Z',w,coal,1)+
+     path('M45 32L51 27L50 30L55 28L53 31L58 29Q51 35 45 32M93 5L99 3L96 7L97 5L93 7L96 5Z',coal)+path('M67 12L71 14L70 15ZM75 25L77 28M77 24L79 27',gold,'#de9d00',.9)+
+     path('M39 44Q37 36 33 37C28 32 41 28 39 44Q45 33 46 39Q44 39 39 44M68 43C62 36 59 42 60 38Q61 35 68 43M68 43C62 29 74 30 71 35Q62 29 68 43',w)+
+     '<g stroke-linecap="round" transform="translate(1 -3.4) rotate(-3 50 50)">'+path(band,coal,w,5.7)+strokes(w,9.4)+path(band,coal,coal,4.6)+strokes(coal,8.5)+path(band,coal,orange,3)+strokes(orange,6.2)+path(band,k,k,1)+strokes(k,3.5)+'</g></g>'
+   }
    if(y<2023)return panel('LOTTE','BUSAN 1982',ink)+ball()+path('M5 64L19 72Q44 63 85 63L96 58Z',red,ink,2)+script('Giants',58,38,91,red,ink,-2);
    return panel('LOTTE GIANTS','EST.1982 BUSAN',ink,'#2793c4')+circle(31,w)+type('LOTTE',38,9,32,red)+
     type('GIANTS',63,29,89,red,w,7,0,'italic Arial')+type('GIANTS',62,29,89,w,red,2.7,0,'italic Arial')
@@ -162,9 +184,9 @@ function badgeArt85(team,y){
      'M26 61H30L31 63H34V65H23V63H27ZM35 62H38V68H41V70H38V78H35ZM27 71H30V74H34V76H22V74H27Z '+
      'M56 62H59V78H56ZM62 62H78V67H75V64H62ZM61 67H80V69H61ZM62 70H78V75H65V76H78V78H62V73H75V72H62Z '+
      'M89 62H92L98 73H95L90 64L85 73H82ZM81 76H98V78H81Z';
-    return path('M54 35Q46 14 28 25C10 39 30 64 49 46C64 54 78 58 79 48Q79 43 74 40Q77 33 66 30Q62 23 55 25Q65 31 54 35Z','#f50014',w,1.25)+
+    return path('M54 35Q46 11 27 23C8 36 27 66 48 47C65 54 78 58 79 48Q79 43 74 40Q77 33 66 30Q62 23 55 25Q65 31 54 35Z','#f3000d',w,1.6)+
      path('M26 41C22 37 26 33 30 34L54 36Q64 37 66 31Q74 43 44 39Q71 49 73 41Q80 56 48 45Q25 34 26 41Z',w)+path('M31 34L39 35L34 37Z','#ed0014')+
-     path(title,k,w,2.3)+dot(8,69,4.2,w,w,2)+dot(28,69,4.2,w,w,2)+dot(48,69,6.5,w,w,2)+
+     path(title,k,w,2.7)+dot(8,69,4.2,w,w,2)+dot(28,69,4.2,w,w,2)+dot(48,69,6.5,w,w,2)+
      path(title,k)+dot(8,69,4.3,k)+dot(28,69,4.3,k)+dot(48,69,6.7,k)+dot(8,69,2,w)+dot(28,69,2,w)+dot(48,69,3.6,w)
    }
    if(y<2025){
@@ -181,8 +203,12 @@ function badgeArt85(team,y){
   case 'SK':{
    if(y<2020){
     const old=y<2006,blue='#143363',edge=old?'#a2aebe':k;
-    return panel('SK WYVERNS','BASEBALL CLUB',old?blue:'#ef0025')+ball()+(old?
-     path('M14 36C16 18 39 22 42 42L45 59C48 55 49 53 49 49C40 17 72 22 58 49L62 63Q78 50 76 32L70 34Q68 30 78 24Q84 20 83 33Q83 58 58 75L51 59L35 77Q36 34 26 31Q19 31 24 46Q14 45 14 36ZM54 42Q58 29 55 31Q52 32 54 42Z',blue,edge,1.7):
+    const field=old?circle(44,blue,silver,2)+circle(31.5,w)+
+     '<g transform="translate(14 14) scale(.72)">'+seams('#b8c1d1',105)+'</g>'+
+     arc('SK WYVERNS',w,73,false,6.1,37.5)+arc('BASEBALL CLUB',w,89,true,6.1,37.5):
+     panel('SK WYVERNS','BASEBALL CLUB','#ef0025')+ball();
+    return field+(old?
+     path('M12 34C15 20 39 23 42 42L44 56L50 50C44 18 73 21 59 47L63 59Q76 47 75 32L70 34Q65 29 78 25Q84 20 83 33Q82 55 58 75L52 58L34 77Q36 33 25 30Q17 30 23 45Q12 44 12 34ZM55 43Q61 30 57 32Q54 33 55 43Z',blue,edge,1.7):
      path('M19 39Q33 25 64 21Q41 28 32 39Q40 46 39 62L48 45L44 40L57 39L58 57L69 39L65 37L85 34L55 77Q49 76 49 61L39 78Q31 77 31 62Q31 46 19 39Z','#ff7300',edge,3)+
      path('M25 38Q32 30 49 26Q40 30 29 38Q37 47 35 67Q35 43 25 38M57 63L75 38H72Z','#ffda95'))
    }
@@ -198,11 +224,30 @@ function badgeArt85(team,y){
   }
   case 'WO':{
    const wine='#790026';
+   if(y<2010){
+    // Woori naming ended during 2008. Follow clubName for season-level labels.
+    const ruby='#7b192a',ochre='#f0cd48',steel='#756b6b',ink='#251d20';
+    const shield=path('M50 3L93 46L50 90L7 46Z',ruby,w,1.7)+path('M50 6L90 46L50 86L10 46Z','none',ochre,1.5)+
+     path('M45 11L50 6L55 11L50 16ZM10 46L15 41L20 46L15 51ZM90 46L85 41L80 46L85 51Z',ochre)+
+     path('M24 55L32 45L25 44L35 33H31L46 17L57 20L58 23L68 28L65 39L69 50L75 55Z',ink,ochre,1.3)+
+     path('M27 53L40 39L31 41L39 31L35 32L46 18L55 20L56 24L49 29L59 31L58 37L48 36L55 38L42 53Z','#9a2934')+
+     path('M53 28L58 24L66 29L64 37L60 37L61 31ZM44 53L57 39H64L66 48L53 46Z',steel)+
+     path('M54 28L58 24L65 28L59 26ZM46 53L53 46L67 48L68 49L53 47Z',w);
+    if(y===2008)return shield+
+     path('M2 54H98V79L80 76L78 93Q50 90 22 93L20 76L2 79Z',ruby,w,1.2)+
+     path('M4 56H96V76Q51 69 4 76Z',ruby,steel,1.6)+type('WOORI',71,20,88,w,ochre,1.7)+
+     path('M22 76Q50 73 78 76L76 91Q50 88 24 91Z',ruby,ochre,1.2)+type('HEROES',87,12,47,w);
+    return shield+path('M4 54H96L94 78Q50 72 6 78Z',ruby,ochre,2)+type('HEROES',71,19,83,w)
+   }
    if(y<2019){
-    const label=y<2009?'WOORI':y<2010?'':'NEXEN',edge=y<2010?'#872047':wine;
-    return panel(label,y<2010?'HEROES BASEBALL CLUB':'SEOUL HEROES BASEBALL CLUB','#323035',silver)+ball(wine)+
-     path('M7 69Q38 63 96 60L90 67L8 76Z',w,edge,3)+type('Heroes',62,34,88,edge,edge,8,-6,'italic Georgia')+
-     type('Heroes',61,34,88,w,y>=2016?'#b8ada3':'#caa24d',2,-6,'italic Georgia')
+    const tire='#292629',edge=y<2016?'#c5ac24':'#b7acaa';
+    const h='M5 57L8 56L12 34Q15 21 31 20Q23 22 21 35L20 40L31 39L33 31L41 30L34 60Q32 68 22 72L27 45L19 46L17 57L20 56L19 61L4 63ZM38 60L96 55L90 60L35 65Z';
+    const text=(stroke,sw)=>path(h,w,stroke,sw)+type('eroes',55,25,55,w,stroke,sw,-5,'italic Georgia',65);
+    return circle(36,'#5d5c5f')+'<circle cx="50" cy="50" r="34.5" fill="none" stroke="#929194" stroke-width="3" stroke-dasharray="1 1.15"/>'+
+     circle(32.8,tire)+circle(23.4,w)+
+     '<g transform="translate(14 14) scale(.72)">'+seams(wine,-7)+'</g>'+
+     arc('NEXEN',w,49,false,6.1,28)+arc('SEOUL HEROES BASEBALL CLUB',w,102,true,2.8,30)+
+     text(wine,5)+text(edge,1.3)
    }
    return panel('KIWOOM HEROES','SEOUL HEROES BASEBALL CLUB',wine)+ball(wine)+type('KIWOOM',61,24,90,w,wine,7,-8,'italic Arial')+
     type('KIWOOM',61,24,90,w,'#d00061',2,-8,'italic Arial')

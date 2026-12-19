@@ -23,8 +23,9 @@ function storeDB(){
  return dbPromise
 }
 function initial(watchDraft=false){
- S={v:8,data87:true,data88:true,watchDraft85:watchDraft,startYear:yr,era:typeof eraChoice!=='undefined'&&eraChoice,faMode:typeof faChoice!=='undefined'?faChoice:'fixed',salt:rand(1,9999999),team:sel,y:yr,name:$('mgr').value.trim()||'단장',phase:'off',teams:{},free:[],foreignFree:[],retired:[],used:[],log:[],career:[],standings:[],titles:0,attempts:{},streak:{},fees:{},signed:{},draftCost:0};
- S.historyFirst86=S.era===2;S.era=!!S.era;
+ S={v:8,data87:true,data88:true,data89:true,watchDraft85:watchDraft,startYear:yr,era:typeof eraChoice!=='undefined'&&eraChoice,faMode:typeof faChoice!=='undefined'?faChoice:'fixed',salt:rand(1,9999999),team:sel,y:yr,name:$('mgr').value.trim()||'단장',phase:'off',teams:{},free:[],foreignFree:[],retired:[],used:[],log:[],career:[],standings:[],titles:0,attempts:{},streak:{},fees:{},signed:{},draftCost:0};
+ if(S.era===3)S.timeline89=true;
+ S.historyFirst86=S.era===2||S.era===3;S.era=!!S.era;
  for(let id of league(yr))S.teams[id]=[];
  for(let z of people){
   let r=z[4].filter(r=>r[0]===yr-1).sort((a,b)=>b[3]-a[3])[0];
@@ -61,7 +62,7 @@ function initial(watchDraft=false){
    listFA(t,p,group)
   }
  }else autoFA(true)
- if(openings85[yr]||historicFA[yr])estimateService85();
+ if(!S.data89&&(openings85[yr]||historicFA[yr]))estimateService85();
  enterWinter();log(nm(sel)+' 단장 취임');save()
 }
 function expand(t){
@@ -98,10 +99,10 @@ function transfer(p,from,to){
  S.teams[from]=S.teams[from].filter(q=>q.id!==p.id);delete p.plan;delete p.squad86;p.stay=0;p.moved=true;p.jersey=null;S.teams[to].push(p)
 }
 const college=p=>p.college83??/대$/.test(p.school||''),fullCollege=p=>college(p)&&!/과학|과기|강릉영동|신안산|동원대|연성대|여주대|유원대학/.test(p.school);
-function faNeeds(p){return p.faCount?4:(S.y>=2023?8:S.y>=2002?9:10)-(S.y>=2012&&fullCollege(p)?1:0)}
+function faNeeds(p){return p.faCount||p.post89?4:p.early89||(S.y>=2023?8:S.y>=2002?9:10)-(S.y>=2012&&fullCollege(p)?1:0)}
 function listFA(id,p,group){
  S.teams[id]=S.teams[id].filter(q=>q.id!==p.id);
- p.group=group;p.oldTeam=id;p.status='free';p.years=0;p.prev=p.salary;p.marketYear=S.y;
+ p.group=group;p.oldTeam=id;p.status='free';p.years=0;p.prev=p.salary;p.marketYear=S.y;initBase89(p);
  let premium=(p.age<=30?1.18:p.age<=34?1:.8)*(['C','SP','SS'].includes(p.pos)?1.1:1);
  let market=((group==='A'?6.6:group==='B'?3.3:1.4)+Math.max(0,p.ov-65)**2*.029+Math.max(0,p.last?.war||0)*.66)*premium*scale8();
  p.ask=one(clamp(Math.max(.4,p.salary*(p.age>34?.82:1.04),market),.4,34*scale8()));if(typeof agencyAsk86==='function')p.ask=agencyAsk86(p,p.ask);S.free.push(p)
@@ -139,6 +140,7 @@ function enterWinter(){
  }
  undrafted82();if(typeof openingPool87==='function')openingPool87();
  openingMoves88();addWinterClass88();
+ if(S.data89){openingRights89();estimatePay89()}
  if(S.y===2026&&S.data87&&S.y===S.startYear&&typeof applyArmRole87==='function')all().forEach(applyArmRole87);
  S.approved=S.free.filter(p=>p.group&&p.oldTeam&&p.marketYear===S.y).length;S.bids={};S.talks={};setQuota();freezeRights85();prepareMarket();
  statePlus();makeDraft();reserveRookies85();autoPick(S.watchDraft85?0:Infinity);log(S.y+' 스토브리그 개막')
@@ -201,7 +203,8 @@ function pathways83(p){
 function roleAtDraft83(p,t,choice){
  if(!p.paths83)return;
  const [arm,bat]=p.paths83;
- if(choice==null&&S.historyFirst86&&S.y===S.startYear&&p.paths83.includes(p.openingChoice87))choice=p.openingChoice87;
+ if(choice==null&&S.timeline89&&S.y<=2026)choice=draftRoute89(p);
+ else if(choice==null&&S.historyFirst86&&S.y===S.startYear&&p.paths83.includes(p.openingChoice87))choice=p.openingChoice87;
  delete p.openingChoice87;
  if(!p.paths83.includes(choice)){
   const depth=chart(t),need=r=>needValue(depth,{pos:r});
@@ -275,6 +278,7 @@ function makeDraft(){
  if(!order.length)order=(orders[y]||ids()).slice();
  order=order.filter(t=>S.teams[t]);for(let t of ids())if(!order.includes(t))order.unshift(t);
  const expansion=S.data87&&S.era&&founder87(y),guide=S.historyFirst86&&y===S.startYear;
+ const track=S.timeline89&&!guide&&y<=2026;
  let players=[],preferred=[];
  for(let [i,[name,pos,school,r,t,key]] of entries.entries()){
   let id=y>2027?'re'+y+'_'+i:key||'d'+y+'_'+i;
@@ -284,13 +288,13 @@ function makeDraft(){
   const collision=localKeys.has(id);
   if(collision)id='d'+y+'_'+i;
   if(localKeys.has(id))continue;
-  if(guide||expansion)preferred.push({id,round:r,team:t==='HD'&&y===2008?'WO':t});
+  if(guide||expansion||track)preferred.push({id,round:r,team:t==='HD'&&y===2008?'WO':t});
   const college=/대$/.test(school),early=r<=1,polished=rand(1,100)<=(early?18:3);
   let ov=clamp(Math.round(57-r*.68+(college?3:0)+rand(-5,5)+rand(-3,3)+(polished?12:0)),41,75);
   let pot=clamp(Math.round(Math.max(ov+4,80-r*1.24+rand(-11,11)+rand(-4,4))),ov,98);
   let p=source82(person(id,name,pos,college?23:19,ov,pot));
   p.classYear=y>2027?Number(Object.keys(classes).find(k=>classes[k].includes(entries[i]))):y;
-  p.uncertainty=rand(4,11);p.school=school;p.replay=y>2027;p.ageEstimated=!bio82[id];p.salary=.3;
+  p.uncertainty=rand(4,11);p.school=school;p.replay=y>2027;p.ageEstimated=!bio82[id];p.salary=S.data89?floor89():.3;
   if(collision)p.sourceId=source;
   identify83(p);pathways83(p);
   if(p.id==='d2026_44')p.college83=false;
@@ -343,9 +347,12 @@ function makeDraft(){
    const a=preferred.find(x=>x.team===t&&x.round===r);if(a)a.team=to
   }
   const eligible=preferred.filter(x=>S.teams[x.team]||x.team===expansion);
-  const board=S.data87&&y<=2016?foundingOrder87(eligible,y):eligible.sort((a,b)=>a.round-b.round);
-  S.draft.queue=board.map(x=>[x.team,x.round]);
-  if(guide)S.draft.guide86=board.map(x=>x.id)
+  if(guide||expansion){
+   const board=S.data87&&y<=2016?foundingOrder87(eligible,y):eligible.sort((a,b)=>a.round-b.round);
+   S.draft.queue=board.map(x=>[x.team,x.round]);
+   if(guide)S.draft.guide86=board.map(x=>x.id)
+  }
+  if(track)alignTimeline89(S.draft,eligible)
  }
 }
 const draft=()=>S.draft,turn=()=>draft().queue[draft().pick],myPicks=()=>draft().history.filter(x=>x.team===S.team);
@@ -363,9 +370,9 @@ function draftReserve84(t=S.team){
  const d=S.draft;
  if(t!==S.team||d?.done||!d?.queue||S.phase!=='off')return 0;
  // Reserve each remaining signing bonus plus the rookie's minimum salary.
- return sum(d.queue.slice(d.pick).filter(q=>q[0]===t),q=>pickCost84(q[1])+.3)
+ return sum(d.queue.slice(d.pick).filter(q=>q[0]===t),q=>pickCost84(q[1])+(S.data89?floor89():.3))
 }
-function selectPlayer(p,choice){
+function selectPlayer(p,choice,source='manual'){
  let d=draft(),[t,r]=turn();
  if(S.y===2026&&!p.paths83&&typeof applyArmRole87==='function')applyArmRole87(p);
  roleAtDraft83(p,t,choice);p.draftYear=S.y;p.draftRound=r;p.draftNo=d.pick+1;
@@ -378,6 +385,7 @@ function selectPlayer(p,choice){
  if(info.overall87)p.draftOverall87=info.overall87;
  if(info.stage87)p.draftStage87=info.stage87;
  d.history.push({id:p.id,name:p.name,team:t,pos:p.pos,round:r,no:++d.pick,grade:p.grade,college:college(p),...info});
+ if(S.timeline89)d.history.at(-1).source89=source;
  if(t===S.team){S.draftCost+=pickCost84(r);log((r?r+'R':'1차')+' '+p.name+' 지명')}
 }
 function autoPick(limit=Infinity){
@@ -386,7 +394,8 @@ function autoPick(limit=Infinity){
   if(!turn()||!d.players.length){d.done=true;break}
   let list=candidates();if(!list.length){d.pick++;continue}
   if(turn()[0]===S.team||limit<=0)break;
- const club=turn()[0],chosen=recordedPick86(list)||bestPick(list,club,'balanced');selectPlayer(chosen);
+  const {p:chosen,recorded}=draftDecision89(list,turn()[0],'balanced');
+  selectPlayer(chosen,null,recorded?'recorded':'scout');
   const event=d.history.at(-1);event.ai=true;event.school=chosen.school;limit--
  }
  assignNumbers()
@@ -404,7 +413,7 @@ function finances(t=S.team,addition=null){
  // At the result screen streak already includes this season. Apply the prior years' bracket.
  const previous=Math.max(0,(S.streak[t]||0)-(S.phase==='result'&&over>0?1:0));
  let tax=over*[.3,.5,1][Math.min(2,previous)],fees=S.fees[t]||0;
- let hold=S.phase==='off'?sum(a,p=>p.deal?.y===S.y&&!p.deal.earned?p.deal.option||0:0):0;const aid=t===S.team?S.rookieFund85||0:0;let max=budget8(t)+aid+(S.reinvest86?.[t]||0),cash=max-pay-fees-hold-tax-(t===S.team?S.draftCost:0);
+ let hold=S.phase==='off'?sum(a,p=>p.deal?.y===S.y&&!p.deal.earned?p.deal.option||0:0):0;const aid=t===S.team?S.rookieFund85||0:0;let max=budget8(t)+signedAdvance89(t)+aid+(S.reinvest86?.[t]||0),cash=max-pay-fees-hold-tax-(t===S.team?S.draftCost:0);
  let owed=sum(S.retired.concat(S.free,S.foreignFree,Object.values(S.teams).flat()),p=>p.debt?.team===t&&p.debt.end>=S.y?p.debt.price:0);
  cash-=owed;pay+=owed;
  const imports=importLedger85(t,addition);
@@ -415,7 +424,7 @@ function forLimit(t){
  return (S.y>=2003&&S.y<2014?2:3)+((t==='NC'&&[2013,2014].includes(S.y))||(t==='KT'&&[2015,2016].includes(S.y))?1:0)
 }
 function projected84(p,t,price){
- return finances(t,{...p,salary:p.foreign?one(price*.13):price,usd:p.foreign?price:undefined,renewals:p.oldTeam===t?p.stint||0:0,stay:p.oldTeam===t?p.stay:0})
+ return finances(t,{...p,salary:p.foreign?(S.data89?money89(price*.13):one(price*.13)):price,usd:p.foreign?price:undefined,renewals:p.oldTeam===t?p.stint||0:0,stay:p.oldTeam===t?p.stay:0})
 }
 const dollars=p=>p.usd??Math.min(100,Math.max(25,Math.round((p.ov-52)*3)));
 function foreigners(){
@@ -432,18 +441,25 @@ function foreigners(){
  if(typeof addImports87==='function')addImports87(pool,held);
  if(typeof imports26_87==='function')imports26_87(pool,held);
  returnMarket85(pool,held);replayImports82(pool);
+ if(S.data89&&typeof depthMarket89==='function')depthMarket89(pool,held);
  if(S.y===2026&&S.data87&&S.y===S.startYear&&typeof applyArmRole87==='function')pool.forEach(applyArmRole87);
  return pool.filter(p=>!p.asia||S.y>=2026).map(p=>{if(S.attempts[p.id]?.usd)p.usd=S.attempts[p.id].usd;return S.foreignFree.includes(p)?p:seedTalent85(p,'foreign')}).sort(byOV)
 }
 function maxUSD(p,t){return importMax85(p,t)}
-function protectCount(p){return p.group==='C'?0:p.group==='B'?25:20}
+function protectCount(p,t=S.team){
+ if(S.data89){
+  if(t==='NC'&&[2013,2014].includes(S.y)||t==='KT'&&[2015,2016].includes(S.y))return 0;
+  if(S.y>=2005&&S.y<=2011)return 18
+ }
+ return p.group==='C'?0:p.group==='B'?25:20
+}
 const cashFactor=p=>p.group==='C'?1.5:p.group==='B'?2:3;
-function charge(p,t,player=false){return p.foreign||!p.oldTeam||p.oldTeam===t||!p.group?0:one((p.prev||p.salary)*(cashFactor(p)-(player?1:0)))}
+function charge(p,t,player=false){return p.foreign||!p.oldTeam||p.oldTeam===t||!p.group?0:S.data89?historyCharge89(p,player&&protectCount(p,t)>0):one((p.prev||p.salary)*(cashFactor(p)-(player?1:0)))}
 function protectable(t){return S.teams[t].filter(x=>!x.foreign&&x.id!==S.posting86?.id&&x.draftYear!==S.y&&x.signedYear!==S.y&&x.compYear!==S.y).sort((x,y)=>(y.ov+.35*publicRating85(y,t))-(x.ov+.35*publicRating85(x,t)))}
 const asking=(p,t=S.team)=>p.foreign?Math.min(dollars(p),p.asia?maxUSD(p,t):p.oldTeam===t||S.y<2019?350:100):p.ask||p.salary;
 function legal(p,t,price=asking(p,t)){
  if(wellsConflict83(p))return '이미 등록된 선수';
- if(t===S.team&&S.talks?.[p.id]?.closed)return '협상 결렬';if(!Number.isFinite(price)||price<(p.foreign?1:.3))return '제시액을 확인해 주세요';
+ if(t===S.team&&S.talks?.[p.id]?.closed)return '협상 결렬';if(!Number.isFinite(price)||price<(p.foreign?1:S.data89?floor89():.3))return '제시액을 확인해 주세요';
  if(!p.foreign&&!p.group&&p.released===S.y&&p.oldTeam===t)return '방출한 구단은 이번 겨울 재영입할 수 없습니다';
  if(p.foreign){
   if(p.passed82===S.y&&p.noReturn===t)return '재계약 협상 종료';
@@ -471,21 +487,22 @@ function contract(p,t,price,years,protectedIds=[]){
  if(p.group&&!p.foreign&&p.oldTeam&&p.oldTeam!==t&&(S.signed[t]||0)>=S.quota)throw Error('외부 FA 한도 도달');
  if(!p.foreign&&!S.free.some(q=>q.id===p.id)||all().some(q=>q.id===p.id&&ids().some(id=>S.teams[id].includes(q))))throw Error('이미 등록된 선수');let from=p.oldTeam,external=from&&from!==t,comp=null,fee=0;
  if(p.foreign){
-  delete p.retention;p.renewals=from===t?p.stint||0:0;p.stint=p.renewals+1;p.usd=price;p.salary=one(price*.13);
+  delete p.retention;p.renewals=from===t?p.stint||0:0;p.stint=p.renewals+1;p.usd=price;p.salary=(S.data89?money89(price*.13):one(price*.13));
   S.foreignFree=S.foreignFree.filter(x=>x.id!==p.id)
  }else{
   if(external&&p.group&&S.teams[from]){
    S.signed[t]=(S.signed[t]||0)+1;
-   if(protectCount(p)&&protectedIds!=='cash'){
-    let options=protectable(t),guard=protectedIds.length?protectedIds:options.slice(0,protectCount(p)).map(q=>q.id);
-    let q=options.find(q=>!guard.includes(q.id));
+   if(protectCount(p,t)&&protectedIds!=='cash'){
+    let options=protectable(t),guard=protectedIds.length?protectedIds:options.slice(0,protectCount(p,t)).map(q=>q.id);
+    const affordable=q=>!S.data89||finances(from,{...q,stay:0}).cash+charge(p,t,true)+.001>=draftReserve84(from);
+    let q=options.find(q=>!guard.includes(q.id)&&affordable(q));
     if(q&&(q.ov>=60||publicRating85(q,from)>=78)){comp=q;transfer(q,t,from);q.compYear=S.y}
    }
    fee=charge(p,t,!!comp);S.fees[t]=(S.fees[t]||0)+fee;S.fees[from]=(S.fees[from]||0)-fee;
-   if(protectedIds!=='cash'&&(t===S.team||from===S.team))log(short(t)+' → '+short(from)+' 보상 '+fmt(fee)+'억'+(comp?' + '+comp.name:''))
+   if(protectedIds!=='cash'&&(t===S.team||from===S.team))log(short(t)+' → '+short(from)+' 보상 '+feeText89(fee)+'억'+(comp?' + '+comp.name:''))
   }
-  if(p.group){p.faCount=(p.faCount||0)+1;p.firstGroup??=p.group;p.service=0}
-  p.salary=price;S.free=S.free.filter(x=>x.id!==p.id)
+  if(p.group){p.faCount=(p.faCount||0)+1;p.firstGroup??=p.group;p.service=0;clearService89(p)}
+  if(S.data89)price=Math.max(floor89(),price);p.salary=price;S.free=S.free.filter(x=>x.id!==p.id)
  }
  if(external){delete p.plan;delete p.squad86;p.stay=0;p.moved=true;p.jersey=null}
  p.deal={y:S.y,from,fee,comp:comp?.name||'',compId:comp?.id||null,years,price,group:p.group||'',foreign:p.foreign};p.years=years;p.status='signed';p.signedYear=S.y;S.teams[t].push(p);
@@ -521,9 +538,10 @@ function rollover(){
  for(let key of ['free','foreignFree']){
   S[key]=S[key].filter(p=>{
    p.age++;p.ov=Math.max(40,p.ov-1);p.group=null;
+   if(S.data89&&!p.foreign){p.salary=Math.max(p.salary,floor89());if(p.ask)p.ask=Math.max(p.ask,floor89())}
    if(!p.foreign&&p.ask&&p.marketYear<S.y){
     // A whole year without a contract reduces the ask. Never raise an existing offer.
-    p.ask=one(Math.max(.3,Math.min(p.ask*.78,salary(p.ov)*1.18)))
+    p.ask=S.data89?money89(Math.max(floor89(),Math.min(p.ask*.78,salary(p.ov)*1.18))):one(Math.max(.3,Math.min(p.ask*.78,salary(p.ov)*1.18)))
    }
    if(p.age>=42||p.age>31&&!p.last?.g||S.y-(p.released||p.marketYear||S.y)>(p.foreign||p.ov>=67?2:1)){p.status='retired';p.retireYear86=S.y-1;S.retired.push(p);return false}
    return true
@@ -544,7 +562,7 @@ function rollover(){
     S.teams[t]=S.teams[t].filter(q=>q!==p);p.status='retired';p.retireYear86=S.y-1;S.retired.push(p);continue
    }
    if(p.foreign){let plan=p.plan;releasePlayer(p,t);reserve82(p,t);if(plan)p.plan=plan;continue}
-   p.years--;if(p.years<=0){p.years=1;if(p.service<faNeeds(p))p.salary=renewSalary85(p)}else p.locked=S.y
+   p.years--;if(p.years<=0){p.years=1;if(p.service<faNeeds(p))p.salary=renewSalary85(p)}else {p.locked=S.y;obligationYear89(p)}
   }
   // A recently used prospect should not be cut at the instant a one-year instruction expires.
   trimClub86(t,priorityLastSeason)
@@ -566,7 +584,7 @@ function fillDepth(){
  }
  assignNumbers()
 }
-function salary(ov){return one(clamp(.3+Math.pow(Math.max(0,ov-58),2)/94*scale8(),.3,18))}
+function salary(ov){if(S?.data89)return marketWage89(ov);return one(clamp(.3+Math.pow(Math.max(0,ov-58),2)/94*scale8(),.3,18))}
 function person(id,name,pos,age,ov,pot,foreign=false){
  return {id,name,pos,age,ov,pot:Math.max(pot,ov),foreign,history:[],awards:[],service:0,stay:0,years:1,salary:salary(ov),status:'signed'}
 }

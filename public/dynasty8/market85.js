@@ -9,7 +9,7 @@ function importLedger85(t=S.team,addition=null){
  const asiaLimit=S.y>=2026?20+10*sum(asian,p=>p.renewals||0):0;
  const spent=sum(regular,dollars)+(swap?.fee||0),asiaSpent=sum(asian,dollars);
  return {slots,used:regular.length,limit,spent,left:limit-spent,asiaLimit,asiaSpent,asiaUsed:asian.length,
-  cost:one(sum(regular.concat(asian),p=>p.salary)+(swap?.fee||0)*.13),capacity:one(.13*(limit+asiaLimit))}
+  cost:S.data89?money89((spent+asiaSpent)*.13):one(sum(regular.concat(asian),p=>p.salary)+(swap?.fee||0)*.13),capacity:S.data89?money89(.13*(limit+asiaLimit)):one(.13*(limit+asiaLimit))}
 }
 function importMax85(p,t){
  const prior=p.oldTeam===t?p.stint||0:0;
@@ -150,6 +150,7 @@ function estimateService85(){
 function renewSalary85(p){
  const h=p.last||{},usage=P(p)?Math.max((h.g||0)/42,(h.ip||0)/110):Math.max((h.g||0)/110,(h.pa||0)/420);
  const ratio=.21+.79*clamp(usage,0,1);
+ if(S.data89)return money89(floor89()+(salary(p.ov)-floor89())*ratio);
  return one(Math.max(.3,.3+(salary(p.ov)-.3)*ratio))
 }
 // The 28 eligible players include those who declined. IDs avoid KT/Lotte Kim Sang-su,

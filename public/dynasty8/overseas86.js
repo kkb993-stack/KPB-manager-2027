@@ -3,11 +3,11 @@
 function exportBid86(p,t){
  const h=p.last;
  if(!h||h.y!==S.y-1||p.foreign||p.replay||p.status==='abroad'||p.locked===S.y||p.years>1||
-   p.service<(p.faCount?4:7)||p.age>34||p.age<23||p.returned86>=S.y-3)return;
+   p.service<(p.faCount||p.post89?4:7)||p.age>34||p.age<23||p.returned86>=S.y-3)return;
  let great=P(p)?(h.ip>=games(h.y)*.95&&h.era<=3.15&&h.war>=5||h.ip>=55&&h.era<=1.95&&h.war>=2.5&&h.sv>=28):
    h.pa>=games(h.y)*3.1&&h.ops>=.94&&h.war>=5.5;
  if(!great||S.teams[t].filter(x=>P(x)===P(p)).length<=(P(p)?11:15))return;
- const eligible=p.service>=(S.y<2023&&!p.faCount?9:faNeeds(p));
+ const eligible=p.service>=(!S.data89&&S.y<2023&&!p.faCount?9:faNeeds(p));
  const roll=k=>stable(p,'overseas/'+S.y+'/'+S.salt+k)%100;
  if(roll('chance')>=clamp(13+Math.max(0,h.war-5)*4-(p.age>31?7:0),6,35))return;
  const mlb=roll('destination')<(p.age<=30?68:31);
@@ -23,7 +23,7 @@ function dispatch86(b,freeAgent=false){
  else S.teams[b.t]=S.teams[b.t].filter(q=>q!==p);
  delete p.plan;delete p.squad86;delete p.debt;delete p.deal;
  p.oldTeam=b.t;p.status='abroad';p.abroad=b.league;p.exitYear=S.y;p.processed=true;
- p.expat86={...b,back:S.y+b.years};p.years=0;p.service=0;p.partial=0;p.faCount=(p.faCount||0)+1;p.group=null;
+ p.expat86={...b,back:S.y+b.years};p.years=0;p.service=0;p.partial=0;clearService89(p);if(!S.data89||freeAgent||b.method==='해외 FA')p.faCount=(p.faCount||0)+1;p.group=null;
  S.retired.push(p);(S.exits86??=[]).unshift({...b});
  if(b.fee){
   // Only the owner's approved share is available for payroll.
@@ -51,7 +51,7 @@ function international86(){
   const x=p.expat86,destination=x.returnTeam88||x.t;
   const t=destination==='HD'&&S.teams.WO?'WO':destination;
   S.retired=S.retired.filter(q=>q!==p);delete p.processed;delete p.abroad;delete p.expat86;
-  p.oldTeam=t;p.returned86=S.y;p.service=0;p.partial=0;p.ineligible=true;
+  p.oldTeam=t;p.returned86=S.y;if(S.data89)p.post89=true;p.service=0;p.partial=0;p.ineligible=true;
   p.salary=salary(p.ov);p.ask=p.salary;p.marketYear=S.y;p.status='free';p.origin='해외 복귀';
   if(S.teams[t]&&(x.method==='포스팅'||x.returnTeam88)){
    if(x.returnTeam88&&p.id==='90687'&&S.y===2011){p.salary=.7;p.pos='RP'}
@@ -81,7 +81,7 @@ function postingRoom86(){
  const depth=own().filter(x=>x!==p&&natural82(x,role)&&x.squad86!=='farm').sort(byOV)[0];
  dlg('포스팅 승인 요청','<div class="brief"><strong>'+esc(b.name)+' · '+esc(b.league)+'</strong><p>직전 시즌 WAR '+fmt(b.war)+' · 통산 인정 7시즌 이상</p><p>'+b.years+'년 총 '+cashUSD86(b.offer)+'</p></div>'+
  '<p class="gap">'+posLabels[role]+' 공백 · 현재 '+p.ov+' → '+(depth?'대체 후보 '+esc(depth.name)+' '+depth.ov:'같은 포지션 후보 없음')+'</p>'+
- '<p>승인 시 연봉 '+fmt(p.salary)+'억 원 절감 · 사치세는 재산정됩니다.</p>'+
+ '<p>승인 시 연봉 '+wageDisplay89(p.salary)+'억 원 절감 · 사치세는 재산정됩니다.</p>'+
  '<p class="subline">구단 이적료 '+cashUSD86(b.fee)+' 중 '+fmt(one(Math.min(12*scale8(),.13*b.fee*.20)))+'억 원을 올해 국내 예산에 반영합니다. 가상 계약 종료 후 '+(b.y+b.years)+'년 원소속 구단으로 복귀합니다.</p>'+
  '<div class="two gap">'+btn('잔류 요청','stay86')+btn('해외 진출 승인','grant86','','primary')+'</div>')
 }

@@ -1,6 +1,6 @@
 'use strict';
 const scale8=()=>clamp(.46+((S?.y||yr)-2001)*.022,.46,1.22);
-const budget8=t=>one((187+({SS:9,LG:13,HT:11,WO:-16,HD:-9,BE:-6,SK:7}[t]||0))*scale8()+42*(1-scale8()));
+const budget8=t=>!S||S.data89?annualBudget89(t,S?.y||yr):one((187+({SS:9,LG:13,HT:11,WO:-16,HD:-9,BE:-6,SK:7}[t]||0))*scale8()+42*(1-scale8()));
 function prepareMarket(){
  S.bids={};S.competitors={};
  const profiles=Object.fromEntries(ids().map(t=>[t,chart(t)]));
@@ -193,7 +193,7 @@ function migrate82(){
 function undrafted82(){
  if(S.y===2006&&!all().some(p=>p.id==='76290')){
   let p=source82(person('76290','김현수','LF',18,55,rand(76,95)));
-  Object.assign(p,{status:'free',ask:.3,draftYear:2006,undrafted:true,marketYear:2006,scout:79,uncertainty:10});
+  Object.assign(p,{status:'free',ask:S.data89?floor89():.3,draftYear:2006,undrafted:true,marketYear:2006,scout:79,uncertainty:10});
   seedTalent85(p,'undrafted',9);S.free.push(p)
  }
 }

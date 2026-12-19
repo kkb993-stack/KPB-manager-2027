@@ -38,7 +38,7 @@ function appoint86(k,choice){
  let move=style!==current.style,cost=move?staffPrice86(k):0;
  if(cost>0&&finances().cash-draftReserve84()+.0001<cost)return notify('국내 가용 예산이 부족합니다.');
  S.staff86??={};S.staff86[k]={year:S.y,style,lead:mode,since:move?S.y:current.since};
- if(cost)S.fees[S.team]=one((S.fees[S.team]||0)+cost);
+ if(cost)S.fees[S.team]=feeRound89((S.fees[S.team]||0)+cost);
  log(staffTypes86[k][0]+' '+(move?'교체':'유임')+' · '+staffTypes86[k][1][style]+(mode==='delegate'?' (위임)':''));
  save();render();staffRoom86()
 }
@@ -51,7 +51,7 @@ function enroll86(p,k){
  if(courseCount86()>=3||!courses86[k]||!p||p.age>28||p.plan?.level!=='pick'||S.phase!=='off'||S.marketMoves||p.course86?.y===S.y||!own().includes(p))return false;
  let fee=tuition86(k);
  if(finances().cash-draftReserve84()+.0001<fee)return false;
- S.fees[S.team]=one((S.fees[S.team]||0)+fee);
+ S.fees[S.team]=feeRound89((S.fees[S.team]||0)+fee);
  p.course86={y:S.y,k,fee,team:S.team};
  if(S.campRoster86?.y!==S.y)S.campRoster86={y:S.y,ids:[]};
  S.campRoster86.ids.push(p.id);

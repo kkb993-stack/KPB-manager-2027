@@ -20,7 +20,7 @@ const archived=[
  ['HH',2007,2024,'2018/emblem_HH.png','한화 이글스'],
  ['LT',2018,2022,'2018/emblem_LT.png','롯데 자이언츠'],
  ['HT',2017,2020,'2018/emblem_HT.png','KIA 타이거즈'],
- ['WO',2018,2018,'2018/emblem_WO.png','넥센 히어로즈'],
+ ['WO',2016,2018,'2018/emblem_WO.png','넥센 히어로즈'],
  ['SK',2006,2019,'2018/emblem_SK.png','SK 와이번스'],
  ['SK',2020,2020,'2020/emblem_SK.png','SK 와이번스'],
  ['SK',2021,2023,'2021/emblem_SK.png','SSG 랜더스']
@@ -38,7 +38,7 @@ function checkYears(){
  const {crest84,badgeArt85,badgeURL87}=sandbox,links=new Set();
  const coverage=[];
  for(let year=2001;year<=2026;year++)for(const team of sandbox.league(year))coverage.push(badgeURL87(team,year));
- assert.deepEqual([coverage.length,coverage.filter(Boolean).length,new Set(coverage.filter(Boolean)).size],[234,189,24]);
+ assert.deepEqual([coverage.length,coverage.filter(Boolean).length,new Set(coverage.filter(Boolean)).size],[234,191,24]);
  assert.equal(sandbox.clubName('HT',2001),'KIA 타이거즈');
  assert.equal(badgeURL87('HT',2000),'');
  for(const [team,seasons] of Object.entries(eras)){
@@ -80,6 +80,11 @@ function checkYears(){
  assert.doesNotMatch(crest84('LG',2017),/data-cut/);
  assert.match(badgeArt85('WO',2008),/WOORI/);
  assert.doesNotMatch(badgeArt85('WO',2009),/WOORI|NEXEN|SEOUL|KIWOOM/);
+ assert.doesNotMatch(badgeArt85('WO',2008)+badgeArt85('WO',2009),/<circle/);
+ assert.match(badgeArt85('WO',2010),/NEXEN/);
+ assert.equal(badgeArt85('WO',2016),badgeArt85('WO',2018));
+ assert.match(badgeArt85('LT',2009),/SINCE 1982/);
+ assert.doesNotMatch(badgeArt85('LT',2008),/SINCE 1982/);
  assert.doesNotMatch(crest84('SK',2020),/SSG|LANDERS/);
  assert.doesNotMatch(crest84('HD',2007),/HEROES|KIWOOM/);
  assert.equal(badgeURL87('__proto__',2026),'');
@@ -128,7 +133,7 @@ async function open(browser,mode){
  await page.goto('http://localhost/dynasty8/index.html',{waitUntil:'domcontentloaded'});
  await page.waitForSelector('#startYear');
  if(mode==='offline')await measureArchive(page);
- const shot=name=>page.screenshot({path:path.join(out,'badge88-'+mode+'-'+name+'.png')});
+ const shot=name=>page.screenshot({path:path.join(out,'emblem89-'+mode+'-'+name+'.png')});
  const choose=key=>page.locator('.club84[data-key='+key+']').tap();
  return {page,errors,requests,shot,choose}
 }
@@ -222,6 +227,27 @@ async function lobby(browser,mode){
  }
  assert.equal([...requests].filter(s=>s.startsWith(kbo)).length,mode==='offline'?0:9);
  assert.equal([...requests].filter(isMuseum).length,mode==='offline'?0:museums.length);
+ for(const [i,[team,year]] of [
+  ['SS',2001],['HH',2006],['SK',2005],['LT',2001],['LT',2003],
+  ['LT',2009],['WO',2008],['WO',2009],['WO',2010],['WO',2016],['WO',2017]
+ ].entries()){
+  const [width,height]=widths[i%widths.length];
+  await page.setViewportSize({width,height});
+  await page.selectOption('#startYear',String(year));await choose(team);
+  const remote=team==='WO'&&year>=2016;
+  for(const root of ['.clubPreview84','.club84[data-key='+team+']']){
+   const badge=page.locator(root+' .crest84');
+   if(remote&&active)await badge.locator('.loaded87').waitFor();
+   const result=await badge.evaluate(box=>{
+    const svg=box.querySelector('svg'),rect=svg.getBoundingClientRect(),img=box.querySelector('img');
+    return [rect.width>=32,Math.abs(rect.width-rect.height)<1,
+      getComputedStyle(svg).visibility==='visible',!!img,
+      document.documentElement.scrollWidth<=innerWidth]
+   });
+   assert.deepEqual(result,[true,true,!(remote&&active),remote,true],mode+' '+team+' '+year)
+  }
+  if(mode!=='missing')await shot('classic-'+year+'-'+team+'-'+width)
+ }
  if(active){
   // A decoded but differently sized sprite must not displace the team's SVG.
   const retained=await page.evaluate(async cuts=>{

@@ -26,7 +26,21 @@ function check(){
    assert.equal(S.free.find(p=>p.id==='60146').pos,'RP');
    assert.equal(S.teams.SS.find(p=>p.id==='51454').pos,'SP');
    const next=ids().flatMap(t=>{S.team=t;return nextFA85().map(p=>p.id)});
-   assert.deepEqual(next.sort(),[...eligible2027ids85].sort());
+   // The actual 2027 list excluded Park Jong-hun after the October 2026 release.
+   // In a 2026 start the manager can still keep him through his final contract year.
+   const forecast=[...eligible2027ids85];
+   if(S.data89){
+    const park=S.teams.SK.find(p=>p.id==='60841');
+    assert.equal(park.rights89.status,'held');assert.equal(park.years,1);
+    forecast.push('60841');
+    if(!S.historyFirst86){
+     // With no historical offseason transfers Kim Jae-hwan remains in Doosan.
+     const kim=S.teams.BE.find(p=>p.id==='78224');
+     assert.equal(kim.rights89.status,'wait');assert.equal(kim.years,1);
+     forecast.push('78224')
+    }else assert.equal(S.teams.SK.find(p=>p.id==='78224').years,2)
+   }
+   assert.deepEqual(next.sort(),forecast.sort());
    S.team='SS';
    const p=internalList85().find(p=>p.id==='60146').p;
    assert(!legal(p,S.team));contract(p,S.team,asking(p),2);
@@ -43,7 +57,7 @@ function check(){
    assert(f.imports.left>=0&&f.imports.asiaSpent<=f.imports.asiaLimit)
   }
  }
- assert.equal(n,356);console.log('Pass',n,'FA entries,',m,'club markets, 28 next eligibility, separate funds and aliases')
+ assert.equal(n,356);console.log('Pass',n,'FA entries,',m,'club markets, 28 listed + retained rights, separate funds and aliases')
 }
 new Function('document','assert',scripts.map(read).join('\n')+'\n;('+check.toString()+')()')(
  {getElementById:()=>({value:''}),addEventListener(){}},assert);

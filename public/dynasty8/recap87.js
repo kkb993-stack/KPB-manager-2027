@@ -52,7 +52,7 @@ function faReview87(r,people){
   const main=faLine87(d,false,r.y,people,true);
   const other=d.comp||d.compId?faLine87(d,true,r.y,people,true):null;
   const choice=({pick:'직접 지명',auto:'부단장 위임',cash:'현금 선택'})[d.compMode87];
-  const cost=Number.isFinite(d.fee)?fmt(d.fee)+'억':'금액 미기록';
+  const cost=Number.isFinite(d.fee)?feeText89(d.fee)+'억':'금액 미기록';
   const fee=stay?'':d.fee===0&&!other?'보상 없음':(away?'받은 보상 ':'지급 보상 ')+cost+(other?' + 선수':'');
   const terms=[Number.isFinite(d.years)&&d.years+'년',Number.isFinite(d.total)&&'최대 '+fmt(d.total)+'억'].filter(Boolean).join(' ');
   const kind=away?'내부 FA 유출':stay?'내부 FA 잔류':'외부 FA 영입';
@@ -90,7 +90,7 @@ function compensationProfile87(p){
   const received=d.compId===p.id;
   const peer=faLine87(d,!received,y,people,true);
   const route=faClub87(d.from,y)+' → '+faClub87(d.t,y);
-  const cash=Number.isFinite(d.fee)?' · '+fmt(d.fee)+'억':'';
+  const cash=Number.isFinite(d.fee)?' · '+feeText89(d.fee)+'억':'';
   return '<section class="faRelated87"><b>'+esc(y+' FA 이적 · '+route)+'</b>'+
    '<span>'+esc(faClub87(d.from,y)+' 보상'+cash+' + 선수')+'</span>'+
    '<div><span>'+(received?'이적 FA':'보상선수')+'</span>'+peer.link+peer.stat+'</div></section>'

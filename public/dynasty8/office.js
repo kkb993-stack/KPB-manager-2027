@@ -55,6 +55,7 @@ function traits(p){
   }
  }
  matureTools85(p,t);
+ if(S?.data89&&p.foreign&&p.marketDepth89&&typeof importTools89==='function')importTools89(p,t);
  t.legs=clamp(7+t.speed*.65+((p.ov??70)-70)*.16,1,16);
  return t
 }
@@ -118,10 +119,9 @@ function delegateDraft(style='balanced'){
  let d=draft(),start=d.history.length;
  while(!d.done){
   autoPick();if(d.done)break;
-  let pool=candidates(),actual=recordedPick86(pool);
-  let p=actual||bestPick(pool,S.team,style);
+  const {p,recorded:actual}=draftDecision89(candidates(),S.team,style);
   if(!p)throw Error('지명 후보를 확인해 주세요.');
-  selectPlayer(p);d.history.at(-1).ai=true;d.history.at(-1).strategy=actual?'recorded':style
+  selectPlayer(p,null,actual?'recorded':'scout');d.history.at(-1).ai=true;d.history.at(-1).strategy=actual?'recorded':style
  }
  let picked=d.history.slice(start).filter(x=>x.team===S.team);
  log('부단장 잔여 지명 완료 · '+picked.length+'명');save();return picked

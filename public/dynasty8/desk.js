@@ -3,13 +3,13 @@ const priorities=[['balanced','균형'],['now','즉시 전력'],['future','성�
 function askDelegate(style='balanced'){
  if(S.phase!=='off'||draft().done||turn()?.[0]!==S.team)return;
  const n=draft().queue.slice(draft().pick).filter(q=>q[0]===S.team).length;
- const pool=candidates(),recorded=recordedPick86(pool),p=recorded||bestPick(pool,S.team,style);
+ const {p,recorded}=draftDecision89(candidates(),S.team,style);
  if(!p)return;
  dlg('부단장에게 남은 지명 맡기기',
  '<div class="stack"><div class="two">'+metric('지명 완료',myPicks().length+'명')+metric('남은 지명권',n+'장')+'</div>'+
  seg(priorities,'priority',style)+
- '<div class="brief">'+muted(recorded?'이번 순번 지명 예정 · 실제 지명 우선':'이번 순번 지명 예정')+'<div class="spread gap"><strong>'+pos(p)+' '+esc(p.name)+'</strong>'+grade(p.grade)+'</div><p>'+esc(p.school||'')+' · 현재 '+p.ov+' · '+scoutRole85(p)+'</p></div>'+
- (draft().guide86?'<p>첫해에는 당시 지명 선수를 우선합니다. 해당 선수가 이미 지명됐거나 기록이 없을 때만 선택한 방침을 적용합니다.</p>':'<p>관심 선수와 부족한 포지션을 우선 검토합니다. 이미 지명한 선수는 유지하고 올해 남은 순번만 자동 지명합니다.</p>')+
+ '<div class="brief">'+muted(recorded?'이번 순번 지명 예정 · 실제 지명 우선':S.timeline89?'이번 순번 지명 예정 · 스카우트 선택':'이번 순번 지명 예정')+'<div class="spread gap"><strong>'+pos(p)+' '+esc(p.name)+'</strong>'+grade(p.grade)+'</div><p>'+esc(p.school||'')+' · 현재 '+p.ov+' · '+scoutRole85(p)+'</p></div>'+
+ (S.timeline89&&draft().guide86?'<p>구단과 라운드가 같은 실제 지명 선수를 우선합니다. 선점이나 자격 제한으로 불가능하면 스카우트가 선택합니다. 놓친 상위 후보는 다음 라운드에서 다시 평가합니다.</p>':draft().guide86?'<p>첫해에는 당시 지명 선수를 우선합니다. 해당 선수가 이미 지명됐거나 기록이 없을 때만 선택한 방침을 적용합니다.</p>':'<p>관심 선수와 부족한 포지션을 우선 검토합니다. 이미 지명한 선수는 유지하고 올해 남은 순번만 자동 지명합니다.</p>')+
  btn('남은 지명 확정 · '+n+'장','delegate',style,'primary full')+btn('직접 지명 계속','close','','plain')+'</div>')
 }
 function openProtection(){
@@ -99,7 +99,7 @@ function filters(type=''){
 }
 function matches(p){
  return (!board.stars||S.watch.includes(p.id))&&(!board.pos||board.pos!=='DH'&&natural82(p,board.pos)||board.pos===p.pos||board.pos==='OF'&&role(p)==='OF')&&(!board.club||p.oldTeam===board.club)&&
- [p.name,p.school,biographic87(p).school,biographic87(p).hand].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase())&&(selection==='all'||selection==='pitch'&&P(p)||selection==='bat'&&!P(p)||selection==='college'&&college(p)||selection==='noPlayer'&&!protectCount(p)||selection==='released'&&p.released===S.y||selection==='asia'&&p.asia||selection===p.origin)
+ [p.name,p.school,biographic87(p).school,biographic87(p).hand].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase())&&(selection==='all'||selection==='pitch'&&P(p)||selection==='bat'&&!P(p)||selection==='college'&&college(p)||selection==='noPlayer'&&!protectCount(p)||selection==='released'&&p.released===S.y||selection==='asia'&&p.asia||selection==='KBO'&&p.marketDepth89&&!p.asia||selection===p.origin)
 }
 const watched=p=>S.watch.includes(p.id);
 function clubOf(p){return ids().find(t=>S.teams[t].includes(p))||p.oldTeam}
@@ -125,7 +125,7 @@ function deskRows(kind){
   if(!(d&&key==='age')&&!fields.includes(key)&&!['club','school','group','pos'].includes(key))detail+=' · '+labels[key]+' '+(key==='pot'?scoutGrade85(p):value(p,key)??'–');
   let cells=[player({...p,name:(watched(p)?'★ ':'')+p.name},(p.plan?'◆ '+(p.plan.level==='pick'?'단장 픽':'추천')+' · ':'')+detail),'<b>'+p.ov+'</b>'];
   if(kind==='fa'||kind==='free'&&p.history?.length)cells[0]+=miniHistory86(p);
-  if(r)cells.push(grade(scoutGrade85(p)),p.age,fmt(p.salary)+'억',p.years+'년',p.last?fmt(p.last.war):'–');
+  if(r)cells.push(grade(scoutGrade85(p)),p.age,wageDisplay89(p.salary)+'억',p.years+'년',p.last?fmt(p.last.war):'–');
   else if(d)cells.push('<div class="range">'+grade(scoutGrade85(p))+'<small>'+shortRole85(p)+'</small></div>',btn(p.paths83?'투타 선택':'지명','take',p.id,'faint smallBtn'));
   else cells.push(f?'<span class="dealUSD86">'+asking(p)+'만 $<small>'+Number((asking(p)*.13).toFixed(2))+'억 원</small></span>':fmt(asking(p))+'억',btn(reason?(S.talks[p.id]?.closed?'결렬':'제한'):S.talks[p.id]?.counter?'역제안':'협상','offer',p.id,'smallBtn '+(reason?'':'faint')));
   return tr(cells,comparison.some(q=>q.id===p.id))

@@ -30,7 +30,8 @@ const history87={
   [2010,2016,'https://tigers.co.kr/history/static/media/img_kia19.1dc84956.jpg','tiger10'],
   [2017,2020,gameCenter88+'2018/emblem_HT.png','wide']
  ],
- WO:[[2018,2018,gameCenter88+'2018/emblem_WO.png','compact']],
+ // The 2016 and 2017 sponsor backdrops show the same silver tyre design.
+ WO:[[2016,2018,gameCenter88+'2018/emblem_WO.png','compact']],
  SK:[
   [2006,2019,gameCenter88+'2018/emblem_SK.png','compact'],
   [2020,2020,gameCenter88+'2020/emblem_SK.png','wide'],

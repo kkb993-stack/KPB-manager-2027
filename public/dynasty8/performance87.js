@@ -54,7 +54,7 @@ function stylePrior87(p){
  for(let off=-3;off<=3;off++){
   const fy=y+off;
   if(fy<(S.data88?1998:2000)||fy>(known26?2026:2025)||p.draftYear&&fy<p.draftYear)continue;
-  const q=fy<2000?veteranPrior88(id,arm,fy):observed87(id,arm,fy);if(!q)continue;
+  const q=fy<2000?veteranPrior88(id,arm,fy):neutralStyle89(id,arm,fy,observed87(id,arm,fy));if(!q)continue;
   const w=[1,.30,.13,.055][Math.abs(off)]*(off>0?.94:1)*(off?nearby:1);
   const mass=q.size*w;
   total+=mass;if(!off)here=mass;

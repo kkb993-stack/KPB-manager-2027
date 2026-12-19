@@ -8,6 +8,7 @@ const foreignFA87={
 };
 const waitingFA87=new Set('2007/96570 2007/93728 2011/97336 2011/93225 2017/74223 2018/71565 2019/73211 2020/75321 2023/79358 2025/60336 2026/76313'.split(' '));
 const splitsFA87={
+ '2005/94204':[20,30,10],'2005/96307':[18,17,4],
  '2025/65320':[24,34,12],'2025/62234':[3,17,6],'2025/61404':[2,2,2],
  '2025/65056':[34,32.5,11.5],'2025/64006':[24,18,8],
  '2026/62415':[35,25,5],'2026/66606':[22,20,6],'2026/68050':[50,30,20],'2026/60146':[2,3,1]
@@ -68,7 +69,7 @@ function structureFA87(p,t,annual,years){
  const flat={years,price:annual,bonus:0,option:0};
  const plus=extensionLength87(p,years);if(plus)flat.plus87=plus;
  if(!S.data87||p.foreign||!p.group||annual<.5)return flat;
- const actual=splitsFA87[openingFAKey87(p)],roll=k=>stable(p,k+'/'+S.y+'/'+S.salt+'/'+t)%100;
+ const actual=!S.data89&&S.y===2005?null:splitsFA87[openingFAKey87(p)],roll=k=>stable(p,k+'/'+S.y+'/'+S.salt+'/'+t)%100;
  const total=one(annual*years);
  let up=roll('sign')<(years>1?88:35)?(.14+roll('up')*.0024):0;
  let bonusRate=roll('clause')<(S.y>=2015?76:38)?(.065+roll('value')*.0017):0;
@@ -92,7 +93,7 @@ function structureFA87(p,t,annual,years){
 function executeFA87(p,t,x,protectedIds){
  const result=contract(p,t,x.price,x.years,protectedIds);
  if(x.plus87){p.deal.plus87=x.plus87;p.years=x.years-x.plus87}
- if(x.bonus)S.fees[t]=one((S.fees[t]||0)+x.bonus);
+ if(x.bonus)S.fees[t]=feeRound89((S.fees[t]||0)+x.bonus);
  Object.assign(p.deal,{bonus:x.bonus||0,option:x.option||0});
  return result
 }

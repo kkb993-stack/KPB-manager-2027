@@ -53,6 +53,7 @@ function prep(t){
 }
 function match(away,home,maxInning=11,keep=true){
  const env=away.environment86||environment86(S.y);
+ const venue=S.data89&&!S.parkOff89?stadium89(home.st.id,S.y):null;
  function initSide(t){
   const defendingHome=t.st===home.st;
   const unavailableArm=typeof armUnavailable87==='function'?armUnavailable87:(q,k)=>unavailable(q,k,true);
@@ -186,6 +187,7 @@ function match(away,home,maxInning=11,keep=true){
    // A walk removes an at-bat. Keep contact conditional on a non-walk.
    let free=walk+(env.hbp||0);
    let hit=clamp(.239+(78-def.defense)*.0016+env.hit-(env.contact87||0)+diff*.0021+bat.contact*.00135-arm.stuff*.0007+(bat.avgAdj87||0)+(arm.avgAdj87||0),.12,.39)*(1-free)/.905;
+   if(venue)hit*=venue.hit;
    if(keep){b.pa++;p.bf=(p.bf||0)+1}
    let scored=[],error=false,loose=false;
    const reconstructed=outs+missed;
@@ -198,10 +200,11 @@ function match(away,home,maxInning=11,keep=true){
     if(keep)b.ab++;
     if(z<free+hit){
      let roll=Math.random(),hr=clamp(.072+env.power+(bat.val-69)*.00285+bat.slug*.00565-(arm.val-70)*env.hrSuppression-arm.movement*.0025+(bat.hrAdj87||0)+(arm.hrAdj87||0),.004,.35);
+     if(venue)hr=Math.min(.45,hr*venue.power);
      const triple=Math.max(0,(env.triple??.016)+(bat.tripleAdj87||0));
      const double=Math.max(0,(env.double??.189)+(bat.doubleAdj87||0));
      let n=roll<hr?4:roll<hr+triple?3:roll<hr+double+triple?2:1;
-     if(keep){b.h++;p.h++;b.tb+=n;if(n===4){p.hr++;b.hr++}}
+     if(keep){b.h++;p.h++;b.tb+=n;if(n===4){p.hr++;b.hr++;if(venue)off.hr89=(off.hr89||0)+1}}
      for(let j=2;j>=0;j--)if(bases[j]){
       let goal=j+n+(j+n===2&&Math.random()<(env.advance??.63)?1:0);
       if(j===0&&n===1&&env.firstToThird&&!bases[2]&&Math.random()<env.firstToThird)goal=2;
@@ -259,6 +262,11 @@ function match(away,home,maxInning=11,keep=true){
    const h=x.starter.h;
    h.qs=(h.qs||0)+Number(h.outs-x.outsBefore>=18&&h.er-x.earnedBefore<=3);
    let s=t.st,j=t.meet[u.st.id]??={w:0,rf:0};s.rf+=x.runs;s.ra+=y.runs;j.rf+=x.runs;
+   if(venue){
+    const book=s.grounds89??={home:[0,0,0,0,0],road:[0,0,0,0,0]};
+    const row=book[t===home?'home':'road'];
+    row[0]++;row[1]+=x.runs;row[2]+=y.runs;row[3]+=x.hr89||0;row[4]+=y.hr89||0
+   }
    if(x.runs>y.runs){s.w++;j.w++}else if(x.runs<y.runs)s.l++;else s.d++
   }
   reliefCredits88(A,H,margin,wp,lp)
@@ -336,7 +344,7 @@ function playYear(interrupt=false){
  let finalOrder=[champ,second,...order.map(r=>r.id).filter(t=>t!==a&&t!==finalist)];
  let me=order.find(x=>x.id===S.team);
  const lg=pitchingContext86();lg.replacement=battingReplacement86(lg);
- for(let t of ids()){calculate(t,lg);for(let p of S.teams[t])if(p.deal?.y===S.y&&p.deal.option&&p.last.war>=2){S.fees[t]=one((S.fees[t]||0)+p.deal.option);p.deal.earned=true} S.streak[t]=finances(t).over?(S.streak[t]||0)+1:0}
+ for(let t of ids()){calculate(t,lg);for(let p of S.teams[t])if(p.deal?.y===S.y&&p.deal.option&&p.last.war>=2){S.fees[t]=feeRound89((S.fees[t]||0)+p.deal.option);p.deal.earned=true} S.streak[t]=finances(t).over?(S.streak[t]||0)+1:0}
  let rec={...me,y:S.y,team:S.team,champ,second,ps,finalOrder,standings:order};
  record8(rec);rec.highlights=highlights(rec);S.career.unshift(rec);S.standings=order;if(champ===S.team)S.titles++;S.phase='result';delete S.marketMoves;
  awardSeason(seasonRows(S.y));log(S.y+' 정규 '+me.rank+'위 · 한국시리즈 우승 '+short(champ));save();return moves
