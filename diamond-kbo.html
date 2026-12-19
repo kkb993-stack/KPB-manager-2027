@@ -23,7 +23,6 @@ const foreignRaw=`
 훌리오 프랑코|1B|2000|1958|88|91
 톰 퀸란|3B|2000|1968|76|82
 매니 마르티네스|OF|2000|1970|77|85
-마해영이 아닌 매트|OF|2000|1972|65|73
 마이크 존슨|SP|2001|1975|74|85
 브리또|SS|2000|1972|79|88
 리오스|SP|2002|1972|78|94
@@ -35,10 +34,8 @@ const foreignRaw=`
 크리스 옥스프링|SP|2007|1977|78|90
 더그 매티스|SP|2011|1983|75|85
 카림 가르시아|OF|2008|1975|82|90
-C. C. 레이|SP|2009|1980|71|82
 아킬리노 로페즈|SP|2009|1975|80|89
 릭 거톰슨|SP|2009|1977|78|86
-클리프 브럼바|OF|2007|1974|78|89
 프란시스코 크루세타|SP|2009|1981|75|86
 라이언 사도스키|SP|2010|1982|76|85
 짐 매그레인|SP|2010|1978|72|81
@@ -98,6 +95,11 @@ C. C. 레이|SP|2009|1980|71|82
 `;
 // name, position, first plausible offer year, birth, current/potential game ratings, last offer year
 const prospectRaw=`
+토드 밴 포펠|SP|1998|1971|72|88|2001
+루벤 리베라|OF|1998|1973|75|92|2003
+마크 뉴필드|OF|1998|1972|72|86|2000
+벤지 길|SS|1998|1972|73|86|2003
+브라이언 테일러|SP|1998|1971|58|90|1998
 라이언 마이너|3B|2000|1974|73|86|2003
 캘빈 피커링|1B|2001|1976|76|91|2006
 맷 라일리|SP|2004|1979|72|89|2008
@@ -138,7 +140,7 @@ A.J. 콜|SP|2017|1992|76|89|2022
 포레스트 휘틀리|SP|2023|1997|70|96|2025
 카터 키붐|3B|2022|1997|75|94|2025
 `;
-const forbidden=['마해영이 아닌 매트','C. C. 레이','클리프 브럼바'];
+const forbidden=[];
 const pool=[...foreignRaw.trim().split('\n').filter(r=>!forbidden.some(n=>r.startsWith(n+'|'))).map(r=>{let [name,pos,start,birth,ov,pot]=r.split('|');return {name,pos,start:+start-1,birth:+birth,ov:+ov,pot:+pot,end:+start+1,realYear:+start,type:'KBO'}}),...prospectRaw.trim().split('\n').map(r=>{let [name,pos,start,birth,ov,pot,end]=r.split('|');return {name,pos,start:+start,birth:+birth,ov:+ov,pot:+pot,end:+end,type:'MLB'}})];
 const anchorRaw=`
 SS|이승엽|1B|1976|1995|2003|90|99
@@ -233,7 +235,7 @@ function start(){if(!league(startYear).includes(selected))selected=league(startY
 function newStandings(){S.standings={};for(const id of league(S.y))S.standings[id]={w:0,l:0,rf:0,ra:0,str:CLUBS[id][2]+rand(-6,6)}}
 function isP(p){return ['SP','RP','P'].includes(p.pos)}function foreigners(){return S.roster.filter(p=>p.foreign)}function addLog(t){S.log.unshift({y:S.y,day:S.day,t});S.log=S.log.slice(0,100)}
 function go(t){view=t;render()}
-function startUI(){$('nav').style.display='none';$('headSub').textContent='한국 프로야구 감독 커리어';$('app').innerHTML='<div class="panel hero"><div class="green">HISTORICAL CAREER · 1998—</div><h1>당신의 왕조를<br>만들어라.</h1><p class="muted">실존 선수 영입 · 잠재력 발굴 · 시즌 운영 · 한국시리즈</p></div><div class="panel"><h2>새 감독 커리어</h2><label class="field">감독 이름<input id="mgr" maxlength="24" value="김인범"></label><label class="field">시작 시즌<select id="year" onchange="changeYear(this.value)">'+Array.from({length:28},(_,i)=>1998+i).map(y=>'<option '+(y===startYear?'selected':'')+'>'+y+'</option>').join('')+'</select></label><div id="teams" class="teams"></div><p class="notice">1998년부터 시대별 구단이 등장합니다. 실제 국내 선수 일부와 가상 선수, 실명 외국인 후보를 혼합한 대체역사 시뮬레이션입니다.</p><button class="primary wide" onclick="start()">감독 부임 →</button></div>';drawTeams()}
+function startUI(){$('nav').style.display='none';$('headSub').textContent='한국 프로야구 감독 커리어';$('app').innerHTML='<div class="panel hero"><div class="green">HISTORICAL CAREER · 1998—</div><h1>당신의 왕조를<br>만들어라.</h1><p class="muted">실존 선수 영입 · 잠재력 발굴 · 시즌 운영 · 한국시리즈</p></div><div class="panel"><h2>새 감독 커리어</h2><label class="field">감독 이름<input id="mgr" maxlength="24" value="김감독"></label><label class="field">시작 시즌<select id="year" onchange="changeYear(this.value)">'+Array.from({length:28},(_,i)=>1998+i).map(y=>'<option '+(y===startYear?'selected':'')+'>'+y+'</option>').join('')+'</select></label><div id="teams" class="teams"></div><p class="notice">1998년부터 시대별 구단이 등장합니다. 실제 국내 선수 일부와 가상 선수, 실명 외국인 후보를 혼합한 대체역사 시뮬레이션입니다.</p><button class="primary wide" onclick="start()">감독 부임 →</button></div>';drawTeams()}
 function changeYear(y){startYear=+y;if(!league(startYear).includes(selected))selected=league(startYear)[0];drawTeams()}
 function drawTeams(){$('teams').innerHTML=league(startYear).map(id=>'<button style="--c:'+CLUBS[id][1]+'" class="team '+(id===selected?'selected':'')+'" onclick="selectTeam(\''+id+'\')"><strong>'+clubName(id,startYear)+'</strong><small>전력 '+CLUBS[id][2]+'</small></button>').join('')}
 function selectTeam(id){selected=id;drawTeams()}
@@ -242,7 +244,7 @@ function rank(){return rankings().findIndex(x=>x[0]===S.team)+1}function rosterS
 function bestLineup(){S.lineup=S.roster.filter(p=>!isP(p)).sort((a,b)=>b.ov-a.ov).slice(0,9).map(p=>p.id);S.rotation=S.roster.filter(p=>p.pos==='SP').sort((a,b)=>b.ov-a.ov).slice(0,5).map(p=>p.id)}
 function setLine(id,kind){let a=S[kind],max=kind==='lineup'?9:5;if(a.includes(id))S[kind]=a.filter(i=>i!==id);else if(a.length<max)a.push(id);else return notify('먼저 기존 선수를 제외하세요.');save();render()}
 function metric(t,v){return '<div class="metric"><small>'+t+'</small><b>'+v+'</b></div>'}
-function home(){let f=foreigners(),r=rosterStrength(),last=S.last;return '<div class="panel hero"><div class="row between"><span class="pill">'+S.y+' SEASON · '+(S.phase==='regular'?'정규시즌':'시즌 종료')+'</span><span class="green">명장 '+S.rep+'점</span></div><h1>'+clubName(S.team,S.y)+'</h1><div class="sub">'+esc(S.name)+' 감독 · '+S.day+' / '+length(S.y)+'경기 · '+rank()+'위</div><div class="bar"><i style="width:'+Math.min(100,S.day/length(S.y)*100)+'%"></i></div><div class="metrics">'+metric('승–패',S.w+'–'+S.l)+metric('영입 예산',fmt(S.budget)+'억')+metric('외국인 슬롯',f.length+'/'+limit(S.y))+metric('우승',S.titles+'회')+'</div></div><div class="panel"><h2>시즌 진행</h2>'+(last?'<div class="score '+(last.win?'green':'red')+'">'+last.a+' : '+last.b+'</div><div style="text-align:center" class="muted">'+clubName(S.team,S.y)+' vs '+clubName(last.opp,S.y)+' · '+(last.win?'승리':'패배')+'</div>':'<p class="muted">아직 경기를 진행하지 않았습니다.</p>')+(S.phase==='regular'?'<div class="row controls" style="margin-top:12px"><button class="primary" onclick="advance(1)">1경기</button><button onclick="advance(7)">7경기</button><button onclick="advance(30)">30경기</button><button onclick="advance(999)">시즌 완료</button></div>':'<button class="primary wide" onclick="nextSeason()">다음 시즌으로 →</button>')+'</div><div class="grid"><div class="panel"><small>타선 전력</small><h2>'+fmt(r.bat)+'</h2><div class="bar"><i style="width:'+r.bat+'%"></i></div></div><div class="panel"><small>투수 전력</small><h2>'+fmt(r.pit)+'</h2><div class="bar"><i style="width:'+r.pit+'%"></i></div></div></div><div class="panel"><div class="row between"><h2>최근 소식</h2><button class="small" onclick="go(\'career\')">전체</button></div>'+S.log.slice(0,6).map(logRow).join('')+'</div>'}
+function home(){let f=foreigners(),r=rosterStrength(),last=S.last;return '<div class="panel hero"><div class="row between"><span class="pill">'+S.y+' SEASON · '+(S.phase==='regular'?'정규시즌':'시즌 종료')+'</span><span class="green">명장 '+S.rep+'점</span></div><h1>'+clubName(S.team,S.y)+'</h1><div class="sub">'+esc(S.name)+' 감독 · '+S.day+' / '+length(S.y)+'경기 · '+rank()+'위</div><div class="bar"><i style="width:'+Math.min(100,(S.w+S.l)/length(S.y)*100)+'%"></i></div><div class="metrics">'+metric('승–패',S.w+'–'+S.l)+metric('영입 예산',fmt(S.budget)+'억')+metric('외국인 슬롯',f.length+'/'+limit(S.y))+metric('우승',S.titles+'회')+'</div></div><div class="panel"><h2>시즌 진행</h2>'+(last?'<div class="score '+(last.win?'green':'red')+'">'+last.a+' : '+last.b+'</div><div style="text-align:center" class="muted">'+clubName(S.team,S.y)+' vs '+clubName(last.opp,S.y)+' · '+(last.win?'승리':'패배')+'</div>':'<p class="muted">아직 경기를 진행하지 않았습니다.</p>')+(S.phase==='regular'?'<div class="row controls" style="margin-top:12px"><button class="primary" onclick="advance(1)">1경기</button><button onclick="advance(7)">7경기</button><button onclick="advance(30)">30경기</button><button onclick="advance(999)">시즌 완료</button></div>':'<button class="primary wide" onclick="nextSeason()">다음 시즌으로 →</button>')+'</div><div class="grid"><div class="panel"><small>타선 전력</small><h2>'+fmt(r.bat)+'</h2><div class="bar"><i style="width:'+r.bat+'%"></i></div></div><div class="panel"><small>투수 전력</small><h2>'+fmt(r.pit)+'</h2><div class="bar"><i style="width:'+r.pit+'%"></i></div></div></div><div class="panel"><div class="row between"><h2>최근 소식</h2><button class="small" onclick="go(\'career\')">전체</button></div>'+S.log.slice(0,6).map(logRow).join('')+'</div>'}
 function logRow(l){return '<div class="log"><small>'+l.y+' · '+l.day+'G</small><br>'+esc(l.t)+'</div>'}
 function schedulePair(){let ids=league(S.y);if(ids.length%2)ids.push(null);let n=ids.length, round=S.day%(n-1);for(let i=0;i<round;i++)ids.splice(1,0,ids.pop());let pairs=[];for(let i=0;i<n/2;i++)if(ids[i]&&ids[n-1-i])pairs.push([ids[i],ids[n-1-i]]);return pairs}
 function scoreGen(mu){let L=Math.exp(-clamp(mu,1.1,11)),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
