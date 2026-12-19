@@ -70,6 +70,29 @@ function run(){
   }
  }
  for(const key of winterRoles86.keys())assert(roleLedger86.has(key));
+ // A batting ledger can have a season missing from people. In that case
+ // openingPool87 constructs a new entry from the actual year being opened.
+ // Assert both snapshots, including the new employer, for these transitions.
+ const transitions=new Map([
+  ['93626/HT/2002',['LF','HT','SP','return']],
+  ['74215/BE/2005',['IF','BE','3B','entry']],
+  ['65109/LG/2018',['SS','LG','3B','entry']],
+  ['65109/LG/2020',['3B','LG','RP','entry']],
+  ['67504/LT/2020',['3B','LT','2B','return']],
+  ['65040/KT/2020',['OF','KT','RF','entry']],
+  ['51417/SS/2021',['OF','SS','CF','entry']],
+  ['67504/LT/2021',['2B','LT','3B','return']],
+  ['65040/KT/2021',['RF','KT','1B','entry']],
+  ['67644/LT/2023',['LF','LT','DH','return']],
+  ['51359/WO/2024',['RF','WO','CF','return']],
+  ['67644/LT/2024',['DH','KT','LF','return']]
+ ]);
+ // Identified regular-season role changes with measured 2026 GS and games.
+ const armChanges=new Map([
+  ['68415',['RP','SP',17,29]],['67143',['SP','RP',0,47]],['51516',['RP','SP',26,26]],
+  ['52641',['RP','SP',17,27]],['55610',['RP','SP',13,24]],['54362',['RP','SP',11,21]],
+  ['62869',['SP','RP',0,62]],['68856',['RP','SP',21,30]],['51867',['RP','SP',28,28]]
+ ]);
  for(let year=2001;year<=2026;year++){
   start(year,'SS',1);
   const positions=new Map(all().map(p=>[p.id,p]));
@@ -77,7 +100,17 @@ function run(){
    const real=statsHistory86(p).find(x=>x.real&&x.h.y===year-1);
    if(!real?.h.role)continue;
    const h=real.h,key=p.id+'/'+h.team+'/'+h.y;
-   assert.equal(p.pos,winterRoles86.get(key)??h.role,'history and roster differ '+key);
+   if(transitions.has(key)){
+    const expected=transitions.get(key);
+    assert.deepEqual([h.role,p.oldTeam,p.pos,p.opening87],expected,key);
+    assert(S.teams[expected[1]].includes(p),key+' wrong club');
+    assert.equal(missingField87(p.id,h.y,h.team),h.role);
+    transitions.delete(key)
+   }else if(year===2026&&armChanges.has(p.id)){
+    const stats=roleEvidence26_87(p.id);
+    assert.deepEqual([h.role,p.pos,stats.gs,stats.g],armChanges.get(p.id),key);
+    armChanges.delete(p.id)
+   }else assert.equal(p.pos,winterRoles86.get(key)??h.role,'history and roster differ '+key);
    compared++
   }
   for(const [key,role] of roleLedger86){
@@ -95,6 +128,7 @@ function run(){
   }
  }
  assert.equal(verified,roleLedger86.size);
+ assert.equal(armChanges.size,0);assert.equal(transitions.size,0,JSON.stringify([...transitions.keys()]));
  assert.equal(JSON.stringify(people),raw,'history mutation');
  for(const [id,json] of earlierSaves){
   S=JSON.parse(json);

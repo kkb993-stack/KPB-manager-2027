@@ -2,7 +2,7 @@
 const cashUSD86=usd=>(Number.isFinite(+usd)?+usd:0)+'만 달러 · '+Number((usd*.13).toFixed(2))+'억 원';
 function gameEntry86(p,t,role){
  const h={role,penalty:cost82(p,role),team:t,y:S.y,ov:p.ov,war:0,g:0,k:0,h:0,bb:0,hbp:0,hr:0,squad86:1,
-  ...(P(p)?{w:0,l:0,hold:0,sv:0,er:0,outs:0,ip:0,gs:0}:{rbi:0,pa:0,ab:0,tb:0,sb:0,r:0})};
+  ...(P(p)?{w:0,l:0,hold:0,sv:0,er:0,ra:0,outs:0,ip:0,gs:0}:{rbi:0,pa:0,ab:0,tb:0,sb:0,r:0,sac:0,roe:0})};
  p.last=h;p.history.push(h);
  return entry86(p,t)
 }
@@ -28,6 +28,7 @@ function openSeason86(){
  const clubs=ids().map(prep),schedule=[],n=clubs.length;
  const environment=leagueEnvironment86(clubs);
  for(const c of clubs)c.environment86=environment;
+ if(typeof prepareRates87==='function')prepareRates87(clubs);
  for(const c of clubs)simulateFarm86(c.st.id,new Set([...c.b,...c.p].map(e=>e.x)));
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=0;k<games(S.y)/(n-1);k++)schedule.push((k+i+j)%2?[i,j]:[j,i]);
  for(let i=schedule.length-1;i>0;i--){let j=rand(0,i);[schedule[i],schedule[j]]=[schedule[j],schedule[i]]}
@@ -38,7 +39,7 @@ function poorImports86(){
  // A minor-league assignment is not a slump. A replacement inherits only the
  // departing player's registration slot, never an unrelated starter's position.
  for(const p of own().filter(p=>p.foreign&&!p.asia&&p.last?.squad86===1)){
-  let h=p.last,ip=h.outs/3,era=9*h.er/(ip||1),ops=(h.h+h.bb+(h.hbp||0))/(h.pa||1)+h.tb/(h.ab||1);
+  let h=p.last,ip=h.outs/3,era=9*h.er/(ip||1),ops=obp87(h)+h.tb/(h.ab||1);
   let poor=P(p)?ip<18?1:(era-5.4)/2:h.pa<90?1:(.68-ops)*6;
   if(poor<0)continue;
   let line=P(p)?ipText(h.outs)+'이닝 · ERA '+(ip?era.toFixed(2):'—')+' · '+h.k+'K':h.pa+'타석 · OPS '+(h.pa?ops.toFixed(3):'—')+' · '+h.hr+'홈런';

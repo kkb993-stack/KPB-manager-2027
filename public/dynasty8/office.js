@@ -87,7 +87,7 @@ function setQuota(){
 const role=p=>['LF','RF','CF'].includes(p.pos)?'OF':p.pos;
 const targets={SP:5,RP:8,CL:1,SU:2,MR:3,LR:2,C:1,'1B':1,'2B':1,'3B':1,SS:1,OF:3,DH:1,IF:1,B:1};
 function chart(t){
- let groups={};for(let x of S.teams[t]) (groups[role(x)]??=[]).push(x);
+ let groups={};for(let x of S.teams[t]??draft()?.founders87??[]) (groups[role(x)]??=[]).push(x);
  for(let g of Object.values(groups))g.sort(byOV);return groups
 }
 function needValue(c,p){
@@ -126,16 +126,19 @@ function delegateDraft(style='balanced'){
  let picked=d.history.slice(start).filter(x=>x.team===S.team);
  log('부단장 잔여 지명 완료 · '+picked.length+'명');save();return picked
 }
+function protectedProspect87(p){
+ return p.plan?.level==='pick'&&(p.plan.until==null||p.plan.until>=S.y)||p.course86?.y===S.y&&p.course86.team===S.team
+}
 function protectionPlan(n,style='balanced',locked=[],exclude=[]){
  let eligible=protectable(S.team),c=chart(S.team);
  let list=eligible.filter(p=>!exclude.includes(p.id)),result=list.filter(p=>locked.includes(p.id));
  if(result.length>n||list.length<n)return null;
  const weight={balanced:.34,now:.1,future:.58}[style]??.34;
  function quality(p){
-  let cover=(c[role(p)]||[]).indexOf(p)<(targets[role(p)]||1);
-  return p.ov*(1-weight)+publicRating85(p)*weight+clamp((29-p.age)*weight,-6,5)+(cover?3:0)+clamp(p.last?.war||0,-2,5)+Number(S.watch?.includes(p.id))*2
+  let place=(c[role(p)]||[]).indexOf(p),cover=place>=0&&place<(targets[role(p)]||1);
+  return p.ov*(1-weight)+publicRating85(p)*weight+clamp((29-p.age)*weight,-6,5)+(cover?3:0)+clamp(p.last?.war||0,-2,5)+Number(!!S.watch?.includes(p.id))*2
  }
- for(let p of list.sort((a,b)=>quality(b)-quality(a)))if(!result.includes(p)&&result.length<n)result.push(p);
+ for(let p of list.sort((a,b)=>Number(!!protectedProspect87(b))-Number(!!protectedProspect87(a))||quality(b)-quality(a)))if(!result.includes(p)&&result.length<n)result.push(p);
  return result.map(p=>p.id)
 }
 function teamBid(p){return S.bids[p.id]||null}

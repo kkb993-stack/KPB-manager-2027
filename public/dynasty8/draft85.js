@@ -6,7 +6,7 @@ function rivalTurn85(){
 }
 function stopRelay85(){clearTimeout(timer85);timer85=null}
 function rivalRow85(x){
- return '<div class="pickRow85'+(x.team===S.team?' ours':'')+'"><div class="seq85"><small>'+roundName(x.round)+'</small><b>'+x.no+'</b></div>'+
+ return '<div class="pickRow85'+(x.team===S.team?' ours':'')+'"><div class="seq85"><small>'+(x.stage87||roundName(x.round))+'</small><b>'+(x.stage87&&!x.overall87?'·':x.overall87||x.no)+'</b></div>'+
   crest84(x.team,S.y)+'<span>'+short(x.team)+'</span>'+player(x,x.school||'')+(watched(x)?'<b class="star85">★</b>':'')+'</div>'
 }
 function lastRivals85(){
@@ -19,12 +19,12 @@ function lastRivals85(){
 function draftStage85(){
  const d=draft(),[team,r]=turn(),waiting=d.queue.slice(d.pick),mine=waiting.findIndex(q=>q[0]===S.team);
  const live=timer85!=null,history=d.history.slice().reverse(),latest=history[0];
- const next=waiting.slice(1,6).map(([t,round],i)=>'<div class="'+(t===S.team?'ours':'')+'">'+crest84(t,S.y)+'<span>'+short(t)+'</span><small>'+(d.pick+i+2)+'순위</small></div>').join('');
+ const next=waiting.slice(1,6).map(([t,round],i)=>'<div class="'+(t===S.team?'ours':'')+'">'+crest84(t,S.y)+'<span>'+short(t)+'</span><small>'+displayPick87(d.pick+i+1).replace('전체 ','')+'</small></div>').join('');
  const watch=btn(live?'일시정지':'자동 중계','relayPlay85','','faint');
  return '<div class="relay85"><section><div class="onClock85" style="--onclock:'+club84(team,S.y).color+'">'+
-  '<div><div class="eyebrow85">'+S.y+' DRAFT　/　'+(r?r+'라운드':'연고 1차')+'</div><h1>'+nm(team)+'</h1><strong>전체 '+(d.pick+1)+'순위 지명 중</strong></div>'+crest84(team,S.y,true)+'</div>'+
+  '<div><div class="eyebrow85">'+S.y+' DRAFT　/　'+(pickInfo87(d.pick).stage87||(r?r+'라운드':'연고 1차'))+'</div><h1>'+nm(team)+'</h1><strong>'+(r?displayPick87(d.pick)+' ':'')+'지명 중</strong></div>'+crest84(team,S.y,true)+'</div>'+
   '<div class="pickOrder85">'+next+'</div><div class="relayPanel85">'+
-  '<div class="spread"><b>'+short(S.team)+' 단장</b>'+muted(mine<0?'우리 구단 지명 완료':mine+'명 뒤 · 전체 '+(d.pick+mine+1)+'순위')+'</div>'+
+  '<div class="spread"><b>'+short(S.team)+' 단장</b>'+muted(mine<0?'우리 구단 지명 완료':mine+'명 뒤 · '+displayPick87(d.pick+mine))+'</div>'+
   '<div class="relayKeys85">'+btn('한 명씩 보기','relayOne85')+watch+'</div>'+
   btn((mine<0?'마지막 순위까지':'내 차례까지')+' 건너뛰기 '+ico('arrow'),'relaySkip85','','primary full')+
   '<small>우리 구단 지명권은 자동으로 사용하지 않습니다.</small></div>'+

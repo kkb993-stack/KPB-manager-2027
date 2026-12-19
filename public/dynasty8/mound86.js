@@ -57,6 +57,11 @@ function moundValue86(p,q,swing){
 function starter86(team,keep){
  const day=team.st.w+team.st.l+team.st.d;
  if(!keep)return (day+rand(0,4))%Math.min(5,team.p.length);
+ for(const q of team.p){
+  // Include extra innings when the last reliever stayed past his planned exit.
+  if(q.day87===day-1&&q.h.outs-q.outs87>3)q.restThrough86=Math.max(day,q.restThrough86??0);
+  q.day87=day;q.outs87=q.h.outs
+ }
  // A healthy ace can take five turns in 21 team games in early seasons.
  // The other four slots get four turns each. Preserve a four-game interval.
  if(S.y<2009&&team.p.length>=5){
@@ -76,7 +81,16 @@ function starter86(team,keep){
 function outing86(arm){
  if(!arm)return 4;
  const quality=arm.val-70;
- return clamp(Math.round(5.45+quality*.055+arm.stamina*.055+rand(-1,1)+arm.command86*.3),4,8)
+ let length=5.45+quality*.055+arm.stamina*.055+arm.command86*.3;
+ const a=typeof armUsage87==='function'?armUsage87(arm.x):null;
+ // Early four-day aces already get more turns. Avoid stacking extra length.
+ if(a&&a.start>.4&&!(arm.command86>.8&&S.y<2009)){
+  // Correct for early hooks when estimating an outing from completed innings.
+  const baseline=a.length+(S.data87?.48:.32)+clamp((a.size-115)/145,-.18,.35);
+  length+=clamp((baseline-length)*a.trust*.55,-.48,.65)
+ }
+ if(arm.h.outs>600)length-=clamp((arm.h.outs-600)/72,0,1);
+ return clamp(Math.round(length+rand(-1,1)),4,8)
 }
 function environment86(y){
  // 2006 KBO: .255 AVG, 3.58 ERA. Both clubs share the same run environment.
@@ -85,17 +99,20 @@ function environment86(y){
  return {hit:env,walk:.095,power:env*.65,hrSuppression:.002,strike:.805,miss:0}
 }
 const penSlots86=['CL','SU','SU','MR','MR','MR','LR','LR'];
-const penFallback86={CL:['CL','SU','MR','LR'],SU:['SU','MR','CL','LR'],MR:['MR','LR','SU','CL'],LR:['LR','MR','SU','CL']};
-function penRole86(i,lead){
- if(i>=9&&lead>0&&lead<=3)return 'CL';
- if(i>=7&&lead>=-1&&lead<=3)return 'SU';
+const penFallback86={CL:['CL','SU','MR','LR'],SU:['SU','MR','LR','CL'],MR:['MR','LR','SU','CL'],LR:['LR','MR','SU','CL']};
+function penRole86(i,lead,home=false){
+ // A home tie cannot turn into a save opportunity. On the road keep the
+ // closer for a possible extra-inning lead in some tied games.
+ if(i>=9&&(lead>0&&lead<=4||lead===0&&(home||Math.random()<.4)||lead===-1&&home))return 'CL';
+ if(i>=7&&lead>=-2&&lead<=4||i===6&&lead>=1&&lead<=2)return 'SU';
  if(i<=5||Math.abs(lead)>=5)return 'LR';
  return 'MR'
 }
 function reliever86(ready,role){
+ ready=ready.filter(q=>q.day87==null||q.restThrough86==null||q.day87>q.restThrough86);
  for(const r of penFallback86[role]){
   const options=ready.filter(q=>q.pen86===r);
-  if(options.length)return pick(options)
+  if(options.length)return typeof weightedArm87==='function'?weightedArm87(options,role):pick(options)
  }
  return ready[0]
 }

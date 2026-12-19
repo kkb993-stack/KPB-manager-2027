@@ -58,6 +58,7 @@ function adjustPath86(p,delta,h){
   const gap=Math.max(0,Math.min(87,75+years*2)-p.ov);
   return delta+Math.min(12,gap*.48)
  }
+ if(typeof growthAdjustment87==='function')delta+=growthAdjustment87(p,h);
  const path=activePath86(p);
  if(!path)return delta;
  const room=clamp((p.pot-p.ov)/14,0,1),pace=path.pace/100;

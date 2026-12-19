@@ -74,6 +74,7 @@ function closeMarket86(manual,news,others){
  for(const p of candidates){
   let t,price,years;
   if(p.group){
+   if(alternateSign87(p))continue;
    for(const x of S.competitors[p.id]||[]){
     if(!others.includes(x.t)||!room(x.t,p)||legal(p,x.t,x.price))continue;
     t=x.t;price=x.price;years=x.years;break
@@ -91,7 +92,7 @@ function closeMarket86(manual,news,others){
    }
   }
   if(!t)continue;
-  let a=contract(p,t,price,years,manual&&p.oldTeam===S.team?'cash':[]);
+  let a=executeFA87(p,t,structureFA87(p,t,price,years),manual&&p.oldTeam===S.team?'cash':[]);
   if(a.from===S.team&&p.deal.group)news.push(a)
  }
 }

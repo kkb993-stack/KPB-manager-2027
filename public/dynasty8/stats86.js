@@ -16,35 +16,43 @@ function team86(team,y){
  if(!team||!Object.hasOwn(CLUBS,team))return '—';
  return typeof short==='function'?short(team,y):clubName(team,y)
 }
-function statsHistory86(p){
- const end=S.y-(S.phase==='off'?1:0);
+function statsHistory86(p,historical=false,split=false){
  const start=Math.min(S.startYear??S.y,S.career?.at(-1)?.y??S.y);
+ const end=historical?start-1:S.y-(S.phase==='off'?1:0);
  const id=identityKey84(p),source=master.get(id),out=[];
- for(let y=end;y>end-3;y--){
+ for(let y=end;y>=(historical?2000:end-2);y--){
   const game=p.history?.find(h=>h.y===y);
-  if(game){out.push({p,h:game});continue}
+  if(game){if(!historical)out.push({p,h:game});continue}
   // Never fill a missing simulated year with a real-world outcome.
   if(y>=start||p.replay||p.draftYear||!source||typeof baseline==='undefined')continue;
   const roles=source[4].filter(x=>x[0]===y).map(x=>[y,x[1],rosterRole86({id,pos:x[2],historical86:true},y,x[1],source[4]),x[3]]),pitch=x=>x[2]==='SP'||relief86.includes(x[2]);
   const b=baseline[y]?.['b'+id],a=baseline[y]?.['p'+id];
   if(!a&&!b)continue;
-  const isPitch=!!a&&(!b||roles.some(pitch)||(!roles.length&&P(p)));
+  const primary=!!a&&(!b||!b[5]||a[0]>b[5]||a[0]===b[5]&&roles.some(pitch));
+  for(const isPitch of split&&a&&b&&b[5]>0?[primary,!primary]:[primary]){
   const matching=roles.filter(x=>pitch(x)===isPitch);
   const entry=matching.find(x=>x[2]==='RP'&&a?.[0]>=40&&a[5]+a[6]>=4)||matching.sort((a,b)=>b[3]-a[3])[0];
   const h={y,role:entry?.[2],team:entry?.[1]??roles[0]?.[1],unknownPitchRole:isPitch&&!entry};
   if(isPitch)[h.g,h.w,h.l,h.era,h.k,h.sv,h.hold]=a;
   else [h.g,h.avg,h.hr,h.h,h.rbi,h.pa]=b;
-  if(typeof archiveLine86==='function')Object.assign(h,archiveLine86(id,y,isPitch));
+  if(typeof extraRecord87==='function')Object.assign(h,extraRecord87(id,y,isPitch));
+  else if(typeof archiveLine86==='function')Object.assign(h,archiveLine86(id,y,isPitch));
+  if(!isPitch&&!h.role&&typeof missingField87==='function')h.role=missingField87(id,y,h.team);
+  if(isPitch&&typeof loggedPitchRole87==='function'){
+   h.role=loggedPitchRole87(h);h.unknownPitchRole=!h.role
+  }
   out.push({p,h,real:true})
+  }
  }
  return out
 }
 const statLabels86={
+ sb600:'SB/600',oppAvg:'피안타율',strikePct:'K%',
  opsPlus:'OPS+',fip:'FIP',babip:'BABIP',kbb:'K-BB%',qs:'QS',bf:'타자',
  g:'경기',gs:'선발',pa:'타석',ab:'타수',avg:'타율',obp:'출루율',slg:'장타율',ops:'OPS',h:'안타',
  hr:'홈런',rbi:'타점',r:'득점',sb:'도루',w:'승',l:'패',ip:'이닝',era:'ERA',whip:'WHIP',k:'탈삼진',bb:'볼넷',
  hbp:'사구',hold:'홀드',sv:'세이브',war:'WAR',iso:'ISO',kr:'K%',br:'BB%',bk:'BB/K',tb:'루타',
- k9:'K/9',b9:'BB/9',hr9:'HR/9',h9:'H/9',kb:'K/BB',er:'자책',hits:'피안타',homers:'피홈런',so:'삼진'
+ k9:'K/9',b9:'BB/9',hr9:'HR/9',h9:'H/9',kb:'K/BB',er:'자책',ra:'실점',sac:'희생번트',roe:'실책 출루',hits:'피안타',homers:'피홈런',so:'삼진'
 };
 // Seven primary columns stay visible on compact screens. Wider tables add the totals.
 const core86={
@@ -53,8 +61,8 @@ const core86={
  rp:['era','ip','k','hold','sv','whip','war','g','w','l','bb']
 };
 const advanced86={
- bat:['pa','opsPlus','iso','babip','kr','br','war','bk','ab','tb','bb','so','sb','hbp'],
- pitch:['fip','k9','b9','hr9','kb','kbb','war','h9','bf','k','bb','hits','homers','hbp']
+ bat:['pa','opsPlus','iso','babip','kr','br','war','bk','ab','tb','bb','so','sb','hbp','sac','roe'],
+ pitch:['fip','k9','b9','hr9','kb','kbb','war','h9','bf','k','bb','hits','homers','hbp','ra','er']
 };
 function value86(h,key){
  const innings=h.outs!=null?h.outs/3:h.ip;
@@ -66,16 +74,16 @@ function value86(h,key){
   case 'avg':case 'slg':return h.ab===0?null:h[key];
   case 'obp':case 'ops':return h.pa===0?null:h[key];
   case 'iso':return h.ab>0?h.slg-h.avg:null;
-  case 'kr':return ratio(h.k,h.pa,100);
-  case 'br':return ratio(h.bb,h.pa,100);
+  case 'kr':return ratio(h.k,h.pa,100)??h.kr;
+  case 'br':return ratio(h.bb,h.pa,100)??h.br;
   case 'bk':return ratio(h.bb,h.k);
-  case 'babip':return ratio(h.h-h.hr,h.ab-h.k-h.hr+h.sf);
-  case 'kbb':return ratio(h.k-h.bb,h.bf,100);
-  case 'kb':return ratio(h.k,h.bb);
+  case 'babip':return ratio(h.h-h.hr,h.ab-h.k-h.hr+h.sf)??h.babip;
+  case 'kbb':return ratio(h.k-h.bb,h.bf,100)??h.kbb;
+  case 'kb':return ratio(h.k,h.bb)??h.kb;
   case 'k9':return ratio(h.k,innings,9);
-  case 'b9':return ratio(h.bb,innings,9);
-  case 'hr9':return ratio(h.hr,innings,9);
-  case 'h9':return ratio(h.h,innings,9);
+  case 'b9':return ratio(h.bb,innings,9)??h.b9;
+  case 'hr9':return ratio(h.hr,innings,9)??h.hr9;
+  case 'h9':return ratio(h.h,innings,9)??h.h9;
   case 'hits':return h.h;
   case 'homers':return h.hr;
   case 'so':return h.k;
@@ -89,23 +97,24 @@ function statText86(h,k){
   const outs=h.outs??Math.round(n*3);
   return Math.floor(outs/3)+['','⅓','⅔'][outs%3]
  }
- if(['avg','obp','slg','ops','iso','babip'].includes(k))return n.toFixed(3).replace(/^0\./,'.');
+ if(['avg','obp','slg','ops','iso','babip','oppAvg'].includes(k))return n.toFixed(3).replace(/^0\./,'.');
  if(['era','whip','bk','kb','k9','b9','hr9','h9','fip'].includes(k))return n.toFixed(2);
- if(['kr','br','war','kbb'].includes(k))return n.toFixed(1);
+ if(['kr','br','war','kbb','strikePct','sb600'].includes(k))return n.toFixed(1);
  return String(n)
 }
 function statToggle86(on=false){
  return '<button type="button" class="s86toggle" data-do="saber86" data-key="" aria-pressed="'+on+'">'+(on?'기본 기록':'세이버 보기')+'</button>'
 }
 function glossary86(kind){
- const batting='OPS+는 리그 평균을 100으로 둔 출루율·장타율 지수입니다. 구장 보정은 없습니다. ISO는 장타율과 타율의 차이, BABIP는 홈런을 뺀 인플레이 타구의 타율입니다. K%와 BB%는 타석당 삼진·볼넷 비율이고 BB/K는 삼진당 볼넷입니다.';
+ const batting='OPS+는 리그 평균을 100으로 둔 출루율·장타율 지수입니다. 구장 보정은 없습니다. ISO는 장타율과 타율의 차이, BABIP는 홈런을 뺀 인플레이 타구의 타율입니다. K%와 BB%는 타석당 삼진·볼넷 비율이고 BB/K는 삼진당 볼넷입니다. SB/600은 600타석당 도루 환산치로 타석이 적으면 변동이 큽니다.';
  const pitching='FIP는 홈런·볼넷·사구·탈삼진을 리그 ERA에 맞춰 환산한 값입니다. 낮을수록 좋습니다. K-BB%는 상대 타자당 탈삼진율에서 볼넷률을 뺀 값입니다. K/9·BB/9·HR/9·H/9는 9이닝당 탈삼진·볼넷·피홈런·피안타입니다. K/BB는 볼넷당 탈삼진입니다. QS는 6이닝 이상 3자책 이하 선발 등판입니다.';
  return '<details class="s86guide"><summary>세이버 지표 읽는 법</summary><p>'+
   (kind==='bat'?batting:kind==='all'?batting+' '+pitching:pitching)+' WAR는 게임 내 대체선수 대비 기여 승수 추정치입니다. 분모나 기록이 없으면 —로 표시합니다.</p></details>'
 }
 function sheet86(rows,kind,advanced,personal,order='war',dir=-1){
  if(!rows.length)return empty('해당 역할의 출전 기록이 없습니다.');
- const fields=advanced?advanced86[kind==='bat'?'bat':'pitch']:core86[kind];
+ const historical=typeof pastFields87!=='undefined'&&rows.every(x=>x.real);
+ const fields=historical?pastFields87[advanced?(kind==='bat'?'extraBat':'extraArm'):kind]:advanced?advanced86[kind==='bat'?'bat':'pitch']:core86[kind];
  const label=personal?'시즌':'선수';
  const width=fields.length-7;
  function heading(k,text,i){
@@ -122,7 +131,7 @@ function sheet86(rows,kind,advanced,personal,order='war',dir=-1){
   return dir*(left-right)
  });
  const body=sorted.map(({p,h})=>{
-  const team=team86(h.team,h.y),role=h.g===0?'미출장':h.role||p.pos;
+  const team=team86(h.team,h.y),role=h.g===0?'미출장':h.role||(h.pa!=null?'타자':'투수');
   const first=personal?'<b>'+esc(h.y)+'</b><small>'+esc(team+' · '+role)+'</small>':
    btn('<b>'+esc(p.name)+'</b><small>'+esc(team+' · '+role)+'</small>','profile',p.id,'plain');
   const cells=fields.map((k,i)=>{
@@ -131,7 +140,7 @@ function sheet86(rows,kind,advanced,personal,order='war',dir=-1){
   });
   return '<div class="s86row" role="row"><div class="s86name" role="rowheader">'+first+'</div>'+cells.join('')+'</div>'
  }).join('');
- return '<div class="s86expandBar"><button class="plain" data-do="expandStats86" aria-expanded="false">전체 열 보기 ↔</button></div><div class="s86sheet" role="table" aria-label="'+roleNames86[kind]+(advanced?' 세이버':' 시즌 기록')+
+ return '<div class="s86expandBar"><button class="plain" data-do="expandStats86" aria-expanded="false">전체 열 보기 ↔</button></div><div class="s86sheet" role="table" aria-label="'+(roleNames86[kind]||'투수')+(advanced?' 세이버':' 시즌 기록')+
   '" data-kind="'+(advanced?'advanced':kind)+'" style="--extra86:'+width+'"><div class="s86row s86head" role="row">'+head+'</div>'+body+'</div>'
 }
 function seasonStats86(rows,league=false){
@@ -180,7 +189,7 @@ function compactHistory86(p){
   const detail=(bat?h.ab:h.outs)!=null&&kind!=='pitch';
   const basic=real&&!detail?(bat?['g','pa','avg','h','hr','rbi']:kind==='rp'?['g','era','k','hold','sv']:['g','era','w','l','k']):
    core86[kind].slice(0,6);
-  const extra=real?(bat?['pa','ab','iso','kr','br','bk']:['ip','k9','b9','hr9','h9','kb']):advanced86[bat?'bat':'pitch'].slice(0,6);
+  const extra=advanced86[bat?'bat':'pitch'].slice(0,6);
   const metrics=h.g===0?'<small>미출장</small>':'<div class="s86metrics'+(real&&!detail?'':' s86basic')+'">'+cells(basic)+'</div>'+
    (real&&!detail?'':'<div class="s86metrics s86advanced" hidden>'+cells(extra)+'</div>');
   return '<div class="s86seasonLine">'+head+metrics+'</div>'
@@ -242,7 +251,8 @@ function searchIndex86(){
    const season=retired?p.last?.y||S.y:S.y;
    const category=status==='자유계약'&&p.group?'FA':retired&&p.status==='abroad'?'해외':status;
    const roles=[...new Set([p.pos,p.last?.g?p.last.role:null].filter(Boolean))];
-   const words=[p.name,p.school,p.id,p.sourceId,category,club,club&&Object.hasOwn(CLUBS,club)&&clubName(club,season),
+   const bio=biographic87(p);
+   const words=[p.name,p.school,bio.school,bio.hand,bio.hand?.replace('언','투'),p.id,p.sourceId,category,club,club&&Object.hasOwn(CLUBS,club)&&clubName(club,season),
     ...roles,...roles.map(k=>posLabels[k]),p.age+'세'].filter(Boolean).join(' ').toLowerCase();
    const affiliation=club?team86(club,season):'';
    const label=team?affiliation:drafting?category:[category,affiliation].filter(Boolean).join(' · ');
@@ -252,7 +262,7 @@ function searchIndex86(){
  for(const team of ids())add(S.teams[team],'현역',team);
  add(S.free,'자유계약');add(S.foreignFree,'외국인');
  if(typeof page!=='undefined'&&page==='market'&&mode==='foreign')add(catalog,'외국인');
- add(draft().players,draft().done?'미지명':'지명 후보');add(S.retired,'은퇴');
+ add(draft().players,draft().done?'미지명':'지명 후보');add(draft().founders87||[],'창단 지명');add(S.retired,'은퇴');
  return rows
 }
 function searchFilter86(rows,{query='',status='',team='',position='',min='',max=''}){
@@ -282,7 +292,7 @@ function searchFilter86(rows,{query='',status='',team='',position='',min='',max=
   const names={...posLabels,SU:'셋업',MR:'중간계투',LR:'롱릴리프',CL:'마무리'};
   const positions=['SP','RP','SU','MR','LR','CL','C','IF','1B','2B','3B','SS','OF','LF','CF','RF','DH'].map(k=>[k,k+' · '+names[k]]);
   dlg('선수 검색','<div class="s86finder"><div class="s86filters">'+
-   '<input id="q86" type="search" maxlength="80" autocomplete="off" aria-label="선수 검색" placeholder="이름 · 학교 · 구단 · 선수 ID" value="'+esc(f.query||'')+'">'+
+   '<input id="q86" type="search" maxlength="80" autocomplete="off" aria-label="선수 검색" placeholder="이름 · 학교 · 구단 · 좌투 · ID" value="'+esc(f.query||'')+'">'+
    selectBox('scope86','선수 구분',[['','전체 선수'],...scopes],f.status)+
    selectBox('club86','현재 또는 직전 구단',[['','모든 구단'],...clubs],f.team)+
    selectBox('position86','등록 또는 최근 기용 위치',[['','전 포지션'],['bat','타자 전체'],['pitch','투수 전체'],['bullpen','불펜 전체'],...positions],f.position)+
@@ -301,7 +311,7 @@ function searchFilter86(rows,{query='',status='',team='',position='',min='',max=
   $('results86').innerHTML=found.length?'<div class="s86findRow s86findHead"><span>선수 · 소속</span><span>나이</span><span>위치</span><span>현재</span><span>추천</span></div>'+
    session.visible.map(({p,label,roles},i)=>{
     const age=Number.isFinite(p.age)?p.age+(p.ageEstimated?'*':''):'—';
-    const detail=[label,p.school].filter(Boolean).join(' · ');
+    const detail=[label,biographic87(p).hand,p.school||biographic87(p).school].filter(Boolean).join(' · ');
     return btn('<span><b>'+esc(p.name)+'</b><small>'+esc(detail)+'</small></span><span>'+age+'</span><span>'+esc(roles.join('/'))+
      '</span><strong>'+esc(p.ov)+'</strong>'+grade(scoutGrade85(p)),'findProfile86',i,'s86findRow')
    }).join('')+

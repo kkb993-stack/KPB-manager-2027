@@ -92,7 +92,9 @@ const roleLedger86=new Map();
  add(71202,'BE',2001,'C',null,null,null,'C'); // 이대현, pitching record starts in 2006
  add(73632,'HT',2003,'C'); // 임준혁
  add(70738,'HH',2004,'OF'); // 이상현
- add(99152,'LG',2008,'OF','OF'); // 김광삼
+ add(99152,'LG',2007,'RP','OF','OF'); // 김광삼
+ add(79130,'WO',2017,'RF'); // 강지광, 넥센 수비와 SK의 투수 전향 방침을 분리
+ add(65040,'KT',2022,'1B'); // 김태훈, KT 1루 수비와 삼성 동명이인 투수 분리
  add(60630,'HT',2011,'C'); // 김태훈
  add(78536,'LT',2013,'1B','1B',null,'1B','1B'); // 김대우
  add(77869,'SK',2015,'OF','OF'); // 김기현
@@ -109,7 +111,9 @@ const roleLedger86=new Map();
 // Only changes already announced by that winter are eligible here.
 const winterRoles86=new Map([
  ['73632/HT/2003','RP'], // 임준혁
+ ['99152/LG/2007','OF'], // 김광삼
  ['99152/LG/2009','SP'], // 김광삼
+ ['79130/WO/2017','RP'], // 강지광
  ['78536/LT/2017','RP'], // 김대우
  ['78517/KT/2018','RP'], // 하준호
  ['69813/SK/2021','OF']  // 하재훈
@@ -119,6 +123,7 @@ function rosterRole86(p,y,t,a){
  if(!t||!Number.isInteger(y)||!Array.isArray(a)||p.draftYear||p.replay||p.editor85||p.plan||p.history?.length)return pos;
  const key=p.id+'/'+t+'/'+y;
  const role=roleLedger86.get(key);
- if(!role||!a.some(q=>q[0]===y&&q[1]===t&&q[2]===pos))return pos;
+ if(!a.some(q=>q[0]===y&&q[1]===t&&q[2]===pos))return pos;
+ if(!role)return typeof defenseRole87==='function'?defenseRole87(p,y,t):pos;
  return p.historical86?role:(winterRoles86.get(key)??role)
 }

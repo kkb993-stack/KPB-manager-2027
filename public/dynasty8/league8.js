@@ -8,7 +8,7 @@ function prepareMarket(){
   let offers=[];
   for(let t of ids().filter(t=>t!==S.team)){
    let need=needValue(profiles[t],p),rank=S.standings.find(q=>q.id===t)?.rank||5;
-   let price=one(asking(p,t)*clamp(.82+(stable(p,S.salt+'offer'+S.y+t)%19)/100+need*.012+(p.oldTeam===t?.09:0)+(rank<=3?.05:0),.77,1.25));
+   let price=S.data87?retentionBid87(p,t,need,rank):one(asking(p,t)*clamp(.82+(stable(p,S.salt+'offer'+S.y+t)%19)/100+need*.012+(p.oldTeam===t?.09:0)+(rank<=3?.05:0),.77,1.25));
    if(!legal(p,t,price)&&(p.oldTeam===t||p.ov+need>=68&&stable(p,S.salt+'suitor'+S.y+t)%100<42))
     offers.push({t,price,years:typeof contractYears86==='function'?contractYears86(p):4})
   }
@@ -67,6 +67,7 @@ function before8(){
 const field82=['C','SS','CF','2B','3B','RF','LF','1B','DH'],pitch82=['SP','CL','SU','MR','LR'];
 Object.assign(posLabels,{CL:'마무리',SU:'셋업',MR:'중간계투',LR:'롱릴리프'});
 function natural82(p,r){
+ if(typeof secondary87==='function'&&secondary87(p,r))return true;
  return p.pos===r||p.pos==='RP'&&['SU','MR','LR'].includes(r)||r==='DH'&&!P(p)||p.pos==='OF'&&['LF','RF','CF'].includes(r)||p.pos==='IF'&&['1B','2B','SS','3B'].includes(r)||p.pos==='B'&&['1B','LF','RF'].includes(r)
 }
 function cost82(p,r){
@@ -88,6 +89,7 @@ function lineup82(t){
   let q=traits(p);
   battingEdge.set(p,clamp((q.contact+q.slug+q.eye)/9,-1,3)+1.5*prospectTrust84(p,t))
  }
+ if(typeof lineupBat87==='function')for(let p of pool)if(!P(p))battingEdge.set(p,(battingEdge.get(p)||0)+lineupBat87(p));
  // Reserve explicit assignments, then fill eligible positions before emergency coverage.
  for(let pass of ['pick','normal','cover'])for(let [i,r] of slots.entries()){
   if(selected[i])continue;
@@ -99,10 +101,15 @@ function lineup82(t){
    if(pass==='normal'){
     if(r==='C'&&p.pos!=='C')continue;
     if(!P(p)&&!natural82(p,r)&&penalty&&!request)continue;
-    if(r==='SP'&&p.pos!=='SP'&&!(typeof pathStarter86==='function'&&pathStarter86(p))&&!request&&pool.some(q=>q.pos==='SP'&&!roles.has(q)))continue;
+    if(r==='SP'&&!request){
+     const fit=q=>typeof starterFit87==='function'?starterFit87(q,t):q.pos==='SP'||typeof pathStarter86==='function'&&pathStarter86(q);
+     if(!fit(p)&&pool.some(q=>!roles.has(q)&&fit(q)))continue;
+    }
    }
    let s=(typeof pathReady86==='function'?pathReady86(p,t):typeof moundReady86==='function'?moundReady86(p):p.ov)-penalty+(order(p)===1?2:0)+(request?8:0)-(penalty&&!request?8:0);
+   if(P(p)&&pass!=='pick'&&typeof workloadFit87==='function')s+=workloadFit87(p,r,t);
    if(pass==='normal'&&!P(p))s+=(battingEdge.get(p)||0)+(p.pos===r?1:0);
+   if(pass==='normal'&&!request&&typeof secondary87==='function'&&secondary87(p,r))s-=6;
    if(r==='DH'&&p.pos==='DH')s+=6;
    if(r!=='DH'&&p.pos==='DH'&&!request)s-=18;
    if(pass==='cover'&&p.pos==='1B'&&r!=='1B')s-=12;
@@ -211,7 +218,9 @@ function settleForeign82(auto=false){
  for(let p of [...S.foreignFree].sort(byOV)){
   let a=p.retention;if(!a||auto&&a.team!==S.team)continue;
   let price=Math.max(a.target,a.need);
-  if((auto||a.team!==S.team)&&!legal(p,a.team,price)&&p.ov>=(p.asia?68:72)&&price<=a.target*1.22&&(p.asia||importLedger85(a.team).left+(S.y>=2023?10*(p.stint||0):0)-price>=Math.max(0,forLimit(a.team)-importLedger85(a.team).used-1)*85))contract(p,a.team,price,1);
+  const prefer=typeof importOpening87==='function'&&importOpening87()&&!p.asia;
+  const keep=prefer?realImport87(p)?.team===a.team:p.ov>=(p.asia?68:72);
+  if((auto||a.team!==S.team)&&!legal(p,a.team,price)&&keep&&price<=a.target*1.22&&(p.asia||importLedger85(a.team).left+(S.y>=2023?10*(p.stint||0):0)-price>=Math.max(0,forLimit(a.team)-importLedger85(a.team).used-1)*85))contract(p,a.team,price,1);
   else end82(p,auto?'부단장 판단':'시장 마감')
  }
 }

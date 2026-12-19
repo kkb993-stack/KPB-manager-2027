@@ -22,7 +22,8 @@ function run(){
     assert.equal(total('g'),9*count);
     assert.equal(total('gs',arms),count);
     assert.equal(total('hr'),total('hr',arms));
-    assert.equal(total('r'),total('er',arms));
+    assert.equal(total('r'),total('ra',arms));
+    assert(arms.every(p=>p.last.er<=p.last.ra));
     const reg=bats.filter(p=>p.last.pa>=300),qs=arms.filter(p=>p.last.ip>=80);
     data.push({y,H:total('h'),HR:total('hr'),K:total('k'),BB:total('bb'),AVG:total('h')/total('ab'),ERA:27*total('er',arms)/total('outs',arms),
      PA:total('pa'),R:total('r')/count,B:avg(reg.map(p=>p.ov)),P:avg(qs.map(p=>p.ov)),r:avg(ids().map(t=>S.teams[t].length)),

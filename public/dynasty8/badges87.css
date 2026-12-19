@@ -1,0 +1,52 @@
+/* Reserve the same square for both formats. A failed or delayed request
+   cannot hide the vector or push the club name out of the row. */
+.crest84{position:relative;pointer-events:none}
+.crest84>.badge87{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+ opacity:0;user-select:none
+}
+.crest84>.badge87.loaded87{opacity:1}
+.crest84>.badge87.loaded87+svg{visibility:hidden}
+/* The museum JPGs include a white surround. Keep the actual emblem intact. */
+.crest84>.badge87[data-cut=round]{clip-path:circle(39%);transform:scale(1.2)}
+.crest84>.badge87[data-cut=ground]{
+ clip-path:polygon(10% 40%,16% 33%,23% 27%,31% 22%,41% 18%,50% 17%,60% 18%,69% 21%,78% 26%,85% 32%,91% 40%,84% 49%,84% 52%,80% 52%,84% 55%,83% 59%,74% 61%,50% 89%,35% 71%,25% 70%,31% 66%,27% 62%,26% 66%,17% 69%,22% 54%,17% 52%,20% 56%,12% 56%,10% 52%,11% 48%,14% 45%);
+ transform:translateY(-3%) scale(1.18)
+}
+.club84 .crest84{width:49px}
+.club84{padding:8px 10px;gap:9px}
+.club84 .icon{right:6px;top:6px}
+.club84:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.clubPreview84>.crest84.crestBig{
+ display:grid;width:clamp(104px,10vw,120px);margin-bottom:15px;
+ filter:drop-shadow(0 3px 6px #05091570)
+}
+@media (max-width:1120px){
+ .club84 .crest84{width:41px}
+ .club84{padding:7px;gap:6px}
+ .clubPreview84{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px}
+ .clubPreview84>.crest84.crestBig{width:80px;grid-row:1/3;margin:0}
+ .clubPreview84>.eyebrow84{align-self:end}
+ .clubPreview84 h1{align-self:start;margin:7px 0 0}
+ .clubPreview84 :is(.lineup84,.sum84,.scout84){grid-column:1/-1;justify-self:start}
+ .clubPreview84 .lineup84{margin-top:12px}
+}
+@media (max-width:849px){
+ .club84 .crest84{width:40px}
+ .club84{padding:5px 7px;gap:6px}
+ .club84 .icon{right:4px;top:4px}
+ .cover84.selected{padding-block:4px}
+ .clubPreview84{column-gap:8px;top:0}
+ .clubPreview84>.crest84.crestBig{width:clamp(42px,min(15vw,7svh),76px);grid-row:1}
+ .clubPreview84>.eyebrow84{align-self:center;gap:4px;font-size:14px;letter-spacing:.055em}
+ .clubPreview84>.eyebrow84 i{margin-inline:4px}
+ .clubPreview84 h1{grid-column:1/-1;font-size:clamp(21px,6.9vw,33px);margin:4px 0 6px}
+ .clubPreview84 .lineup84{margin:0;line-height:1.35}
+ .clubPreview84 .sum84{margin-top:7px}
+}
+@media (max-width:374px){
+ .club84 .crest84{width:37px}
+ .club84{padding-inline:6px;gap:5px}
+ .clubPreview84>.eyebrow84{font-size:13px;letter-spacing:.035em}
+ .clubPreview84>.eyebrow84 i{margin-inline:2px}
+}

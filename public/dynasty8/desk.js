@@ -3,12 +3,13 @@ const priorities=[['balanced','균형'],['now','즉시 전력'],['future','성�
 function askDelegate(style='balanced'){
  if(S.phase!=='off'||draft().done||turn()?.[0]!==S.team)return;
  const n=draft().queue.slice(draft().pick).filter(q=>q[0]===S.team).length;
- const p=bestPick(candidates(),S.team,style);
+ const pool=candidates(),recorded=recordedPick86(pool),p=recorded||bestPick(pool,S.team,style);
+ if(!p)return;
  dlg('부단장에게 남은 지명 맡기기',
  '<div class="stack"><div class="two">'+metric('지명 완료',myPicks().length+'명')+metric('남은 지명권',n+'장')+'</div>'+
  seg(priorities,'priority',style)+
- '<div class="brief">'+muted('이번 순번 추천')+'<div class="spread gap"><strong>'+pos(p)+' '+esc(p.name)+'</strong>'+grade(p.grade)+'</div><p>'+esc(p.school||'')+' · 현재 '+p.ov+' · '+scoutRole85(p)+'</p></div>'+
- '<p>관심 선수와 부족한 포지션을 우선 검토합니다. 이미 지명한 선수는 유지하고 올해 남은 순번만 자동 지명합니다.</p>'+
+ '<div class="brief">'+muted(recorded?'이번 순번 지명 예정 · 실제 지명 우선':'이번 순번 지명 예정')+'<div class="spread gap"><strong>'+pos(p)+' '+esc(p.name)+'</strong>'+grade(p.grade)+'</div><p>'+esc(p.school||'')+' · 현재 '+p.ov+' · '+scoutRole85(p)+'</p></div>'+
+ (draft().guide86?'<p>첫해에는 당시 지명 선수를 우선합니다. 해당 선수가 이미 지명됐거나 기록이 없을 때만 선택한 방침을 적용합니다.</p>':'<p>관심 선수와 부족한 포지션을 우선 검토합니다. 이미 지명한 선수는 유지하고 올해 남은 순번만 자동 지명합니다.</p>')+
  btn('남은 지명 확정 · '+n+'장','delegate',style,'primary full')+btn('직접 지명 계속','close','','plain')+'</div>')
 }
 function openProtection(){
@@ -36,7 +37,7 @@ function fillPlan(){
 function updateGuard(){
  let {p,guard:g}=offerState,ids=boxes().filter(el=>el.checked).map(el=>el.value),n=protectCount(p),diff=n-ids.length;
  let q=protectable(S.team).find(q=>!ids.includes(q.id)),move=q&&(q.ov>=60||publicRating85(q,p.oldTeam)>=78);
- $('planInfo').textContent='부단장 추천 적용 · 직접 선택 '+g.manual.size+'명 고정 · 현재 / 추천';
+ $('planInfo').textContent='단장 픽·겨울 훈련생 우선 보호 · 직접 선택 '+g.manual.size+'명 고정';
  $('count').textContent=ids.length+' / '+n+'명';
  modal.querySelector('[data-do=sign]').disabled=!!diff;
  $('preview').textContent=diff?Math.abs(diff)+'명 '+(diff>0?'추가 선택 또는 부단장에게 맡기기':'보호 해제 필요'):short(p.oldTeam)+' 예상 보상　'+(move?q.name+' + ':'')+fmt(charge(p,S.team,!!move))+'억';
@@ -98,7 +99,7 @@ function filters(type=''){
 }
 function matches(p){
  return (!board.stars||S.watch.includes(p.id))&&(!board.pos||board.pos!=='DH'&&natural82(p,board.pos)||board.pos===p.pos||board.pos==='OF'&&role(p)==='OF')&&(!board.club||p.oldTeam===board.club)&&
- (p.name+(p.school||'')).toLowerCase().includes(search.trim().toLowerCase())&&(selection==='all'||selection==='pitch'&&P(p)||selection==='bat'&&!P(p)||selection==='college'&&college(p)||selection==='noPlayer'&&!protectCount(p)||selection==='released'&&p.released===S.y||selection==='asia'&&p.asia||selection===p.origin)
+ [p.name,p.school,biographic87(p).school,biographic87(p).hand].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase())&&(selection==='all'||selection==='pitch'&&P(p)||selection==='bat'&&!P(p)||selection==='college'&&college(p)||selection==='noPlayer'&&!protectCount(p)||selection==='released'&&p.released===S.y||selection==='asia'&&p.asia||selection===p.origin)
 }
 const watched=p=>S.watch.includes(p.id);
 function clubOf(p){return ids().find(t=>S.teams[t].includes(p))||p.oldTeam}

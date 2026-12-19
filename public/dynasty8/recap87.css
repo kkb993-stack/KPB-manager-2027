@@ -1,0 +1,63 @@
+.rv84 .faReview87{container-type:inline-size;margin:0 0 14px;font-variant-numeric:tabular-nums}
+.faTitle87,.faHead87,.ledgerStat87{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.faTitle87 h4{margin:0;font-size:16px;font-weight:820}
+#main .faTitle87 button{font-size:13px;color:var(--ink);font-weight:750;min-height:42px;padding:4px}
+.faTotals87{display:flex;align-items:stretch;gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.faTotals87>div{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:2px 6px;justify-content:space-between;padding:9px 12px;background:var(--soft)}
+.faTotals87 span{font-size:13px;color:var(--muted);font-weight:670}
+.faTotals87 strong{font:700 23px/1.2 var(--num);letter-spacing:0;white-space:nowrap}
+.faTotals87 small{flex-basis:100%}
+.rv84 .faReview87 p{margin:6px 1px 12px;word-break:keep-all;font-size:12px}
+.faDeal87{border-top:1px solid var(--line);padding:10px 4px}
+.faHead87{font-size:13px}
+.faHead87 b{font-weight:800}
+.faHead87 span,.faFee87{font-size:13px;color:var(--muted)}
+.faFee87{padding-top:3px}
+.faPlayer87{display:grid;align-items:center;grid-template-columns:62px minmax(0,.9fr) 58px minmax(0,1.5fr) auto;gap:0 6px;min-height:44px}
+.faPlayer87+.faPlayer87{border-top:1px dashed var(--line)}
+.faRole87,.faClub87,.faUse87{font-weight:600;font-size:13px;color:var(--muted)}
+.faUse87{grid-column:4;grid-row:1;text-align:right;word-break:keep-all}
+.faPlayer87 strong{font-size:15px;overflow-wrap:anywhere}
+.faWar87{font:700 18px/1.2 var(--num);letter-spacing:0;white-space:nowrap}
+.faPlayer87 .faWar87{grid-column:-2;grid-row:1;min-width:76px;text-align:right}
+.faHome87 :is(.faRole87,.faWar87){color:var(--gold);font-weight:740}
+#main button.faName87,#modal button.faName87{
+ display:inline-block;background:transparent;color:var(--ink);font:inherit;font-weight:800;
+ min-height:38px;min-width:0;margin:0;padding:2px 0;border:0;text-align:left;
+ text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 52%,transparent)
+}
+#main .faName87:focus-visible,#modal .faName87:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.marketRecap86,.faReview87{scroll-margin-top:85px}
+#main .marketRecap86 .faReturn87{display:block;min-height:42px;padding:5px var(--pad86);font-size:13px;color:var(--ink);font-weight:740}
+.ledgerStat87{grid-column:2/-1;font-size:13px;color:var(--muted);padding:3px 0}
+.ledgerStat87 .faWar87{font-size:16px;color:var(--fg)}
+.faRelated87{margin-top:10px;padding:10px 12px 5px;background:var(--soft);font-size:13px;line-height:1.5}
+.faRelated87>b,.faRelated87>span{display:block}
+.faRelated87 span{color:var(--muted)}
+.faRelated87>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.faRelated87>div .faName87{font-size:15px}
+.faRelated87 .faWar87{margin-left:auto;font-size:16px;color:var(--gold)}
+.signing86 .payment86:has(.faName87){border-top:1px dashed var(--line);margin-top:5px}
+.dealsShow86[hidden]{display:none!important}
+.faPreview87 .faBio87{display:flex;align-items:center;gap:14px;padding:var(--pad86);background:var(--soft)}
+.faBio87 .crest84{width:52px}
+.faBio87 h2{color:var(--fg);font-size:23px}
+.faBio87 p{color:var(--muted);margin:4px 0 0;font-size:14px}
+.faPreview87 .ceremonyScroll86{padding:var(--pad86)}
+.faPreview87 .ceremonyScroll86>p{font-size:16px;color:var(--gold);font-weight:720}
+@container (min-width:930px){
+ .faDeals87:has(.faDeal87:nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}
+}
+@container (max-width:510px){
+ .faTotals87>div{flex-direction:column;align-items:start;justify-content:start;padding:8px 10px}
+ .faTotals87 strong{font-size:21px}
+ .faPlayer87{grid-template-columns:54px minmax(0,1fr) auto;gap:0 5px;padding:3px 0 5px}
+ .faRole87,.faUse87,.faClub87,.faFee87{font-size:12px}
+ .faClub87{grid-row:2;grid-column:1}
+ .faUse87{grid-row:2;grid-column:2/-1;text-align:left}
+ .faPlayer87 .faWar87{min-width:0}
+ .faTitle87 h4{font-size:14px}
+}
+@media(max-width:480px){
+ .signing86 .ledgerStat87{grid-column:1/-1;font-size:12px;padding-left:40px}
+}

@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, avg=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:60, pick=a=>a[rand(0,a.length-1)], esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Number(n).toFixed(1), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const CLUBS={SS:['삼성 라이온즈','#3d86ef',75],BE:['두산 베어스','#c7c8d3',72],LG:['LG 트윈스','#ec4267',73],LT:['롯데 자이언츠','#e95053',68],HT:['KIA 타이거즈','#f34b4b',74],HH:['한화 이글스','#ff8e32',65],HD:['현대 유니콘스','#32c4ab',77],SB:['쌍방울 레이더스','#b9a467',62],SK:['SSG 랜더스','#e94b4d',70],WO:['키움 히어로즈','#d16b99',67],NC:['NC 다이노스','#70a4e5',69],KT:['KT 위즈','#b7c2d2',67]};
-function clubName(id,y){return id==='BE'&&y===1998?'OB 베어스':id==='HT'&&y<2001?'해태 타이거즈':id==='SK'&&y<2021?'SK 와이번스':id==='WO'&&y<2010?'우리 히어로즈':id==='WO'&&y<2019?'넥센 히어로즈':CLUBS[id][0]}
+function clubName(id,y){return id==='BE'&&y===1998?'OB 베어스':id==='HT'&&y<2001?'해태 타이거즈':id==='SK'&&y<2021?'SK 와이번스':id==='WO'&&y===2009?'히어로즈':id==='WO'&&y<2010?'우리 히어로즈':id==='WO'&&y<2019?'넥센 히어로즈':CLUBS[id][0]}
 function league(y){let a=['SS','BE','LG','LT','HT','HH'];a.push(y<2008?'HD':'WO',y<2000?'SB':'SK');if(y>=2013)a.push('NC');if(y>=2015)a.push('KT');return a}
 function games(y){return y>=2015?144:y>=2013?128:y>=2009?133:y>=2005?126:y>=2001?133:y===1998?126:132}
 const prospectRaw=`
@@ -55,10 +55,12 @@ function log(t){S.log.unshift({y:S.y,t});S.log=S.log.slice(0,150)}
 function all(){return Object.values(S.teams).flat().concat(S.free,S.foreignFree,S.retired)}
 const posLabels={SP:'선발',RP:'불펜',C:'포수','1B':'1루','2B':'2루','3B':'3루',SS:'유격',OF:'외야',LF:'좌익',CF:'중견',RF:'우익',DH:'지명타자',IF:'내야',B:'야수'};
 function statePlus(){if(!S)return;S.awards??={};S.hall??=[];S.retiredNumbers??={};S.seasonAwardsSeen??={};for(let p of all()){p.awards??=[]}assignNumbers()}
-function assignNumbers(){if(!S)return;for(let [id,a] of Object.entries(S.teams)){let reserved=new Set(S.retiredNumbers?.[id]||[]),used=new Set(reserved);for(let p of a){if(Number.isInteger(p.jersey)&&p.jersey>=0&&p.jersey<=99&&!used.has(p.jersey)){used.add(p.jersey);continue}p.jersey=undefined}for(let p of a){if(p.jersey!==undefined)continue;let opts=Array.from({length:100},(_,i)=>i).filter(n=>!used.has(n));if(!opts.length)continue;p.jersey=opts[rand(0,opts.length-1)];used.add(p.jersey)}}}
+function assignNumbers(){if(!S)return;for(let [id,a] of Object.entries(S.teams)){let reserved=new Set(S.retiredNumbers?.[id]||[]),used=new Set(reserved);for(let p of a){if(Number.isInteger(p.jersey)&&p.jersey>=0&&p.jersey<=99&&!used.has(p.jersey)){used.add(p.jersey);continue}p.jersey=undefined}for(let p of a){if(p.jersey!==undefined)continue;let opts=Array.from({length:100},(_,i)=>i).filter(n=>!used.has(n));if(!opts.length)continue;p.jersey=opts[rand(0,opts.length-1)];used.add(p.jersey)}
+ if(typeof markNumbers87==='function')markNumbers87(id,a,reserved)
+}}
 function lineStat(p,h){
  if(!h?.g)return '시즌 출장 없음';
- if(P(p)){
+ if(h.ip!=null||h.outs!=null||h.pa==null&&P(p)){
   const primary=(h.role==='SP'||!h.role&&h.gs*2>=h.g)?h.w+'승 '+h.l+'패':h.sv+'세이브 '+h.hold+'홀드';
   return primary+' · ERA '+h.era.toFixed(2)+' · '+(h.outs!=null?ipText(h.outs):h.ip)+'이닝 · '+h.k+'K'
  }

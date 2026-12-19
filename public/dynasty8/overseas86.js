@@ -16,10 +16,11 @@ function exportBid86(p,t){
  const fee=eligible?0:Math.round(offer*(mlb?.17:.10));
  return {id:p.id,t,name:p.name,league:mlb?'MLB':'NPB',years,offer,fee,y:S.y,method:eligible?'해외 FA':'포스팅',war:h.war}
 }
-function dispatch86(b){
- const p=S.teams[b.t]?.find(q=>q.id===b.id);
+function dispatch86(b,freeAgent=false){
+ const p=freeAgent?S.free.find(q=>q.id===b.id&&q.oldTeam===b.t&&q.group):S.teams[b.t]?.find(q=>q.id===b.id);
  if(!p||p.foreign||b.y!==S.y||p.status==='abroad'||S.retired.some(q=>q.id===b.id))return false;
- S.teams[b.t]=S.teams[b.t].filter(q=>q!==p);
+ if(freeAgent)S.free=S.free.filter(q=>q!==p);
+ else S.teams[b.t]=S.teams[b.t].filter(q=>q!==p);
  delete p.plan;delete p.squad86;delete p.debt;delete p.deal;
  p.oldTeam=b.t;p.status='abroad';p.abroad=b.league;p.exitYear=S.y;p.processed=true;
  p.expat86={...b,back:S.y+b.years};p.years=0;p.service=0;p.partial=0;p.faCount=(p.faCount||0)+1;p.group=null;

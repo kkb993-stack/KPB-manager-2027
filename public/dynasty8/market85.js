@@ -73,7 +73,7 @@ function importBid85(p,t){
  return null
 }
 function fillImports85(t,pool,notes=[]){
- for(const p of [...pool]){
+ for(const p of [...(typeof importOrder87==='function'?importOrder87(pool,t):pool)]){
   const fund=importLedger85(t);
   if(fund.used>=fund.slots&&(S.y<2026||fund.asiaUsed))break;
   if(p.retention||p.asia&&fund.asiaUsed||!p.asia&&fund.used>=fund.slots)continue;
@@ -102,7 +102,8 @@ function internalList85(){
  return list.map(x=>{
   const p=S.free.find(q=>q.id===x.id&&q.group);
   const team=ids().find(t=>S.teams[t].some(q=>q.id===x.id));
-  return {...x,p,current:team,status:team===S.team?'잔류':team?short(team)+' 이적':S.talks?.[x.id]?.closed?'결렬':
+  const off=S.exits86?.find(a=>a.y===S.y&&a.id===x.id);
+  return {...x,p,current:team,status:off?off.league+' 이적':team===S.team?'잔류':team?short(team)+' 이적':S.talks?.[x.id]?.closed?'결렬':
     S.talks?.[x.id]?.counter?'역제안':S.phase==='off'?'협상 대기':'미계약'}
  })
 }
@@ -171,6 +172,9 @@ function startingService85(p){
 function reserveRookies85(){
  if(S.phase!=='off'||S.rookieFund85!=null)return;
  const need=draftReserve84();
- const aid=Math.min(need,Math.max(0,need-finances().cash));
+ // Mandatory renewals can already exceed a small-market club's base
+ // allocation. Cover that deficit once, then ring-fence the rookie class.
+ // This leaves no discretionary room until the club frees salary.
+ const aid=S.data87?Math.max(0,need-finances().cash):Math.min(need,Math.max(0,need-finances().cash));
  S.rookieFund85=aid>.001?aid:0
 }

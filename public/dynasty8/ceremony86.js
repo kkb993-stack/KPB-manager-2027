@@ -32,20 +32,25 @@ function contractArt86(){
   <path d="M-9 -77H9M-8 -30H8M-8 -110H8M4 -110V-85" stroke="#ffc449" stroke-width="4"/>
  </g></svg>`
 }
-function marketLedger86(deals,y,mine){
+function marketLedger86(deals,y,mine,complete=false){
  const ownDeals=[],rest=[];
+ const people=typeof faPeople87==='function'&&S?.teams?faPeople87():null;
  for(const d of deals)(d.t===mine||d.from===mine?ownDeals:rest).push(d);
  function line(d){
   const stay=d.from===d.t,home=d.t===mine;
   const destination=ceremonyClub86(d.t,y),from=ceremonyClub86(d.from,y);
   const tag=stay?'잔류':home?'영입':'이적';
   const terms=[posLabels[d.pos]||d.pos,d.group==='일반'?'일반 FA':d.group?d.group+'등급':'FA'].filter(Boolean).join(' · ');
-  const payout=[d.fee>0?ceremonyAmount86(d.fee):'',d.comp?'보상선수 '+esc(d.comp):''].filter(Boolean);
+  const signing=people&&faLine87(d,false,y,people,complete);
+  const comp=people&&(d.comp||d.compId)&&faLine87(d,true,y,people,complete);
+  const payout=[d.fee>0?ceremonyAmount86(d.fee):'',d.comp||comp?'보상선수 '+(comp?comp.link:esc(d.comp)):''].filter(Boolean);
+  const result=x=>complete&&x?'<div class="ledgerStat87">'+esc(x.club+' · '+x.line)+x.stat+'</div>':'';
   return '<li class="signing86">'+ceremonyCrest86(d.t,y)+
-   '<div class="signer86"><strong>'+esc(d.name)+'</strong><span>'+esc(terms)+'</span></div>'+
-   '<div class="price86"><span>'+esc(d.years)+'년</span><strong>'+ceremonyAmount86(d.total)+'</strong></div>'+
+   '<div class="signer86"><strong>'+(signing?signing.link:esc(d.name))+'</strong><span>'+esc(terms)+'</span></div>'+
+   '<div class="price86"><span>'+esc(span87(d))+'</span><strong>'+ceremonyAmount86(d.total)+'</strong></div>'+
    '<div class="route86"><b>'+tag+'</b> '+(stay?destination:from+' → <strong>'+destination+'</strong>')+'</div>'+
-   (!stay?'<div class="payment86">'+(payout.length?from+' 보상 · '+payout.join(' + '):'보상 없음')+'</div>':'')+'</li>'
+   (d.bonus||d.option||d.plus87?'<div class="payment86">보장 '+ceremonyAmount86(d.guarantee)+(d.bonus?' (계약금 '+ceremonyAmount86(d.bonus)+' 포함)':'')+(d.option?' · 옵션 '+ceremonyAmount86(d.option):'')+'</div>':'')+
+   result(signing)+(!stay?'<div class="payment86">'+(payout.length?from+' 보상 · '+payout.join(' + '):'보상 없음')+'</div>'+result(comp):'')+'</li>'
  }
  function group(rows,label,ours){
   if(!rows.length)return '';
@@ -62,13 +67,15 @@ function showMarket86(){
   '<header class="signHead86">'+contractArt86()+'<div class="kicker86">'+S.y+'　STOVE LEAGUE</div>'+
   '<h2 id="signTitle86">FA 계약 발표</h2><p>'+summary+'</p></header>'+
   '<div class="ceremonyScroll86" tabindex="0" aria-label="전체 FA 계약 목록">'+
-  (deals.length?marketLedger86(deals,S.y,S.team):'<p class="ledgerNote86">이번 겨울에는 FA 계약이 없었습니다.</p>')+
+  outsideMarket87(S.y)+(deals.length?marketLedger86(deals,S.y,S.team):'<p class="ledgerNote86">이번 겨울에는 FA 계약이 없었습니다.</p>')+
   '</div><footer>'+btn('시즌 개막','start86','','primary full')+'</footer></section>')
 }
 function marketRecap86(r){
- if(!Array.isArray(r?.deals86)||!r.deals86.length)return '';
+ if(!Array.isArray(r?.deals86)||!r.deals86.length&&!outsideMarket87(r.y))return '';
+ const back=typeof faReview87==='function'&&typeof reviewTeam!=='undefined'&&reviewTeam===r.team&&r.deals86.some(d=>d.t===r.team||d.from===r.team);
  return '<details class="marketRecap86"><summary>'+esc(r.y)+' FA 계약 발표 <b>'+r.deals86.length+'명</b></summary>'+
-  marketLedger86(r.deals86,r.y,r.team||S.team)+'</details>'
+  (back?btn('단장 성적표로 돌아가기','faReturn87','','plain faReturn87'):'')+
+  outsideMarket87(r.y)+marketLedger86(r.deals86,r.y,r.team||S.team,true)+'</details>'
 }
 
 // A missing retirement year in an older career must not be inferred from the

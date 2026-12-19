@@ -86,7 +86,7 @@ function audit(){
   assert.equal(lg('gs'),ids().length*games(S.y));
   assert.equal(bat('g'),ids().length*9*games(S.y));
   for(let k of ['hr','h','bb','k'])assert.equal(lg(k),bat(k),k);
-  assert.equal(lg('er'),bat('r'));assert.equal(lg('w'),lg('l'));
+  assert.equal(lg('ra'),bat('r'));assert(lg('er')<=lg('ra'));assert.equal(lg('w'),lg('l'));
   for(let p of arms){
    let a=p.last;
    assert(a.g<=games(S.y));

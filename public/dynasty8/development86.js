@@ -64,6 +64,7 @@ function simulateFarm86(t,active){
   if(active.has(p)){h.squad86=1;continue}
   h.squad86=2;
   const roll=k=>stable(p,'futures/'+S.salt+'/'+S.y+k)%1000/1000;
+  if(S.data87){h.farm86=farmLine87(p,roll);continue}
   const workload=.46+roll('load')*.54;
   let quality=p.ov-60+(roll('form')-.5)*16;
   if(P(p)){
@@ -125,7 +126,9 @@ function settleFarm86(h){
  const factor=clamp(1-days/games(h.y),0,1);
  const f=h.farm86;
  for(const k of ['g','pa','ab','ip','k','hr','h'])if(Number.isFinite(f[k]))f[k]=Math.round(f[k]*factor);
- if(f.ab)f.avg=f.h/f.ab
+ if(f.er!=null){f.er=Math.round(f.er*factor);f.era=f.ip?+(9*f.er/f.ip).toFixed(2):0}
+ if(f.ab)f.avg=f.h/f.ab;
+ else if(f.ab===0)f.avg=0
 }
 function growth86(p,h){
  let boost=0;
@@ -134,7 +137,10 @@ function growth86(p,h){
   if(h.farm86){
    const style=staff86('farm',h.team).style;
    const attention=style?((style===2)===P(p)?.9:0):.38;
-   boost+=room*(attention+Math.min(1,(h.farm86.ip||h.farm86.pa/3)/100)*.84)
+   if(S.data87){
+    const usage=(h.farm86.ip??h.farm86.pa/3) || 0;
+    boost+=room*(attention+Math.min(1,usage/52)*.84+.65*farmDevelopment87(p,h))
+   }else boost+=room*(attention+Math.min(1,(h.farm86.ip??h.farm86.pa/3)/100)*.84)
   }
   if(!P(p)&&p.age<=27&&staff86('bat',h.team).style===2)boost+=room*.5;
  }

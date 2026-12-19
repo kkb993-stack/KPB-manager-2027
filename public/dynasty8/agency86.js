@@ -42,15 +42,18 @@ function leverage86(p){
  const goal=Math.max(.3,one(Math.max(ask*.98,rival*.975)*factor*(.99+random('edge')*.00055)));
  return {fav,pref,years,ask,goal,lean,floor:.95+random('tolerance')*.00045}
 }
-const guaranteed86=x=>x.years*x.price+(x.bonus||0);
+const guaranteed86=x=>(x.years-(x.plus87||0))*x.price+(x.bonus||0);
 function response86(p,x){
  const m=terms8(p),annual=m.lean==='연평균 금액 중시',duration=m.lean==='계약 기간 중시';
  const short=Math.max(0,m.years-x.years),extra=clamp(x.years-m.years,0,2);
- let guaranteed=guaranteed86(x)/x.years;
+ const plus=x.plus87||0;
+ let guaranteed=(x.years*x.price+(x.bonus||0))/x.years;
  let factor=annual?.42:duration?.24:.10;
  let likely=guaranteed+Math.min(m.ask*.22,x.option*factor/x.years);
  let score=likely/m.goal-short*(duration?.177:annual?.045:.109)+extra*(duration?.066:annual?-.024:.038);
- let feedback=short&&!annual?'선수 측은 '+m.years+'년 보장을 최우선으로 봅니다. 단기 계약이라면 연봉을 더 올려야 합니다.':
+ const conditional=plus/x.years*(duration?.27:annual?.11:.20);
+ score-=conditional;
+ let feedback=plus&&conditional>.04?'연장 조건을 줄이거나 계약금으로 확정 수입을 높여 주세요.':short&&!annual?'선수 측은 '+m.years+'년 보장을 최우선으로 봅니다. 단기 계약이라면 연봉을 더 올려야 합니다.':
   x.option>0&&guaranteed<m.goal*.96?'WAR 옵션은 확정 수입이 아닙니다. 일부를 계약금이나 연봉으로 돌려 주세요.':
   S.bids[p.id]?.price>guaranteed?'경쟁 구단이 연평균 금액에서 앞섭니다. 계약금까지 포함해 격차를 줄여 주세요.':
   duration?'기간을 더 보장한다면 연봉을 조금 낮출 수 있습니다.':
@@ -72,7 +75,7 @@ function bargain86(p,x){
   if(!legal(p,competing.t,price)){
    competing.price=price;
    const q=S.competitors[p.id]?.find(a=>a.t===competing.t);if(q)q.price=price;
-   m=terms8(p);rise=short(competing.t)+'에서 연봉을 '+fmt(price)+'억 원으로 상향했습니다.'
+   m=terms8(p);rise=short(competing.t)+'에서 연평균 제안액을 '+fmt(price)+'억 원으로 상향했습니다.'
   }
  }
  const wanted=one(m.goal*(round===1?1.04:.995));
@@ -128,7 +131,7 @@ function marketAdvice86(p,why=''){
  const unavailable=talk?.counter&&(why||check8(p,talk.counter));
  return '<div class="brief gap agent86"><div class="spread wrap"><strong>'+short(m.fav)+' 선호</strong>'+badge('우리 팀 · '+m.pref,'blue')+'</div>'+
   '<p>'+p.age+'세 · '+m.lean+'<br>희망 '+m.years+'년 '+fmt(m.ask*m.years)+'억 원 · 연평균 '+fmt(m.ask)+'억</p>'+
-  (guide?muted('실제 '+S.y+' 계약 참고 · 최대 '+guide.years+'년 '+guide.max+'억 원 (발표 총액 기준)'):muted('구단 분석 · 나이와 최근 성적을 반영한 가상 협상'))+'</div>'+
+  faAdvice87(p)+(guide?muted('실제 '+S.y+' 계약 참고 · 최대 '+span87({years:guide.years,plus87:plusYears87[openingFAKey87(p)]})+' '+guide.max+'억 원 (발표 총액 기준)'):muted('구단 분석 · 나이와 최근 성적을 반영한 가상 협상'))+'</div>'+
   (talk?.counter?'<div class="counter gap"><strong>에이전트 · '+(talk.round||1)+'차 회신</strong><p>'+esc(talk.feedback||'계약 조건을 다시 검토해 주세요.')+'</p>'+(talk.rise?'<p>'+esc(talk.rise)+'</p>':'')+
    '<b>'+talk.counter.years+'년 · 연봉 '+fmt(talk.counter.price)+'억 · 계약금 '+fmt(talk.counter.bonus||0)+'억</b><p>보장 총액 '+fmt(guaranteed86(talk.counter))+'억 원</p>'+counterCash86(p,talk)+(!why?btn('역제안에서 조정','package86','counter','full faint mb'):'')+btn('선수 측 역제안 수락','agree','','primary full',!!unavailable)+(unavailable?'<p class="bad">수락 불가 · '+esc(unavailable)+'</p>':'')+'</div>':'')
 }
@@ -137,6 +140,7 @@ function suggestPackage86(kind){
  const counter=S.talks[p.id]?.counter;
  if(counter&&kind==='counter'){
   for(let [id,value] of [['price',counter.price],['years',counter.years],['bonus8',counter.bonus],['option8',counter.option]])$(id).value=value||0;
+  if($('plus87'))$('plus87').value=0;
   updateOffer();$('price').focus();$('price').select();return
  }
  let baseAvg=counter?guaranteed86(counter)/counter.years:m.ask;
@@ -145,13 +149,14 @@ function suggestPackage86(kind){
  $('price').value=base;$('years').value=years;
  $('bonus8').value=kind==='guarantee'?one(baseAvg*.12*years):0;
  $('option8').value=kind==='annual'?one(baseAvg*.1):0;
+ if($('plus87'))$('plus87').value=0;
  updateOffer()
 }
 function offerReview86(p,x){
  if(!p.group)return '';
  const {score,m}=response86(p,x);
  const level=score<.54?'결렬 위험':score<.83?'조건 차이 큼':score<.98?'조정 여지 있음':'긍정적';
- return '부단장 예상 · '+level+'　/　보장 연평균 '+fmt(guaranteed86(x)/x.years)+'억 · '+m.lean
+ return '부단장 예상 · '+level+'　/　보장 기간 연평균 '+fmt(guaranteed86(x)/(x.years-(x.plus87||0)))+'억 · '+m.lean
 }
 function compensationRank86(x,pool){
  const c=chart(S.team),diff=one(x.fee-charge(x.p,x.t,true));
@@ -163,6 +168,26 @@ function compensationRank86(x,pool){
   return {q,score,basis,available}
  }).sort((a,b)=>b.score-a.score)
 }
+// Both delegation modes settle after the full market has closed.
+function collectComp87(x,key){
+ if(!x||x.comp||!x.fee||!x.p.group||!protectCount(x.p))return false;
+ const deal=S.teams[x.t]?.find(a=>a.id===x.p.id)?.deal;
+ if(!deal||deal.y!==S.y||deal.compMode87)return false;
+ const pool=protectable(x.t).slice(protectCount(x.p));
+ let q=key==='auto'?paymentChoice86(x,pool):pool.find(v=>v.id===key);
+ if(!q&&!['auto','cash'].includes(key))return false;
+ if(q){
+  let price=charge(x.p,x.t,true),diff=x.fee-price;
+  transfer(q,x.t,S.team);q.compYear=S.y;
+  S.fees[x.t]=one(S.fees[x.t]-diff);S.fees[S.team]=one(S.fees[S.team]+diff);
+  x.comp=q;x.fee=price;
+  Object.assign(deal,{comp:q.name,compId:q.id,fee:price});
+  assignNumbers()
+ }
+ deal.compMode87=key==='auto'?'auto':q?'pick':'cash';
+ log(short(x.t)+' → '+short(S.team)+' 보상 '+fmt(x.fee)+'억'+(q?' + '+q.name:''));
+ return true
+}
 function paymentChoice86(x,pool){
  return compensationRank86(x,pool).find(x=>x.available>=0&&x.score>=62)?.q
 }
@@ -170,7 +195,8 @@ function signedList86(){
  const a=[];
  for(let t of ids())for(let p of S.teams[t]){
   const d=p.deal;if(d?.y!==S.y||!d.group||d.foreign)continue;
-  a.push({id:p.id,name:p.name,t,from:d.from,group:d.group,pos:p.pos,years:d.years,total:one(guaranteed86(d)+(d.option||0)),fee:d.fee,comp:d.comp})
+  a.push({id:p.id,name:p.name,t,from:d.from,group:d.group,pos:p.pos,years:d.years,plus87:d.plus87||0,bonus:d.bonus||0,option:d.option||0,guarantee:one(guaranteed86(d)),total:one(d.years*d.price+(d.bonus||0)+(d.option||0)),fee:d.fee,comp:d.comp,
+   compId:d.compId??null,compMode87:d.compMode87??null})
  }
  return a.sort((a,b)=>b.total-a.total)
 }

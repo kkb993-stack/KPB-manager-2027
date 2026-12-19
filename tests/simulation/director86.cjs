@@ -35,7 +35,7 @@ function run(){
    assert.equal(aggregate(bats.filter(p=>p.last.team===st.id),'g'),games(S.y)*9);
    assert.equal(aggregate(arms.filter(p=>p.last.team===st.id),'gs'),games(S.y));
    assert.equal(aggregate(bats.filter(p=>p.last.team===st.id),'r'),st.rf);
-   assert.equal(aggregate(arms.filter(p=>p.last.team===st.id),'er'),st.ra)
+   assert.equal(aggregate(arms.filter(p=>p.last.team===st.id),'ra'),st.ra)
   }
  }
  const runs=[];

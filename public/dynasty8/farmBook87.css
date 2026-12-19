@@ -1,0 +1,16 @@
+.farmBook87 summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:16px}
+.farmBook87 summary span{font-size:13px;margin-left:10px;color:var(--muted);font-weight:500}
+.farmBook87[open] summary{border-bottom:var(--rule86)}
+.farmBook87 .subline{margin:6px 0 12px;line-height:1.65}
+.farmBook87 table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:right;font-size:14px}
+.farmBook87 :is(th,td){border-bottom:var(--rule86);padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.farmBook87 th:first-child{width:31%;text-align:left;white-space:normal}
+.farmBook87 button[data-farm-sort],.farmBook87 th button.plain{background:transparent;box-shadow:none;border:0;padding:0;color:inherit;font-size:inherit;text-align:inherit;min-height:44px;display:block;line-height:1.35;width:100%}
+.farmBook87 th button.plain{color:var(--ink);overflow-wrap:anywhere;padding:5px 0}
+.farmBook87 th small{color:var(--muted);display:block;font-size:11px}
+.farmBook87 th[aria-sort]{color:var(--ink);box-shadow:inset 0 -2px currentColor}
+.farmBook87 [aria-sort=ascending] button:after{content:'↑'}
+.farmBook87 [aria-sort=descending] button:after{content:'↓'}
+.farmBook87 td:nth-child(3){font-weight:750}
+.farmBook87 td:last-child{color:var(--muted)}
+@container (max-width:420px){.farmBook87 table{font-size:12px}.farmBook87 :is(th,td){padding:0 1px}.farmBook87 th:first-child{width:28%}.farmBook87 th:last-child{width:14%}.farmBook87 [aria-sort] button:after{display:none}}

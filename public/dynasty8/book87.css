@@ -1,0 +1,17 @@
+.pick84 .priorityPick87{font:850 22px/1.35 system-ui;vertical-align:middle;white-space:nowrap}
+.pastBook87 summary{cursor:pointer;font-size:14px;font-weight:800;line-height:1.6;padding:8px 0}
+.pastBook87 summary span{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums;margin-left:6px}
+.pastBook87[open] summary{border-bottom:1px solid var(--line)}
+.pastBook87 .s86bar small{line-height:1.6;color:var(--muted);font-size:12px}
+.pastBook87 .s86toggle{flex:none}
+.pastBook87 .s86note{margin:10px 0;line-height:1.6}
+.compare87>div{display:grid;grid-template-columns:1.1fr repeat(3,1fr);align-items:center;gap:4px;min-height:36px;font-size:14px;color:var(--muted);text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.compare87>div:first-child{font-size:12px}
+.compare87>div>:first-child{text-align:left;color:var(--fg)}
+.compare87>div>:nth-child(2){color:var(--ink)}
+.compare87>div>small{font-size:12px}
+.compareSeason87[hidden]{display:none}
+.duel87 .compare87>div{grid-template-columns:.93fr 1fr 1fr .9fr}
+.duel87 .compare87>div:nth-child(2){font-size:12px}
+.duel87 .compareSelect87{margin:12px 0;width:100%;min-height:42px}
+.compare87+.subline{margin:10px 0 0;font-size:12px}
