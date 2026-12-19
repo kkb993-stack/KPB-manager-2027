@@ -1,0 +1,179 @@
+'use strict';
+const marks=[
+ [['war','WAR',1],['avg','타율',3,'pa'],['hr','홈런'],['h','안타'],['rbi','타점'],['r','득점'],['sb','도루'],['obp','출루율',3,'pa'],['slg','장타율',3,'pa'],['ops','OPS',3,'pa'],['bb','볼넷'],['pa','타석']],
+ [['war','WAR',1],['era','평균자책점',2,'ip'],['w','다승'],['k','탈삼진'],['sv','세이브'],['hold','홀드'],['wp','승률',3,'w'],['ip','이닝',1],['whip','WHIP',2,'ip']]
+];
+const pitStat=h=>h.ip!==undefined,paCut=y=>Math.round(games(y)*3.1),winRate=r=>r.w/(r.w+r.l||1),ipText=o=>Math.floor(o/3)+(o%3?' '+(o%3)+'/3':'');
+function leaders(rows,pit,m,y){
+ let [k,,d,cut]=m,sign=['era','whip'].includes(k)?1:-1;
+ return rows.filter(({h})=>pitStat(h)===!!pit&&h.g&&Number.isFinite(h[k])&&(!cut||(cut==='w'?h.w>=10:cut==='ip'?h.ip>=games(y):(h.pa??h.ab+h.bb)>=paCut(y))))
+ .sort((a,b)=>sign*(a.h[k]-b.h[k])||b.h.war-a.h.war).slice(0,5)
+}
+function awardSeason(rows){
+ let board=rows.filter(x=>x.h.g).sort((a,b)=>b.h.war-a.h.war),out=[],won=new Set();
+ function put(x,type,cat){
+  if(!x)return;let {p,h}=x;out.push({...summaryPlayer(p,h),type,cat});p.awards.push({year:S.y,type,cat,team:h.team})
+ }
+ put(board[0],'MVP','정규시즌');
+ put(board.find(({p})=>p.draftYear&&!p.foreign&&S.y-p.draftYear<=5&&sum(p.history.slice(0,-1),h=>h.ip??h.pa??h.ab+h.bb)<=(P(p)?30:60)),'신인왕','신인상');
+ for(let pos of ['P','C','1B','2B','3B','SS','OF','OF','OF','DH']){
+  let check=({p,h})=>!won.has(p.id)&&(pos==='P'?P(p)&&h.ip>=40:!P(p)&&h.pa>=100);
+  let winner=board.find(x=>check(x)&&(pos==='P'||x.p.pos===pos||pos==='OF'&&['LF','CF','RF'].includes(x.p.pos)));
+  if(!winner)winner=board.find(x=>check(x)&&(pos==='DH'||['1B','2B','3B','SS'].includes(pos)&&x.p.pos==='IF'));
+  if(winner){won.add(winner.p.id);put(winner,'골든글러브',pos==='P'?'투수':posLabels[pos])}
+ }
+ marks.forEach((group,i)=>group.forEach(m=>{
+  if(['war','whip','ip','bb','ops','pa'].includes(m[0]))return;
+  let a=leaders(board,i,m,S.y);
+  for(let x of a)if(x.h[m[0]]===a[0].h[m[0]]&&(x.h[m[0]]>0||m[0]==='era'))put(x,m[1]+'왕','개인 타이틀')
+ }));
+ S.awards[S.y]=out;return out
+}
+function prep(t){
+ let a=S.teams[t].slice().sort(byOV),b=a.filter(p=>!P(p)),p=a.filter(P),st={id:t,w:0,l:0,d:0,rf:0,ra:0};
+ let field=[],arms=[...p.filter(x=>x.pos==='SP'),...p.filter(x=>x.pos!=='SP')].slice(0,5);
+ for(let pos of ['C','SS','2B','3B','1B','OF','OF','OF','DH']){
+  let q=b.find(x=>!field.includes(x)&&(x.pos===pos||pos==='DH'||pos==='OF'&&['LF','CF','RF'].includes(x.pos)));
+  if(!q&&['SS','2B','3B','1B'].includes(pos))q=b.find(x=>!field.includes(x)&&x.pos==='IF');
+  if(q)field.push(q)
+ }
+ for(let q of b)if(!field.includes(q))field.push(q);
+ for(let q of p)if(!arms.includes(q))arms.push(q);
+ for(let x of a){
+  x.last={team:t,y:S.y,ov:x.ov,war:0,g:0,k:0,h:0,bb:0,hr:0,...(P(x)?{w:0,l:0,hold:0,sv:0,er:0,outs:0,ip:0,gs:0}:{rbi:0,pa:0,ab:0,tb:0,sb:0,r:0})};
+  x.history.push(x.last)
+ }
+ const entry=x=>({x,h:x.last,val:x.ov+rand(-6,6),slug:rand(-9,11),legs:rand(1,15)});
+ return {st,b:field.map(entry),p:arms.map(entry),meet:{}}
+}
+function match(away,home,maxInning=11,keep=true){
+ function initSide(t){
+  let hitters=t.b.slice(0,9),bench=t.b.slice(9,16);
+  for(let i=0;i<hitters.length&&bench.length;i++)if(Math.random()<.14)hitters[i]=bench.splice(rand(0,bench.length-1),1)[0];
+  let starter=t.p[(t.st.w+t.st.l+t.st.d+(!keep?rand(0,4):0))%Math.min(5,t.p.length)]||t.p[0];
+  if(t.p.length>12&&Math.random()<.09)starter=pick(t.p.slice(12,16));
+  let arm=starter,bat=0,used=new Set(),relief=t.p.slice(5,13),threshold=clamp(Math.round(5.4+((arm?.val||50)-70)*.055+rand(-1,1)),4,8);
+  if(!arm)arm=starter={val:36,h:{}};
+  if(!hitters.length)hitters=[{val:34,slug:0,legs:0,h:{}}];
+  if(keep){for(let b of hitters)b.h.g++;if(starter.x){arm.h.gs++;arm.h.g++}}
+  used.add(arm);
+  return {runs:0,hit:()=>hitters[bat++%hitters.length],starter,get arm(){return arm},holds:[],change(i,lead){
+   if(!relief.length||i<=threshold)return;
+   let ready=relief.filter(p=>!used.has(p));if(!ready.length)return;
+   let next=lead>0&&lead<=3&&i>=9?ready[0]:pick(ready.slice(1).length?ready.slice(1):ready);
+   arm=next;used.add(arm);if(keep)arm.h.g++;
+   if(lead>0&&lead<=3)this.holds.push(arm)
+  }}
+ }
+ let A=initSide(away),H=initSide(home),wp,lp;
+ function half(off,def,inn,bottom){
+  def.change(inn,def.runs-off.runs);let arm=def.arm,p=arm.h,outs=0,bases=[null,null,null];
+  while(outs<3){
+   let bat=off.hit(),b=bat.h,z=Math.random(),diff=bat.val-arm.val,walk=clamp(.084+diff*.0009,.035,.16),hit=clamp(.241+diff*.0021,.12,.39);
+   if(keep)b.pa++;
+   let scored=[];
+   if(z<walk){
+    if(keep){p.bb++;b.bb++}
+    if(bases[0]){if(bases[1]){if(bases[2])scored.push(bases[2]);bases[2]=bases[1]}bases[1]=bases[0]}bases[0]=bat
+   }else{
+    if(keep)b.ab++;
+    if(z<walk+hit){
+     let roll=Math.random(),hr=clamp(.08+(bat.val-69)*.005+bat.slug*.004-(arm.val-70)*.002,.01,.30);
+     let n=roll<hr?4:roll<hr+.016?3:roll<hr+.205?2:1;
+     if(keep){b.h++;p.h++;b.tb+=n;if(n===4){p.hr++;b.hr++}}
+     for(let j=2;j>=0;j--)if(bases[j]){
+      let goal=j+n+(j>=1&&Math.random()<.56?1:0);
+      if(goal>=3)scored.push(bases[j]);else bases[goal]=bases[j];bases[j]=null
+     }
+     if(n===4)scored.push(bat);else bases[n-1]=bat
+    }else{
+     outs++;if(keep){p.outs++;if(z>.81+diff*.002){b.k++;p.k++}}
+    }
+   }
+   if(bases[0]&&!bases[1]&&Math.random()<bases[0].legs*.007){bases[1]=bases[0];bases[0]=null;if(keep)bases[1].h.sb++}
+   for(let r of scored){
+    if(off.runs===def.runs){wp=off.arm;lp=arm}
+    off.runs++;if(keep){p.er++;b.rbi++;r.h.r++}
+   }
+   if(bottom&&inn>=9&&off.runs>def.runs)break
+  }
+ }
+ for(let i=1;i<=maxInning;i++){
+  half(A,H,i,false);if(i<9||A.runs>=H.runs)half(H,A,i,true);
+  if(i>=9&&A.runs!==H.runs)break
+ }
+ let margin=A.runs-H.runs;
+ if(keep){
+  for(let [t,u,x,y] of [[away,home,A,H],[home,away,H,A]]){
+   let s=t.st,j=t.meet[u.st.id]??={w:0,rf:0};s.rf+=x.runs;s.ra+=y.runs;j.rf+=x.runs;
+   if(x.runs>y.runs){s.w++;j.w++}else if(x.runs<y.runs)s.l++;else s.d++
+  }
+  if(margin){
+   let win=margin>0?A:H;
+   if(wp===win.starter&&wp.h.outs<15)wp=win.holds[0]||win.arm;
+   wp.h.w++;lp.h.l++;
+   for(let p of win.holds)if(p!==wp){if(p===win.arm)p.h.sv++;else p.h.hold++}
+  }
+ }
+ return [A.runs,H.runs]
+}
+function calculate(t){
+ for(let p of S.teams[t]){
+  let h=p.last;
+  if(P(p)){
+   h.ip=h.outs/3;h.era=27*h.er/(h.outs||1);h.wp=winRate(h);h.whip=(h.bb+h.h)/(h.ip||1);
+   h.war=one(h.ip*(5.25-h.era)/82+.025*(h.sv+h.hold)+.009*(h.k-.8*h.ip))
+  }else{
+   h.avg=h.h/(h.ab||1);h.obp=(h.h+h.bb)/(h.pa||1);h.slg=h.tb/(h.ab||1);h.ops=h.obp+h.slg;
+   h.war=one((h.ops-.61)*h.pa/32+h.sb*.02+(['C','SS'].includes(p.pos)?.65:0)*h.pa/500)
+  }
+  let days=Math.min(160,Math.round(P(p)?Math.max(h.gs*6,h.g*3.8):h.g*1.65));
+  let min=S.y<2006?150:145;
+  p.partial=(p.partial||0)+(days<min?days:0);h.credit=Number(days>=min||p.partial>=min);
+  if(p.partial>=min&&days<min)p.partial-=min
+ }
+}
+function playYear(){
+ if(S.phase!=='off'||!draft().done)return null;
+ let moves=rivals(),clubs=ids().map(prep),schedule=[],n=clubs.length;
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=0;k<games(S.y)/(n-1);k++)schedule.push((k+i+j)%2?[i,j]:[j,i]);
+ for(let i=schedule.length-1;i>0;i--){let j=rand(0,i);[schedule[i],schedule[j]]=[schedule[j],schedule[i]]}
+ for(let [a,b] of schedule)match(clubs[a],clubs[b],S.y>=2025?11:12);
+ let order=clubs.map(c=>c.st).sort((x,y)=>winRate(y)-winRate(x)),ps=[];
+ const club=t=>clubs.find(c=>c.st.id===t);
+ function series(label,a,b,need,wc=false){
+  let w=0,l=0,d=0,scores=[];
+  while(w<need&&l<need){
+   let swap=!wc&&(need===4?[2,3,4]:need===3?[2,3]:[1]).includes(scores.length);
+   let score=match(club(swap?a:b),club(swap?b:a),15,false);if(!swap)score.reverse();scores.push(score);
+   if(score[0]>score[1])w++;else if(score[0]<score[1])l++;else d++;
+   if(wc&&(w||d))break;
+   if(scores.length>24)break
+  }
+  let winner=(wc?l<2:w>l)?a:b;
+  ps.push({label,a,b,w,l,d,winner,scores});return winner
+ }
+ for(let i=0;i<n;){
+  let j=i+1;while(j<n&&winRate(order[i])===winRate(order[j]))j++;
+  let tie=order.slice(i,j);
+  if(j-i>1){
+   let points=(t,k)=>sum(tie,x=>club(t.id).meet[x.id]?.[k]||0);
+   tie.sort((a,b)=>points(b,'w')-points(a,'w')||points(b,'rf')-points(a,'rf')||(S.career[0]?.finalOrder||[]).indexOf(a.id)-(S.career[0]?.finalOrder||[]).indexOf(b.id));
+   if(tie.length===2&&((i===0&&S.y>=2020)||(i===4&&S.y>=2022))&&series((i+1)+'위 결정전',tie[0].id,tie[1].id,1)!==tie[0].id)tie.reverse();
+   order.splice(i,tie.length,...tie)
+  }
+  tie.forEach((r,k)=>r.rank=i>=5?i+1:i+1+k);i=j
+ }
+ let [a,b,c,d,e]=order.map(r=>r.id);
+ if(S.y>=2015)d=series('와일드카드',d,e,2,true);
+ let semi=series('준플레이오프',c,d,S.y<2008&&S.y!==2005?2:3);
+ let finalist=series('플레이오프',b,semi,[2008,2021].includes(S.y)?(S.y===2008?4:2):3);
+ let champ=series('한국시리즈',a,finalist,4),second=champ===a?finalist:a;
+ let finalOrder=[champ,second,...order.map(r=>r.id).filter(t=>t!==a&&t!==finalist)];
+ let me=order.find(x=>x.id===S.team);
+ for(let t of ids()){calculate(t);S.streak[t]=finances(t).over?(S.streak[t]||0)+1:0}
+ let rec={...me,y:S.y,team:S.team,champ,second,ps,finalOrder,standings:order};
+ S.career.unshift(rec);S.standings=order;if(champ===S.team)S.titles++;S.phase='result';
+ awardSeason(seasonRows(S.y));log(S.y+' 정규 '+me.rank+'위 · 한국시리즈 우승 '+short(champ));save();return moves
+}
+function seasonRows(y){return all().flatMap(p=>p.history.filter(h=>h.y===y&&h.g).map(h=>({p,h})))}
