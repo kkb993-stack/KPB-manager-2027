@@ -12,7 +12,7 @@ const pos=p=>'<span class="pos '+(P(p)||['SU','CL','LR','MR'].includes(p.pos)?'p
 const player=(p,detail='',show=true)=>btn((show?pos(p):'')+'<span><b>'+esc(p.name)+'</b>'+(detail?muted(detail):'')+'</span>','profile',p.id,'item');
 const grade=g=>'<span class="grade '+esc(g)+'">'+esc(g)+'</span>',roundName=n=>n?n+'R':'1차';
 const trophy='<img class="trophy" alt="" src="./series84.webp">';
-const logo='<div class="brand">'+mark84()+'<span>로드 투 왕조</span><small>9.0</small></div>';
+const logo='<div class="brand">'+mark84()+'<span>로드 투 왕조</span><small>9.0.1</small></div>';
 const navItems=[['home','home','단장실'],['draft','draft','드래프트'],['market','fa','영입'],['team','team','선수단'],['report','stats','결산'],['hall','cup','명예의 전당']];
 ICONS.gear='<circle cx="12" cy="12" r="3"/><path d="M9 3l1-2h4l1 2 2 1 3 0 2 4-2 2v4l2 2-2 4-3 0-2 1-1 2h-4l-1-2-2-1H4l-2-4 2-2v-4L2 8l2-4h3Z"/>';
 function theme(t){
@@ -212,7 +212,7 @@ function rules(){
  ].map(([k,v])=>'<h3 class="gap">'+k+'</h3><p class="subline">'+v+'</p>').join(''))
 }
 function settings(){
- dlg('설정','<div class="stack">'+(S?quotaUI():'')+versionPanel90()+(S&&S.phase==='off'&&!S.pending&&!S.receiving?btn('선수 에디터','editor85'):'')+btn('효과음 '+(sound?'켜짐':'꺼짐'),'sound')+btn('리그 규정과 게임 설정','rules')+(S?btn('저장 파일 내보내기','export'):'')+btn('저장 파일 불러오기','import')+(S?btn('커리어 관리 · 새 게임','saves'):'')+muted('로드 투 왕조 9.0 · 이 브라우저에 자동 저장')+'</div>')
+ dlg('설정','<div class="stack">'+(S?quotaUI():'')+versionPanel90()+(S&&S.phase==='off'&&!S.pending&&!S.receiving?btn('선수 에디터','editor85'):'')+btn('효과음 '+(sound?'켜짐':'꺼짐'),'sound')+btn('리그 규정과 게임 설정','rules')+(S?btn('저장 파일 내보내기','export'):'')+btn('저장 파일 불러오기','import')+(S?btn('커리어 관리 · 새 게임','saves'):'')+muted('로드 투 왕조 9.0.1 · 이 브라우저에 자동 저장')+'</div>')
 }
 function restore(s){
  if(![3,6,8].includes(s?.v)||!s.teams?.[s.team]||!Object.hasOwn(CLUBS,s.team)||!['result','off'].includes(s.phase)||!Number.isInteger(s.y)||!s.draft||!Array.isArray(s.career))throw Error();

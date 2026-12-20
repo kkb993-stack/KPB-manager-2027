@@ -145,12 +145,18 @@ function openingArms90(pool,trust88){
  for(const p of pool){
   if(!P(p)||p.plan||p.squad86==='farm'||p.replay||p.editor85||p.status!=='signed'||p.ov>=79)continue;
   const a=armUsage87(p);
-  if(!a||!observed87(importId87(p),true,S.y))continue;
+  const here=a&&observed87(importId87(p),true,S.y);
+  if(!here)continue;
   const work=Math.max((a.size-53)/60,(a.g-29)/25);
   const weight=clamp(work,0,1)*clamp(a.trust*1.3,0,1)*clamp(1-.036*(S.y-S.startYear),.60,1);
   const leverage=Math.max(a.close,a.setup);
   const grade=71+clamp((a.size-52)*.067,0,7)+clamp(leverage*6,0,6);
   const prior=trust88.get(p)||0;
-  trust88.set(p,prior+weight*clamp(grade-p.ov-prior,0,27))
+  // A heavily used rookie arrives this year even in a decades-old save.
+  // Use the same readiness as at a fresh start, with no guaranteed role.
+  const first=p.draftYear===S.y&&!p.foreign&&here.g>=45&&here.start<.2&&
+   Math.max(here.close,here.setup)>=.20&&leverage>=.45;
+  const ready=first?Math.max(weight,clamp(a.trust*1.55,0,1)):weight;
+  trust88.set(p,prior+ready*clamp(grade-p.ov-prior,0,first?31:27))
  }
 }
