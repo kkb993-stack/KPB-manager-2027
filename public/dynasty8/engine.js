@@ -1,5 +1,5 @@
 'use strict';
-let S=null,yr=2026,sel='SS',timer;
+let S=null,yr=2001,sel='SS',timer;
 const SAVE='road-kbo-real-v6',LEGACY='road-kbo-real-v3',own=()=>S.teams[S.team],sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),ids=()=>Object.keys(S.teams),byOV=(a,b)=>b.ov-a.ov,short=(t,y=S.y)=>clubName(t,y).split(' ')[0];
 const historicFA={
  2026:'LG김현수C1988 LG박해민B1990 HH김범수B1995 HH손아섭C1988 SS김태훈A1992 SS이승현B1991 SS강민호C1985 NC최원준A1997 KT강백호A1999 KT장성우B1990 KT황재균C1987 LT김상수B1988 HT양현종C1988 HT이준영B1992 HT조상우A1994 HT한승택C1994 HT박찬호A1995 HT최형우C1983 BE이영하B1997 BE최원준A1994 BE조수행B1993',

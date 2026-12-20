@@ -138,7 +138,7 @@ function leaderNames88(t){
 function start(){
  const last=last8(),t=sel,teams=league(yr);
  const leaders=t?leaderNames88(t):'';
- const yearBox=selectBox('startYear','시작 시즌',Array.from({length:26},(_,i)=>[2026-i,2026-i+' 시즌']),yr);
+ const yearBox=selectBox('startYear','시작 시즌',Array.from({length:26},(_,i)=>[2001+i,2001+i+' 시즌']),yr);
  const resumes=last&&CLUBS[last.team]?btn(crest84(last.team,last.y)+'<span><small>이어하기</small><b>'+last.y+' '+short(last.team,last.y)+' · '+esc(last.name)+'</b></span>'+ico('arrow'),'resume','eight-'+last.id,'return84'):'';
  const tiles=teams.map(x=>{
   const c=club84(x,yr),name=clubName(x,yr),selected=t===x;
