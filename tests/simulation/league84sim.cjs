@@ -26,7 +26,7 @@ function check(){
    const total=k=>sum(batters,p=>p.last[k]);
    const teams=ids().length;
    const g=teams*games(y);
-   assert.equal(total('g'),9*g);
+   assert.equal(S.data90?sum(batters,p=>p.last.starts90||0):total('g'),9*g);
    assert.equal(sum(active,p=>p.last.gs||0),g);
    assert.equal(sum(active,p=>P(p)?p.last.hr:0),total('hr'));
    assert(active.every(p=>Number.isFinite(p.last.war)));

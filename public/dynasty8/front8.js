@@ -1,5 +1,5 @@
 'use strict';
-let slot=0,eraChoice=false,faChoice='fixed',slotList=[],writes=Promise.resolve();
+let slot=0,eraChoice=3,faChoice='official',slotList=[],writes=Promise.resolve();
 const metaKey='rtd8-index';
 const revisions8=new WeakMap();
 const saveErrors83=new WeakMap();
@@ -18,7 +18,7 @@ function parseSlots8(raw){
 function nextSlot(){return {id:0}}
 function save(loadedRaw){
  if(!slot||!S)return Promise.resolve(false);
- const career=S,target=slot,raw=JSON.stringify(S),summary={team:S.team,y:S.y,name:S.name,phase:S.phase,titles:S.titles,pickName:S.draft?.history?.filter(x=>x.team===S.team).at(-1)?.name};
+ const career=S,target=slot,raw=JSON.stringify(S),summary={team:S.team,y:S.y,name:S.name,phase:S.phase,copied90:S.copied90,titles:S.titles,pickName:S.draft?.history?.filter(x=>x.team===S.team).at(-1)?.name};
  const resumeOnly=raw===loadedRaw;
  writes=writes.then(async()=>{
   let db=await storeDB();
@@ -93,7 +93,7 @@ async function saves8(){
  dlg('커리어 보관함','<div class="stack">'+btn('새 커리어 · 구단 선택','lobby','','primary')+slotList.map(x=>{
   const current=S&&(slot?.id||slot)===x.id;
   const detail=x.phase==='result'?'시즌 결산':x.pickName?'최근 지명 '+x.pickName:'스토브리그';
-  return '<div class="line shelf84">'+btn(emblem(x.team,false,x.y)+'<span><small>슬롯 '+x.id+(current?' · 현재':'')+' · '+esc(detail)+'</small><b>'+x.y+' '+short(x.team,x.y)+' · '+esc(x.name)+'</b></span>','resume','eight-'+x.id,'plain')+btn('결산 복사','backup',x.id,'smallBtn')+'</div>'
+  return '<div class="line shelf84">'+btn(emblem(x.team,false,x.y)+'<span><small>슬롯 '+x.id+(current?' · 현재':'')+(x.copied90?' · 9.0 사본':'')+' · '+esc(detail)+'</small><b>'+x.y+' '+short(x.team,x.y)+' · '+esc(x.name)+'</b></span>','resume','eight-'+x.id,'plain')+btn('결산 복사','backup',x.id,'smallBtn')+'</div>'
  }).join('')+muted('결산 복사는 마지막 결산을 새 슬롯으로 엽니다.')+btn('7.0 저장 복사','resume','old')+btn('JSON 파일로 새 슬롯 만들기','import')+'</div>')
 }
 function showLobby(){close();slot=0;sel='';S=null;page='home';catalog=[];comparison=[];render();window.scrollTo(0,0)}
@@ -158,7 +158,7 @@ function start(){
   '<details class="setup84"><summary>단장 설정 <span>'+(eraChoice===3?'매년 실제 지명':eraChoice===2?'첫해 실제 지명':eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')+'</span></summary>'+
   '<div class="stack"><input id="mgr" aria-label="단장 이름" maxlength="14" placeholder="단장 이름 (선택)">'+
   selectBox('eraChoice','지명 방식',[[0,'자유 드래프트'],[1,'시대별 연고지명 (근사)'],[2,'첫해 실제 지명 우선'],[3,'매년 실제 지명 우선']],+eraChoice)+
-  selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div><p class="subline" id="guideNote86" '+(eraChoice===2?'':'hidden')+'>첫해 타 구단과 부단장은 실제 지명 선수를 우선합니다. 확인된 개막 전 이적과 해외 진출을 반영하며 FA 계약은 직접 결정합니다. 2026년까지 외국인 영입을 위임하면 그해 소속 선수를 예산 내에서 우선합니다. 직접 다른 선수를 뽑을 수 있습니다. 당시 명단과 순서가 다른 경우는 스카우트 판단을 따르고 다음 해부터는 시대별 지명을 적용합니다.</p><p class="subline" id="timelineNote89" '+(eraChoice===3?'':'hidden')+'>첫해 개막 전 이동과 실제 지명을 반영합니다. 다음 해부터 2026년까지 타 구단과 부단장은 게임 내 순번에서 같은 구단·라운드의 당시 지명 선수를 우선합니다. 단장이 먼저 지명할 수 있고, 2027년부터 시대별 지명으로 전환합니다.</p><p class="subline" id="openNote88" '+(eraChoice>=2?'hidden':'')+'>자유·시대별 지명은 이전 시즌 전력에서 출발합니다. 실제 이적과 창단 명단을 우선하려면 첫해 실제 지명을 선택하세요.</p></details>'+
+  selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div><p class="subline" id="guideNote86" '+(eraChoice===2?'':'hidden')+'>첫해 타 구단과 부단장은 실제 지명 선수를 우선합니다. 확인된 개막 전 이적과 해외 진출을 반영하며 FA 계약은 직접 결정합니다. 2026년까지 외국인 영입을 위임하면 그해 소속 선수를 예산 내에서 우선합니다. 직접 다른 선수를 뽑을 수 있습니다. 당시 명단과 순서가 다른 경우는 스카우트 판단을 따르고 다음 해부터는 시대별 지명을 적용합니다.</p><p class="subline" id="timelineNote89" '+(eraChoice===3?'':'hidden')+'>첫해 개막 전 이동과 실제 지명을 반영합니다. 다음 해부터 2026년까지 타 구단과 부단장은 게임 내 순번에서 같은 구단·라운드의 당시 지명 선수를 우선합니다. 단장이 먼저 지명할 수 있고, 2027년부터 시대별 지명으로 전환합니다.</p><p class="subline" id="openNote88" '+(eraChoice>=2?'hidden':'')+'>자유·시대별 지명은 이전 시즌 전력에서 출발합니다. 실제 개막 전 이적과 창단 명단을 우선하려면 첫해 또는 매년 실제 지명 우선을 선택하세요.</p></details>'+
   btn((t?short(t,yr)+' 단장 취임':'구단을 선택하세요')+(t?ico('arrow'):''),'start','','primary full hire84',!t)+
   '<div class="file84">'+btn('저장 파일 불러오기','import','','plain')+btn('7.0 커리어 가져오기','resume','old','plain')+'</div></section></div>'
 }
@@ -229,7 +229,7 @@ function plan8(p){
  selectBox('role8','육성 포지션',(P(p)?pitch82:field82).map(k=>[k,posLabels[k]+' · '+(cost82(p,k)?'−'+cost82(p,k):'비용 없음')]),r)+
  selectBox('duration8','기간',[[1,'이번 시즌'],[2,'2시즌 유지']],p.plan?.until>S.y?2:1)+
  (!P(p)&&p.age<=28?selectBox('targetPA86','출전 목표',[[0,'풀타임 주전'],...[100,150,200,250,300,350,400,450,500].map(n=>[n,n+'타석 안팎'])],p.plan?.targetPA||0):'')+
- '<div class="brief" id="adapt82"></div>'+
+ paceControl90(p)+'<div class="brief" id="adapt82"></div>'+ 
  muted('단장 픽은 28세까지 3명, 추천은 전 연령 5명까지. 29세가 되면 픽이 만료됩니다. 부상과 휴식에 따라 출장량은 달라집니다. 성장과 성적은 보장되지 않습니다.')+'<p class="bad" id="planErr"></p>'+btn('기용 방침 적용','savePlan',p.id,'primary')+'</div>')
  $('role8').onchange=$('level8').onchange=()=>planPreview82(p);planPreview82(p)
 }
@@ -243,6 +243,11 @@ function planSave(p){
   if(level==='pick'&&own().filter(q=>q!==p&&P(q)===P(p)&&(q.squad86==='first'||q.plan?.level==='pick')).length>=14)return $('planErr').textContent='1군 확정 선수를 먼저 줄여주세요.';
   delete p.squad86;
   p.plan={level,role:r,until:S.y+Number($('duration8').value)-1,targetPA:level==='pick'&&!P(p)?Number($('targetPA86')?.value||0):0}
+ }
+ if(S.data90&&P(p)&&$('pitchCap90')){
+  const n=Number($('pitchCap90').value);
+  if([70,85,100,110].includes(n))p.limit90={y:S.y,n};
+  else delete p.limit90
  }
  log(p.name+' · '+({coach:'현장 위임',suggest:'단장 추천',pick:'단장 픽'})[level]);save();close();render();if(level==='pick')notify('단장 픽으로 지정했습니다. 선수 정보에서 겨울 특별훈련을 선택하세요.')
 }

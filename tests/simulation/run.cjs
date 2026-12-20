@@ -58,8 +58,9 @@ vm.runInContext(`
           for(let p of S.teams[club]){
             if(Object.values(p.last.roleGames||{}).reduce((a,b)=>a+b,0)!==p.last.g)throw Error('role count');
           }
-          if(sum(arms,p=>p.last.gs)!==games(y))throw Error('rotation total');
-          if(sum(field,p=>p.last.g)!==9*games(y))throw Error('field total');
+          const clubRows=typeof yearPlayers86==='function'?yearPlayers86(club):S.teams[club];
+          if(sum(clubRows,p=>p.last.gs||0)!==games(y))throw Error('rotation total');
+          if(sum(clubRows,p=>P(p)?0:S.data90?p.last.starts90||0:p.last.g)!==9*games(y))throw Error('field total');
         }
         for(const p of S.teams[club]){
           const h=p.last, q=traits(p);

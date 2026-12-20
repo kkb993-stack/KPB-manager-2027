@@ -7,7 +7,8 @@ function finishedReference87(p,h){
  const source=master.get(id);
  if(!/^\d{5}$/.test(id)||y<2001||y>2026)return;
  const known=source?.[1]||form26Data87.entries[id]?.[0];
- if(known!==p.name&&!p.sourceId&&!(p.foreign&&id!==p.id))return;
+ const asiaName=id==='55348'&&p.asia&&p.name==='라클란 웰스'&&known==='웰스';
+ if(known!==p.name&&!p.sourceId&&!(p.foreign&&id!==p.id)&&!asiaName&&!earlierName87(id,p.name))return;
  if(y===2026){
   const d=form26Data87,r=d.comparison?.[key];
   if(!r)return;
@@ -18,7 +19,7 @@ function finishedReference87(p,h){
   }
   const [avg,obp,slg,hits,hr]=r,[pa,g]=d.hitters[id];
   if(!pa)return;
-  return {y,team,pa,g,avg,obp,slg,ops:obp!=null&&slg!=null?obp+slg:null,h:hits,hr}
+  return {...runningHistory90(id,y),y,team,pa,g,avg,obp,slg,ops:obp!=null&&slg!=null?obp+slg:null,h:hits,hr}
  }
  const row=baseline[y]?.[key];
  if(!row||!arm&&!row[5])return;
@@ -31,7 +32,7 @@ function finishedReference87(p,h){
 }
 function duelTable87(p,h,real){
  const kind=type86(p,h);
- const fields=kind==='bat'?['avg','obp','slg','ops','h','hr','pa','g']:
+ const fields=kind==='bat'?['avg','obp','slg','ops','h','hr','pa','g',...(h.vs90?['sb','cs','gdp','oob90','pko90']:[])]:
   kind==='sp'?['era','w','l','ip','k','whip','g','gs']:['era','ip','k','hold','sv','whip','g'];
  const list=fields.map(k=>{
   const a=value86(h,k),b=value86(real,k);

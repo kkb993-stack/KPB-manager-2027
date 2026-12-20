@@ -81,6 +81,7 @@ function runCalendar86(clubs,schedule,interrupt){
    releasePlayer(old,S.team);old.passed82=S.y;old.noReturn=S.team;
    contract(p,S.team,o.price,1);assignNumbers();
    const q=gameEntry86(p,S.team,role);
+   if(S.data90)replacementRates90(q,club);
    if(i!==-1)a[i]=q;
    log('전반기 교체 · '+old.name+' → '+p.name+' / '+cashUSD86(o.price))
   }else log('전반기 면담 · '+(old?.name||'외국인 선수')+' 후반기 신임');

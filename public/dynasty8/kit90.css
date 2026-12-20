@@ -1,0 +1,7 @@
+.kitOptions88 .kitRef88{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.kitRef88 .source90{display:inline-flex;align-items:center;min-height:38px;margin:-6px 0}
+.kitRef88 .source90+small{margin-top:1px}
+@media(max-width:420px){
+ .kitOptions88 .kitRef88 small{font-size:11.5px;line-height:1.38}
+ .kitOptions88 .kitRef88 a{min-height:40px}
+}

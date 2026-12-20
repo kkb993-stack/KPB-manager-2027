@@ -8,11 +8,11 @@ const seg=(a,k,v)=>'<div class="seg">'+a.map(([id,label])=>btn(label,k,id,v==id?
 const table=(head,rows,cls='')=>'<div class="table '+cls+'"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
 const tr=(cells,mine=false)=>'<tr class="'+(mine?'mine':'')+'">'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
 const emblem=(t,big=false,y=S?.y||yr)=>crest84(t,y,big);
-const pos=p=>'<span class="pos '+(P(p)?'pitch':'')+'">'+esc(p.pos)+'</span>';
+const pos=p=>'<span class="pos '+(P(p)||['SU','CL','LR','MR'].includes(p.pos)?'pitch':'')+'">'+esc(p.pos)+'</span>';
 const player=(p,detail='',show=true)=>btn((show?pos(p):'')+'<span><b>'+esc(p.name)+'</b>'+(detail?muted(detail):'')+'</span>','profile',p.id,'item');
 const grade=g=>'<span class="grade '+esc(g)+'">'+esc(g)+'</span>',roundName=n=>n?n+'R':'1차';
 const trophy='<img class="trophy" alt="" src="./series84.webp">';
-const logo='<div class="brand">'+mark84()+'<span>로드 투 왕조</span><small>8.9</small></div>';
+const logo='<div class="brand">'+mark84()+'<span>로드 투 왕조</span><small>9.0</small></div>';
 const navItems=[['home','home','단장실'],['draft','draft','드래프트'],['market','fa','영입'],['team','team','선수단'],['report','stats','결산'],['hall','cup','명예의 전당']];
 ICONS.gear='<circle cx="12" cy="12" r="3"/><path d="M9 3l1-2h4l1 2 2 1 3 0 2 4-2 2v4l2 2-2 4-3 0-2 1-1 2h-4l-1-2-2-1H4l-2-4 2-2v-4L2 8l2-4h3Z"/>';
 function theme(t){
@@ -74,7 +74,7 @@ function report(){
   let me=r.standings.find(t=>t.id===reviewTeam),best=ownRows.sort((x,z)=>z.h.war-x.h.war)[0];
   content=selectBox('reportTeam','결산 구단',r.standings.map(t=>[t.id,nmAt(t.id,year)]),reviewTeam)+'<section class="stadium"><div><span class="label">'+year+' &nbsp; SEASON REVIEW</span><h1>'+(champ?short(reviewTeam,year)+' 한국시리즈 우승':nmAt(reviewTeam,year)+' '+(me.rank||r.standings.indexOf(me)+1)+'위')+'</h1><p>'+record(me)+' · 승률 '+val({v:winRate(me)},'v',3)+' · 정규 '+(me.rank||r.standings.indexOf(me)+1)+'위</p></div>'+(champ?trophy:emblem(reviewTeam,true,year))+'</section>'+
   '<div class="panel"><div class="four">'+metric('득점',me.rf)+metric('실점',me.ra)+metric('팀 WAR',fmt(sum(ownRows,x=>x.h.war)))+metric('수상',awards.filter(a=>a.team===reviewTeam).length+'회')+'</div>'+
-  (best?'<div class="spread gap"><div class="row">'+badge('팀 MVP','yellow')+player(best.p)+'</div><strong>WAR '+fmt(best.h.war)+'</strong></div>':'')+'</div>'+
+  (best?'<div class="spread gap"><div class="row">'+badge('팀 MVP','yellow')+player({...best.p,pos:best.h.role||best.p.pos},best.h.role&&best.h.role!==best.p.pos?'시즌 주 보직 · 등록 '+(posLabels[best.p.pos]||best.p.pos):'')+'</div><strong>WAR '+fmt(best.h.war)+'</strong></div>':'')+'</div>'+
   (reviewTeam===r.team?moments(r)+review8(r):'')+formReview82(ownRows)+seasonStats86(ownRows)+compareClub87(ownRows,year,reviewTeam)+groundReport89(reviewTeam,year,r.standings?.find(q=>q.id===reviewTeam))+milestonesBook88(ownRows,reviewTeam)+farmBook87(year,reviewTeam)+injuryList86(reviewTeam,year)+(typeof marketRecap86==='function'?marketRecap86(r):'')
  }else if(tab==='league'){
   content='<div class="spread wrap">'+sw+muted(pit?'ERA·WHIP 기준 '+games(year)+'이닝':'타율·출루율·장타율·OPS 기준 '+paCut(year)+'타석')+'</div><select class="category" aria-label="순위 부문" id="category">'+marks[pit].map(m=>'<option value="'+m[0]+'" '+(category===m[0]?'selected':'')+'>'+m[1]+' TOP 5</option>').join('')+'</select><div class="cards ranking">'+marks[pit].map(m=>{
@@ -82,7 +82,7 @@ function report(){
    return '<div class="panel leader '+(m[0]===category?'active':'')+'">'+title(m[1],badge('TOP 5'))+(a.map(({p,h},i)=>'<div class="line"><span class="rank '+(i?'':'first')+'">'+(i+1)+'</span>'+player(p,short(h.team,year),false)+'<span class="score '+(h.team===r.team?'link':'')+'">'+val(h,m[0],m[2])+'</span></div>').join('')||empty('해당 기록 없음'))+'</div>'
   }).join('')+'</div>'+compareLeague87(rows,year)+seasonStats86(rows,true)+milestonesBook88(rows)+farmBook87(year)
  }else if(tab==='awards'){
-  content=['주요 수상','골든글러브','개인 타이틀'].map((l,i)=>panel(title(l)+awards.filter(a=>i===0?['MVP','신인왕'].includes(a.type):i===1?a.type==='골든글러브':!['MVP','신인왕','골든글러브'].includes(a.type)).map(a=>'<div class="award">'+badge(esc(i===1?a.cat:a.type),'yellow')+player(a,short(a.team,year),false)+'<span class="end"><b>WAR '+fmt(a.war)+'</b></span></div>').join(''))).join('')
+  content=voteCard90(r)+['주요 수상','골든글러브','개인 타이틀'].map((l,i)=>panel(title(l)+awards.filter(a=>i===0?['MVP','신인왕'].includes(a.type):i===1?a.type==='골든글러브':!['MVP','신인왕','골든글러브'].includes(a.type)).map(a=>'<div class="award">'+badge(esc(i===1?a.cat:a.type),'yellow')+player(a,short(a.team,year),false)+'<span class="end"><b>WAR '+fmt(a.war)+'</b></span></div>').join(''))).join('')
  }else{
   content='<section class="stadium"><div><span class="label">KOREAN SERIES</span><h1>'+nmAt(r.champ,year)+' 우승</h1><p>'+(r.second?'준우승 · '+nmAt(r.second,year):year+' 시즌')+'</p></div>'+trophy+'</section>'+
   (r.ps?panel(title('포스트시즌')+r.ps.map(s=>'<details><summary class="line"><strong>'+s.label+'</strong><span>'+short(s.a,year)+' '+s.w+' : '+s.l+' '+short(s.b,year)+(s.d?' ('+s.d+'무)':'')+'</span>'+badge(short(s.winner,year)+' 승','blue')+'</summary><div class="row wrap gap">'+s.scores.map((a,i)=>badge((i+1)+'차전 '+a.join(' - '))).join('')+'</div></details>').join('')):'')+
@@ -120,7 +120,7 @@ function profile(id){
  if(!isD){
   const entry=routeNote88(p);
   if(entry)body+=muted(esc(entry));
-  body+=payHistory89(p)+foreignCareer86(p)+growthCurve84(p)+recent(p)+comparePlayer87(p)+lifetimeTable88(p)+pastCareer87(p)
+  body+=relayProfile90(p)+payHistory89(p)+foreignCareer86(p)+growthCurve84(p)+recent(p)+comparePlayer87(p)+lifetimeTable88(p)+pastCareer87(p)
  }
  if(p.last?.injury)body+=muted('최근 시즌 부상 발생 · 예상 결장 '+p.last.injury+(P(p)?'회 등판':'경기'));
  if(a.some(x=>x.farm86))body+='<details class="gap"><summary>2군 시즌 기록</summary>'+a.filter(x=>x.farm86).slice().reverse().map(x=>'<p>'+esc(short(x.team,x.y))+' · '+farmLine86(p,x)+'</p>').join('')+'</details>';
@@ -212,7 +212,7 @@ function rules(){
  ].map(([k,v])=>'<h3 class="gap">'+k+'</h3><p class="subline">'+v+'</p>').join(''))
 }
 function settings(){
- dlg('설정','<div class="stack">'+(S?quotaUI():'')+(S&&S.phase==='off'&&!S.pending&&!S.receiving?btn('선수 에디터','editor85'):'')+btn('효과음 '+(sound?'켜짐':'꺼짐'),'sound')+btn('리그 규정과 게임 설정','rules')+(S?btn('저장 파일 내보내기','export'):'')+btn('저장 파일 불러오기','import')+(S?btn('커리어 관리 · 새 게임','saves'):'')+muted('로드 투 왕조 8.9 · 이 브라우저에 자동 저장')+'</div>')
+ dlg('설정','<div class="stack">'+(S?quotaUI():'')+versionPanel90()+(S&&S.phase==='off'&&!S.pending&&!S.receiving?btn('선수 에디터','editor85'):'')+btn('효과음 '+(sound?'켜짐':'꺼짐'),'sound')+btn('리그 규정과 게임 설정','rules')+(S?btn('저장 파일 내보내기','export'):'')+btn('저장 파일 불러오기','import')+(S?btn('커리어 관리 · 새 게임','saves'):'')+muted('로드 투 왕조 9.0 · 이 브라우저에 자동 저장')+'</div>')
 }
 function restore(s){
  if(![3,6,8].includes(s?.v)||!s.teams?.[s.team]||!Object.hasOwn(CLUBS,s.team)||!['result','off'].includes(s.phase)||!Number.isInteger(s.y)||!s.draft||!Array.isArray(s.career))throw Error();
@@ -274,6 +274,8 @@ document.addEventListener('click',e=>{
  case 'close':close();break;
  case 'theme':root.classList.toggle('dark');try{localStorage.setItem('road-kbo-theme',root.classList.contains('dark')?'dark':'light')}catch{}if(!S)redrawStart();else render();break;
  case 'settings':settings();break;
+ case 'preview90':previewCopy90();break;
+ case 'copy90':copySeason90(b);break;
  case 'sound':sound=!sound;try{localStorage.setItem('dynasty-sound',String(sound))}catch{}tone();settings();break;
  case 'rules':rules();break;
  case 'finance':finance();break;

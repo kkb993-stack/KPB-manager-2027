@@ -42,6 +42,23 @@ const history87={
   [2006,2016,'https://www.lgtwins.com/images/sub/twins/img_emblem_05.jpg','ground']
  ]
 };
+// These sources document the drawing. Open the page only on explicit request.
+const sources90={
+ SS:[[2001,2007,'SportsLogos.Net','https://www.sportslogos.net/logos/view/45f4nmhps6k51etasy1e/Samsung-Lions-Logo/1982/Primary-Logo']],
+ HH:[[2001,2006,'SportsLogos.Net','https://www.sportslogos.net/logos/view/348339981994/Hanwha-Eagles-Logo/1994/Primary-Logo']],
+ SK:[[2001,2005,'SportsLogos.Net','https://www.sportslogos.net/logos/view/253494132000/SK-Wyverns-Logo/2000/Primary-Logo']],
+ LT:[[2001,2017,'국제신문 구단 연표','https://www.kookje.co.kr/news2011/asp/newsbody.asp?code=0600&key=20230410.99099002903']],
+ WO:[
+  [2008,2008,'조이뉴스24 창단 발표','https://www.joynews24.com/view/315531'],
+  [2009,2009,'KBO 가이드북 162쪽 · PDF','https://6ptotvmi5753.edge.naverncp.com/KBO_FILE/ebook/pdf/2009KBO_guide.pdf#page=162'],
+  [2010,2015,'SportsLogos.Net','https://www.sportslogos.net/logos/view/g5iofz217ng4txfjerh2gk2q1/Nexen-Heroes-Logo/2010/Primary-Logo']
+ ]
+};
+function badgeRef90(team,year){
+ const ref=Object.hasOwn(sources90,team)&&sources90[team].find(([start,end])=>year>=start&&year<=end);
+ if(!ref)return '<span>UNIFORM</span>';
+ return '<a class="badgeRef90" href="'+esc(ref[3])+'" target="_blank" rel="noopener noreferrer" title="'+esc(ref[2])+'" aria-label="'+year+'년 엠블럼 참고 자료 · '+esc(ref[2])+' 새 창">엠블럼 자료'+(ref[3].includes('.pdf')?' · PDF':'')+' ↗</a>'
+}
 function oldBadge87(team,year){
  if(Object.hasOwn(history87,team))return history87[team].find(([from,to])=>year>=from&&year<=to)
 }

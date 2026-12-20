@@ -80,7 +80,20 @@ function checkYears(){
  assert.doesNotMatch(crest84('LG',2017),/data-cut/);
  assert.match(badgeArt85('WO',2008),/WOORI/);
  assert.doesNotMatch(badgeArt85('WO',2009),/WOORI|NEXEN|SEOUL|KIWOOM/);
- assert.doesNotMatch(badgeArt85('WO',2008)+badgeArt85('WO',2009),/<circle/);
+ assert.doesNotMatch(badgeArt85('WO',2008),/<circle/);
+ assert.match(badgeArt85('WO',2009),/The Heroes Baseball Club in Seoul/);
+ assert.match(badgeArt85('WO',2009),/<circle/);
+ let refs=0;
+ sandbox.esc=s=>s.replaceAll('&','&amp;');
+ for(let year=2001;year<=2026;year++)for(const team of sandbox.league(year)){
+  const ref=sandbox.badgeRef90(team,year);
+  if(badgeURL87(team,year))assert.equal(ref,'<span>UNIFORM</span>');
+  else{
+   assert.match(ref,/href="https:\/\//);assert.match(ref,/rel="noopener noreferrer"/);refs++
+  }
+ }
+ assert.equal(refs,43);
+ assert.match(sandbox.badgeRef90('WO',2009),/2009KBO_guide\.pdf#page=162/);
  assert.match(badgeArt85('WO',2010),/NEXEN/);
  assert.equal(badgeArt85('WO',2016),badgeArt85('WO',2018));
  assert.match(badgeArt85('LT',2009),/SINCE 1982/);

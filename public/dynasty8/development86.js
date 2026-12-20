@@ -109,7 +109,7 @@ function substitutes86(t){
    if(!best)return q;
    best.last.role=role;best.last.penalty=cost82(best,role);
    fill=list.find(e=>e.x===best);
-   if(!fill){fill=entry86(best,t.st.id);list.push(fill)}
+   if(!fill){fill=entry86(best,t.st.id);if(S.data90)replacementRates90(fill,t);list.push(fill)}
    q.substitute86=best.id;used.add(best.id);
    const slot={day,role,forId:q.x.id,name:q.x.name,days:0};
    (fill.h.callups86??=[]).push(slot)

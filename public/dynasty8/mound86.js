@@ -64,16 +64,27 @@ function starter86(team,keep){
  }
  // A healthy ace can take five turns in 21 team games in early seasons.
  // The other four slots get four turns each. Preserve a four-game interval.
- if(S.y<2009&&team.p.length>=5){
+ if(team.p.length>=5&&(S.y<2009||S.data90&&!S.plainPitch90&&S.y<=2026)){
   if(!team.rotation86){
    const arms=team.p.slice(0,5);
-   const best=arms.filter(q=>q.stamina>=9&&q.val>=82).sort((a,b)=>b.val-a.val)[0];
+   let best=S.y<2009&&arms.filter(q=>q.stamina>=9&&q.val>=82).sort((a,b)=>b.val-a.val)[0];
+   if(S.data90&&!S.plainPitch90&&!best){
+    const plan=arms.map(q=>armUsage87(q.x));
+    const scheduled=plan.map(a=>a&&a.size>=132&&a.trust>.65?a.g*a.start:0);
+    const need=Math.max(...scheduled)-games(S.y)/5;
+    if(need>.85){
+     best=arms[scheduled.indexOf(Math.max(...scheduled))];
+     team.turns90=Math.min(Math.floor(games(S.y)/21),Math.ceil(need/.8))
+    }
+   }
    if(!best)team.rotation86=[0,1,2,3,4];
    else{
     const a=arms.indexOf(best),[b,c,d,e]=[0,1,2,3,4].filter(j=>j!==a);
     team.rotation86=[a,b,c,d,a,e,b,c,a,d,e,b,a,c,d,e,a,b,c,d,e]
    }
   }
+  const extra=team.turns90;
+  if(extra&&day>=extra*21)return team.rotation86[16+(day-extra*21)%5];
   return team.rotation86[day%team.rotation86.length]
  }
  return day%Math.min(5,team.p.length)
@@ -88,6 +99,9 @@ function outing86(arm){
   // Correct for early hooks when estimating an outing from completed innings.
   const baseline=a.length+(S.data87?.48:.32)+clamp((a.size-115)/145,-.18,.35);
   length+=clamp((baseline-length)*a.trust*.55,-.48,.65)
+ }
+ if(S.data90&&!S.plainPitch90&&a&&a.start>.5){
+  length+=a.trust*clamp((a.length-5.5)*.42+(a.size-125)*.003,-.35,.63)
  }
  if(arm.h.outs>600)length-=clamp((arm.h.outs-600)/72,0,1);
  return clamp(Math.round(length+rand(-1,1)),4,8)

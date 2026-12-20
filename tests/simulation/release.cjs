@@ -22,7 +22,7 @@ function run(){
    if(field.some(p=>p.pos==='C'))assert.equal(field[0].pos,'C');
    const entrants=yearPlayers86(t);
    assert.equal(sum(entrants.filter(P),p=>p.last.gs),games(S.y));
-   assert.equal(sum(entrants.filter(p=>!P(p)),p=>p.last.g),9*games(S.y));
+   assert.equal(sum(entrants.filter(p=>!P(p)),p=>S.data90?p.last.starts90||0:p.last.g),9*games(S.y));
    for(const p of entrants)if(p.last.squad86===2&&p.last.g)assert(p.last.callups86?.length&&p.squad86!=='farm');
    for(let p of S.teams[t]){
     assert.equal(sum(Object.values(p.last.roleGames||{}),x=>x),p.last.g);

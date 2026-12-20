@@ -34,7 +34,7 @@ function yearBook87(y){
 function extraRecord87(id,y,pitch){
  const data=typeof ledgerLine87==='function'?ledgerLine87(id,y,pitch):{};
  const more=yearBook87(y).get((pitch?'p':'b')+id);
- const h={...data,...more,...(typeof archiveLine86==='function'?archiveLine86(id,y,pitch):{})};
+ const h={...(!pitch&&typeof runningHistory90==='function'?runningHistory90(id,y):{}),...data,...more,...(typeof archiveLine86==='function'?archiveLine86(id,y,pitch):{})};
  const lg=leagueRates87[y];
  if(!pitch&&h.obp!=null&&h.slg!=null&&lg){
   h.ops=Math.round((h.obp+h.slg)*1000)/1000;

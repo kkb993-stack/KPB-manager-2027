@@ -47,7 +47,7 @@ function measure(){
     assert(draft().done&&playYear());
     const pool=all(),active=Object.values(S.teams).flat(),hitters=active.filter(q=>!P(q));
     assert.equal(pool.filter(q=>key(q)===id).length,1,'identity');
-    assert.equal(sum(hitters,q=>q.last.g),9*games(y)*ids().length);
+    assert.equal(sum(hitters,q=>S.data90?q.last.starts90||0:q.last.g),9*games(y)*ids().length);
     assert.equal(sum(active,q=>q.last.gs||0),games(y)*ids().length);
     assert.equal(sum(hitters,q=>q.last.hr),sum(active,q=>P(q)?q.last.hr:0));
     if(y===2001)tracked=hitters.filter(q=>q!==p&&q.draftYear===2001&&q.age<=21)

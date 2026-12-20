@@ -19,7 +19,7 @@ function run(){
     const arms=Object.values(S.teams).flat().filter(P),bats=Object.values(S.teams).flat().filter(p=>!P(p));
     const total=(k,a=bats)=>sum(a,p=>p.last[k]);
     const count=games(y)*ids().length;
-    assert.equal(total('g'),9*count);
+    assert.equal(S.data90?sum(bats,p=>p.last.starts90||0):total('g'),9*count);
     assert.equal(total('gs',arms),count);
     assert.equal(total('hr'),total('hr',arms));
     assert.equal(total('r'),total('ra',arms));

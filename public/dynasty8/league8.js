@@ -92,6 +92,7 @@ function lineup82(t){
   battingEdge.set(p,clamp((q.contact+q.slug+q.eye)/9,-1,3)+1.5*prospectTrust84(p,t))
  }
  if(typeof lineupBat87==='function')for(let p of pool)if(!P(p))battingEdge.set(p,(battingEdge.get(p)||0)+lineupBat87(p));
+ if(S.data90){regulars90(pool,battingEdge,trust88);openingArms90(pool,trust88)}
  // Reserve explicit assignments, then fill eligible positions before emergency coverage.
  for(let pass of ['pick','normal','cover'])for(let [i,r] of slots.entries()){
   if(selected[i])continue;
@@ -113,6 +114,7 @@ function lineup82(t){
    if(P(p)&&pass!=='pick'&&typeof workloadFit87==='function')s+=workloadFit87(p,r,t);
    if(pass==='normal'&&!P(p))s+=(battingEdge.get(p)||0)+(p.pos===r?1:0);
    if(pass==='normal'&&!request&&typeof secondary87==='function'&&secondary87(p,r))s-=6;
+   if(pass==='normal'&&S.data90&&S.y===2026&&!request)s+=assignment90(p,r);
    if(r==='DH'&&p.pos==='DH')s+=6;
    if(r!=='DH'&&p.pos==='DH'&&!request)s-=18;
    if(pass==='cover'&&p.pos==='1B'&&r!=='1B')s-=12;
@@ -151,12 +153,18 @@ function lineup82(t){
    const idx=queue.findIndex(predicate);
    if(idx>=0&&group.length+bench.length<14)bench.push(queue.splice(idx,1)[0])
   };
-  if(pitching)select(q=>q.pos==='SP');
+  if(pitching){
+   // Prefer a proven import for the swing start when three imports share two game slots.
+   if(S.data90&&regularGameLimit85(t)===2&&pool.filter(q=>q.foreign&&!q.asia).length>2)
+    select(q=>q.pos==='SP'&&q.foreign&&!q.asia&&armUsage87(q)?.start>=.5);
+   select(q=>q.pos==='SP')
+  }
   else{
    const catcher=q=>q.pos==='C',middle=q=>['IF','2B','SS','3B'].includes(q.pos),outfield=q=>role(q)==='OF';
    if(!bench.some(catcher))select(catcher);
    if(!bench.some(middle))select(middle);
    if(!bench.some(outfield))select(outfield);
+   if(S.data90)select(q=>q.pos!=='C'&&opportunityBat90(q)?.volume>=2.6);
    if(bench.filter(middle).length<2)select(middle);
    select(q=>q.pos!=='C'&&q.pos!=='DH')
   }

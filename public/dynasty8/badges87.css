@@ -41,6 +41,7 @@
  clip-path:polygon(10% 40%,16% 33%,23% 27%,31% 22%,41% 18%,50% 17%,60% 18%,69% 21%,78% 26%,85% 32%,91% 40%,84% 49%,84% 52%,80% 52%,84% 55%,83% 59%,74% 61%,50% 89%,35% 71%,25% 70%,31% 66%,27% 62%,26% 66%,17% 69%,22% 54%,17% 52%,20% 56%,12% 56%,10% 52%,11% 48%,14% 45%);
  transform:translateY(-3%) scale(1.18)
 }
+.kitHeader88 .badgeRef90{display:inline-flex;align-items:center;min-height:34px;margin:-5px 0 -3px;font-size:12px;font-weight:700;line-height:1.25;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .club84 .crest84{width:49px}
 .club84{padding:8px 10px;gap:9px}
 .club84 .icon{right:6px;top:6px}

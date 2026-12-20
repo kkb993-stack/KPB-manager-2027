@@ -52,6 +52,7 @@ function workloadFit87(p,r,t){
  let score;
  if(r==='SP'){
   score=trust*(12*(start-.55)+7*proven-14*Math.max(close,setup));
+  if(S.data90&&!S.plainPitch90&&starter)score+=trust*clamp((size-115)*.25,-5,11);
   // Offset the generic out-of-position charge only on evidence of a switch.
   if(p.pos!=='SP'&&starter&&!requested)score+=clamp(18*trust*start,0,11)
  }else{
@@ -135,4 +136,21 @@ function weightedArm87(options,r,lead=0){
  let roll=Math.random()*sum(weights,w=>w);
  for(let i=0;i<options.length;i++)if((roll-=weights[i])<=0)return options[i];
  return options.at(-1)
+}
+
+// Signed pitchers who actually carried a full relief or rotation workload
+// get a chance to compete even when an early scouting grade was low.
+function openingArms90(pool,trust88){
+ if(S.y>2026||S.noOpenArms90)return;
+ for(const p of pool){
+  if(!P(p)||p.plan||p.squad86==='farm'||p.replay||p.editor85||p.status!=='signed'||p.ov>=79)continue;
+  const a=armUsage87(p);
+  if(!a||!observed87(importId87(p),true,S.y))continue;
+  const work=Math.max((a.size-53)/60,(a.g-29)/25);
+  const weight=clamp(work,0,1)*clamp(a.trust*1.3,0,1)*clamp(1-.036*(S.y-S.startYear),.60,1);
+  const leverage=Math.max(a.close,a.setup);
+  const grade=71+clamp((a.size-52)*.067,0,7)+clamp(leverage*6,0,6);
+  const prior=trust88.get(p)||0;
+  trust88.set(p,prior+weight*clamp(grade-p.ov-prior,0,27))
+ }
 }

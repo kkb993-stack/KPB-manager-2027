@@ -23,7 +23,7 @@ function storeDB(){
  return dbPromise
 }
 function initial(watchDraft=false){
- S={v:8,data87:true,data88:true,data89:true,watchDraft85:watchDraft,startYear:yr,era:typeof eraChoice!=='undefined'&&eraChoice,faMode:typeof faChoice!=='undefined'?faChoice:'fixed',salt:rand(1,9999999),team:sel,y:yr,name:$('mgr').value.trim()||'단장',phase:'off',teams:{},free:[],foreignFree:[],retired:[],used:[],log:[],career:[],standings:[],titles:0,attempts:{},streak:{},fees:{},signed:{},draftCost:0};
+ S={v:8,data87:true,data88:true,data89:true,data90:true,watchDraft85:watchDraft,startYear:yr,era:typeof eraChoice!=='undefined'&&eraChoice,faMode:typeof faChoice!=='undefined'?faChoice:'fixed',salt:rand(1,9999999),team:sel,y:yr,name:$('mgr').value.trim()||'단장',phase:'off',teams:{},free:[],foreignFree:[],retired:[],used:[],log:[],career:[],standings:[],titles:0,attempts:{},streak:{},fees:{},signed:{},draftCost:0};
  if(S.era===3)S.timeline89=true;
  S.historyFirst86=S.era===2||S.era===3;S.era=!!S.era;
  for(let id of league(yr))S.teams[id]=[];
@@ -443,6 +443,7 @@ function foreigners(){
  returnMarket85(pool,held);replayImports82(pool);
  if(S.data89&&typeof depthMarket89==='function')depthMarket89(pool,held);
  if(S.y===2026&&S.data87&&S.y===S.startYear&&typeof applyArmRole87==='function')pool.forEach(applyArmRole87);
+ if(S.data90)pool.forEach(p=>{importField90(p);if(S.y===2026)assignImport90(p)});
  return pool.filter(p=>!p.asia||S.y>=2026).map(p=>{if(S.attempts[p.id]?.usd)p.usd=S.attempts[p.id].usd;return S.foreignFree.includes(p)?p:seedTalent85(p,'foreign')}).sort(byOV)
 }
 function maxUSD(p,t){return importMax85(p,t)}
@@ -600,6 +601,7 @@ function fromDB([id,n,b,f,a],r){
  p.pos=rosterRole86(p,y,t,a);
  if(y<S.y&&typeof attachDefense87==='function')attachDefense87(p,y,t);
  if(typeof openingRole87==='function'&&!winterRoles86.has(id+'/'+t+'/'+y))p.pos=openingRole87(p,y);
+ if(S.data90)p.pos=firstField90(p,y,t);
  if(t==='SS'&&S.y===2026)p.jersey=({'구자욱':5,'원태인':18,'이재현':7,'김영웅':30,'강민호':47,'김지찬':58,'배찬승':55,'디아즈':0})[n];
  p.payHist=years.slice(-3).map(z=>salary(z[3]));return seedTalent85(identify83(source82(p)),'roster')
 }

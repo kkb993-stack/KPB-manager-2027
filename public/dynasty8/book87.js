@@ -6,7 +6,7 @@ const pastFields87={
  sp:['era','w','l','ip','k','whip','g','fip','k9','b9'],
  rp:['era','ip','k','hold','sv','whip','g','w','l','fip'],
  pitch:['era','w','l','ip','k','whip','g','fip','k9','b9'],
- extraBat:['opsPlus','iso','babip','kr','br','ab','tb','sb600','pa'],
+ extraBat:['opsPlus','iso','babip','kr','br','ab','tb','sb600','pa','sb','cs','gdp','oob90','pko90'],
  extraArm:['fip','k9','b9','hr9','kb','kbb','h9','oppAvg','strikePct']
 };
 function pastCareer87(p){
@@ -53,6 +53,19 @@ function compareClub87(rows,y,t){
  '<div class="compare87"><div><b>정규시즌</b><b>게임</b><b>KBO</b><b>차이</b></div>'+metrics+'</div>'+
  '<p class="subline">정규시즌 기준입니다. 실제 구단은 시즌 도중 이적한 선수의 소속별 기록을 포함합니다.</p></details>'
 }
+function compareRunning90(bats,arms,y,pa,total,line){
+ if(!bats.some(x=>x.h.seen90)||!runBook90[y]||!pitchPace90[y])return '';
+ const [gdp,sb,cs,oob,pko]=runBook90[y].total;
+ const steals=total(bats,'sb'),attempts=steals+total(bats,'cs');
+ const pitches=total(arms,'np90'),starts=total(arms,'gs');
+ const trend=[87.24653,85.62778,86.08681,86.27361][y-2023];
+ return line('타석당 투구',pitches/pa,pitchPace90[y].pace,2)+
+  line('선발 평균 구수',total(arms,'startNP90')/starts,trend,1)+
+  line('병살타',total(bats,'gdp'),gdp,0)+
+  line('도루 시도',attempts,sb+cs,0)+line('도루',steals,sb,0)+
+  line('성공률',100*steals/attempts,100*sb/(sb+cs),1,'%')+
+  line('주루사',total(bats,'oob90'),oob,0)+line('견제사',total(bats,'pko90'),pko,0)
+}
 function compareLeague87(rows,y){
  const ref=y===2026&&typeof form26Data87!=='undefined'?form26Data87.lg:leagueRates87[y];
  if(!ref||!rows.length||!S.career?.some(x=>x.y===y))return '';
@@ -65,8 +78,9 @@ function compareLeague87(rows,y){
  const both=(k,n)=>line(k==='bb'?'볼넷률':k==='k'?'삼진율':'홈런율',100*total(bats,k)/pa,100*ref[k],n,'%');
  const metrics=line('타율',h/ab,ref.avg,3)+line('출루율',(h+bb+total(bats,'hbp'))/Math.max(1,pa-total(bats,'sac')),ref.obp,3)+line('장타율',tb/ab,ref.slg,3)+
   line('OPS',(h+bb+total(bats,'hbp'))/Math.max(1,pa-total(bats,'sac'))+tb/ab,ref.obp+ref.slg,3)+both('hr',2)+both('bb',1)+both('k',1)+
-  line('ERA',27*total(arms,'er')/outs,ref.era,2)+line('WHIP',3*(total(arms,'h')+total(arms,'bb'))/outs,ref.whip,2);
+  line('ERA',27*total(arms,'er')/outs,ref.era,2)+line('WHIP',3*(total(arms,'h')+total(arms,'bb'))/outs,ref.whip,2)+
+  compareRunning90(bats,arms,y,pa,total,line);
  return '<details class="pastBook87 panel"><summary>리그 평균 비교 <span>'+y+'년 KBO</span></summary>'+
   '<div class="compare87"><div><b>정규시즌</b><b>게임</b><b>실제</b><b>차이</b></div>'+metrics+'</div>'+
-  '<p class="subline">실제 수치는 해당 시즌의 개인 기록을 합산한 값입니다. 팀별 합계나 공식 집계와 소폭 다를 수 있습니다. 비율 차이는 %p입니다.</p></details>'
+  '<p class="subline">주루·병살은 리그 합계입니다. 선발 투구 수는 2023~2026년 중계 자료에서 계산했습니다. 개인 기록 합산과 구단 집계는 차이가 있을 수 있습니다. 비율 차이는 %p입니다.</p></details>'
 }

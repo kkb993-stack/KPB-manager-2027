@@ -84,7 +84,7 @@ function audit(){
   let pool=all().filter(p=>p.last?.y===S.y),arms=pool.filter(P),bats=pool.filter(p=>!P(p));
   const h=target.last,lg=k=>sum(arms,p=>p.last[k]),bat=k=>sum(bats,p=>p.last[k]);
   assert.equal(lg('gs'),ids().length*games(S.y));
-  assert.equal(bat('g'),ids().length*9*games(S.y));
+  assert.equal(S.data90?sum(bats,p=>p.last.starts90||0):bat('g'),ids().length*9*games(S.y));
   for(let k of ['hr','h','bb','k'])assert.equal(lg(k),bat(k),k);
   assert.equal(lg('ra'),bat('r'));assert(lg('er')<=lg('ra'));assert.equal(lg('w'),lg('l'));
   for(let p of arms){

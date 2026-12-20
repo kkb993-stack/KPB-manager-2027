@@ -29,7 +29,7 @@ function run(){
  function check(){
   let a=Object.values(S.teams).flat();
   assert.equal(sum(a,p=>p.last.gs||0),games(S.y)*ids().length);
-  assert.equal(sum(a,p=>P(p)?0:p.last.g),9*games(S.y)*ids().length);
+  assert.equal(sum(a,p=>P(p)?0:S.data90?p.last.starts90||0:p.last.g),9*games(S.y)*ids().length);
   assert.equal(sum(a,p=>P(p)?p.last.hr:-p.last.hr),0);
   for(const p of a){
    assert(Number.isInteger(p.pot)&&p.pot>=p.ov&&p.pot<=99,p.name+' '+p.ov+'/'+p.pot);

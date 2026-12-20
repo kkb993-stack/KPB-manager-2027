@@ -26,10 +26,16 @@ function leagueEnvironment86(clubs){
  const y=S.y,base=environment86(y),ref=eraProfile86(y);
  const live26=y===2026&&S.data87&&typeof form26Data87!=='undefined'?form26Data87.lg:null;
  const [hbp,double,triple,sb]=live26?[live26.hbp*10000,live26.double*1000,live26.triple*1000,19]:contactFactors86[y-2001]||[137,175,16,19];
- const contact={...scoreProfile87(y),hbp:hbp/10000,double:double/1000,triple:triple/1000,run:sb/13,
+ const course=S.data90?runningEnv90(y):{};
+ const contact={...scoreProfile87(y),...course,hbp:hbp/10000,double:double/1000,triple:triple/1000,run:sb/13,
   advance:y>=2019?.76:y>=2008?.66:y<=2005?.61:.63,
-  firstToThird:y>=2019?.30:y>=2008?.18:0};
- if(y===2006)return {...base,...contact,walk:.081,power:base.power-.0005,hit:base.hit-.0015,strike:.8475};
+  firstToThird:course.rush90||(y>=2019?.30:y>=2008?.18:0)};
+ if(course.dp90){
+  contact.bunt87*=y<2007?1.16:y<2014?1.1:y<2019?1.21:1.09;
+  contact.advance+=y<2019?.105:.065;
+  contact.reach87*=1.034
+ }
+ if(y===2006)return {...base,...contact,walk:.081,power:base.power-(course.dp90?.0046:.0005),hit:base.hit-(course.dp90?.004:.0015),strike:.8475};
  const bats=[],arms=[];
  for(const c of clubs){
   c.b.forEach((b,i)=>bats.push({b,w:i<9?.85/9:.15/Math.max(1,c.b.length-9)}));
@@ -40,8 +46,8 @@ function leagueEnvironment86(clubs){
  const attack=bat(x=>x.val),pitch=arm(x=>x.val);
  const defense=bat(x=>x.val*.56+38+x.field);
  const advantage=attack-pitch;
- const walk=ref.walk*(y>=2019?.983:.967)-advantage*.0007-bat(x=>x.eye)*.00215+arm(x=>x.control)*.001+arm(x=>x.command86)*.007;
- const hit=.905*(ref.avg-.004)-.239-(78-defense)*.0016-advantage*.0021-bat(x=>x.contact)*.00135+arm(x=>x.stuff)*.0007;
+ const walk=ref.walk*((y>=2019?.983:.967)+(course.dp90&&y<2014?.021:0))-advantage*.0007-bat(x=>x.eye)*.00215+arm(x=>x.control)*.001+arm(x=>x.command86)*.007;
+ const hit=.905*(ref.avg-.004+(course.dp90?(y<2006?.0044:y<2014?.003:.0024):0))-.239-(78-defense)*.0016-advantage*.0021-bat(x=>x.contact)*.00135+arm(x=>x.stuff)*.0007;
  const strike=1-ref.strike*.990-advantage*.002-bat(x=>x.contact)*.0015+arm(x=>x.stuff)*.0016+arm(x=>x.breaking)*.002;
  const impact=bat(x=>(x.val-69)*.00285+x.slug*.00565)-arm(x=>(x.val-70)*base.hrSuppression+x.movement*.0025);
  let target=ref.homers*(y>=2017?.911:.892);

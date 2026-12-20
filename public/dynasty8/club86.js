@@ -28,8 +28,9 @@ function injuryList86(team,y){
 function playerAssignment86(p){
  const choice=p.plan?.level==='pick',course=p.course86?.y===S.y?courses86[p.course86.k]:null;
  return '<div class="assignment86">'+
+  (P(p)&&S.data90&&pitchLimit90(p)?'<b>선발 관리 · '+pitchLimit90(p)+'구</b>':'')+
   (choice?'<b>단장 픽 · '+posLabels[p.plan.role]+(!P(p)?p.plan.targetPA?' / '+p.plan.targetPA+'타석 목표':' / 풀타임 주전':'')+'</b>':'')+
-  btn(p.plan?'기용 방침 변경':p.age<=28?'단장 픽 · 기용 방침':'추천 · 감독에게 맡기기','plan8',p.id,'full faint')+
+  btn(S.data90&&P(p)?(p.age<=28?'단장 픽 · 보직 · 선발 투구 수':'기용 방침 · 선발 투구 수'):p.plan?'기용 방침 변경':p.age<=28?'단장 픽 · 기용 방침':'추천 · 감독에게 맡기기','plan8',p.id,'full faint')+
   (choice&&!course?btn('겨울 특별훈련 선택','training86',p.id,'full'):'')+(course?badge(course[0]+' 참가 확정','blue'):'')+'</div>'
 }
 function trainingRoom86(p){

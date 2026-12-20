@@ -14,9 +14,14 @@ function awardSeason(rows){
  function put(x,type,cat){
   if(!x)return;let {p,h}=x;out.push({...summaryPlayer(p,h),type,cat});(p.awards??=[]).push({year:S.y,type,cat,team:h.team})
  }
+ if(S.data90){
+  const [mvp,rookie]=awardsVote90(board);
+  put(mvp,'MVP','정규시즌');put(rookie,'신인왕','신인상')
+ }else{
  let nominees=board.slice(0,8).map(x=>({...x,score:x.h.war+(pitStat(x.h)?x.h.w*.04:x.h.hr*.018)+stable(x.p,'vote'+S.y)%80/100}));
  put(nominees.sort((a,b)=>b.score-a.score)[0],'MVP','정규시즌');
  put(board.find(({p})=>eligible8(p)),'신인왕','신인상');
+ }
  for(let pos of ['P','C','1B','2B','3B','SS','OF','OF','OF','DH']){
   let check=({p,h})=>!won.has(p.id)&&(pos==='P'?P(p)&&h.ip>=40:!P(p)&&h.pa>=100);
   let winner=board.find(x=>check(x)&&(pos==='P'||x.h.role===pos||pos==='OF'&&['LF','CF','RF'].includes(x.h.role)));
@@ -34,10 +39,10 @@ function entry86(x,t){
  const h=x.last,swing=Number.isFinite(h.swing)?h.swing:form82(x,h);
  const q=moundTools86(x,traits(x));
  const staff=typeof staffBonus86==='function'?staffBonus86(x,t):0;
- const raw=(P(x)?moundValue86(x,q,swing):x.ov+swing)+staff;
+ const raw=(P(x)?moundValue86(x,q,swing):x.ov+swing+(S.data90?gameBat90(x):0))+staff;
  const val=clamp(raw-h.penalty,30,108);
  const grade=x.ov*.6+val*.4+12*prospectTrust84(x,t);
- return {x,h,raw,val,...q,rest:0,grade,share:Math.exp((grade-70)/5.5)}
+ return {x,h,raw,val,...q,tempo90:S.data90?paceTrait90(x):0,info90:S.data90?sideInfo90(x):undefined,rest:0,grade,share:Math.exp((grade-70)/5.5)}
 }
 function prep(t){
  let a=S.teams[t].slice().sort(byOV),st={id:t,w:0,l:0,d:0,rf:0,ra:0};
@@ -53,6 +58,7 @@ function prep(t){
 }
 function match(away,home,maxInning=11,keep=true){
  const env=away.environment86||environment86(S.y);
+ const tempo90=S.data90?(pitchPace90[S.y]||pitchPace90[2026]).adj/1000:0;
  const venue=S.data89&&!S.parkOff89?stadium89(home.st.id,S.y):null;
  function initSide(t){
   const defendingHome=t.st===home.st;
@@ -74,7 +80,33 @@ function match(away,home,maxInning=11,keep=true){
   const limit=regularGameLimit85(t.st.id);
   const blocked=new Set();
   if(limit<forLimit(t.st.id)){
-   const order=[starter,...t.b,...t.p.filter(q=>q!==starter)].filter(q=>q?.x.foreign&&!q.x.asia);
+   let order=[starter,...t.b,...t.p.slice(S.data90?5:0).filter(q=>q!==starter)].filter(q=>q?.x.foreign&&!q.x.asia);
+   if(S.data90&&keep&&order.length>limit){
+    const game=t.st.w+t.st.l+t.st.d;
+    const rested=q=>!q.rest&&(q.restThrough86==null||game>q.restThrough86);
+    // Rotate a registered sixth starter through the back of the rotation.
+    // A manager's specific assignment and medical rest take precedence.
+    const spot=t.p.slice(13).find(q=>q.x.foreign&&!q.x.asia&&(q.x.pos==='SP'||q.h.role==='SP')&&rested(q));
+    if(spot&&starterIndex===4&&!starter.x.foreign&&starter.x.plan?.level!=='pick'&&
+       game-(spot.lastSpot90??-15)>=15&&game-(spot.lastDay86??-4)>=4){
+     starter=spot;spot.lastSpot90=game
+    }
+    // Three position players can share two places. Give a healthy reserve a
+    // turn at his own slot, without sitting a manager's designated starter.
+    const spare=game%6===2&&order.every(q=>t.b.includes(q))&&order.find(q=>t.b.indexOf(q)>=9&&rested(q));
+    const rotateOut=spare&&order.find(q=>t.b.indexOf(q)<9&&!q.x.plan&&rested(q)&&
+     (q.h.role===spare.h.role||natural82(spare.x,q.h.role)));
+    const priority=q=>{
+     if(q===starter)return 100;
+     if(rotateOut&&q===spare)return 54;
+     if(q===rotateOut)return 45;
+     if(!rested(q))return -100;
+     if(t.b.includes(q))return t.b.indexOf(q)<9?50:1;
+     // A reliever who worked yesterday yields to a fresh foreign arm.
+     return (q.lastDay86===game-1?-20:0)+(t.p.indexOf(q)===5?10:5)-q.h.g*.048
+    };
+    order.sort((a,b)=>priority(b)-priority(a))
+   }
    for(const q of order.slice(limit))blocked.add(q)
   }
   const coverIndex=(bench,r)=>{
@@ -83,17 +115,21 @@ function match(away,home,maxInning=11,keep=true){
   };
   let hitters=t.b.slice(0,9),bench=t.b.slice(9).filter(q=>!q.rest&&!blocked.has(q));
   for(const [i,b] of hitters.entries())if(blocked.has(b)){
-   let j=coverIndex(bench,b.h.role);
+   const rotateIn=S.data90&&keep&&limit===2&&b.x.foreign&&t.b.filter(q=>q.x.foreign&&!q.x.asia).length>limit
+    ?bench.findIndex(q=>q.x.foreign&&!q.x.asia&&(q.h.role===b.h.role||natural82(q.x,b.h.role))):-1;
+   let j=rotateIn>=0?rotateIn:coverIndex(bench,b.h.role);
    const sub=bench.splice(Math.max(0,j),1)[0]||t.b.slice(9).find(q=>!blocked.has(q)&&!hitters.some(h=>h.x===q.x));
    if(sub)hitters[i]={...sub,h:sub.h,subRole85:b.h.role}
   }
   if(keep&&typeof assignChances86==='function')assignChances86(t,hitters,bench,blocked);
+  const modern=keep&&S.data90;
+  const order90=modern?hitters.slice().sort((a,b)=>b.val-a.val):[];
   for(let [i,b] of hitters.entries()){
    let r=b.subRole85||b.h.role;
    // Share starts only with a competitive reserve at this position.
    const peer=bench.some(q=>natural82(q.x,r)&&q.val>=b.val-9);
-   const rotate=keep&&peer&&bench.filter(q=>q.x.pos!=='C').length>1&&b.x.plan?.level!=='pick'&&Math.random()<clamp(.28-(b.val-69)*.011+(b.rotate87||0),.015,.43);
-   if(bench.length&&(unavailable(b,keep,false)||rotate||keep&&r==='C'&&Math.random()<(b.x.plan?.level==='pick'?(!b.x.plan.targetPA||b.x.plan.targetPA>=450?.025:.075):.13))){
+   const rotate=!modern&&keep&&peer&&bench.filter(q=>q.x.pos!=='C').length>1&&b.x.plan?.level!=='pick'&&Math.random()<clamp(.28-(b.val-69)*.011+(b.rotate87||0),.015,.43);
+   if(bench.length&&(modern?sitBatter90(b,r,bench,peer,order90.indexOf(b)):unavailable(b,keep,false)||rotate||keep&&r==='C'&&Math.random()<(b.x.plan?.level==='pick'?(!b.x.plan.targetPA||b.x.plan.targetPA>=450?.025:.075):.13))){
     // Weighted rotation among eligible reserves; count prior appearances across all positions.
     let options=bench.filter(q=>natural82(q.x,r)&&(!rotate||q.val>=b.val-9));
     let threshold=Math.max(...options.map(q=>q.grade))-12;
@@ -125,7 +161,7 @@ function match(away,home,maxInning=11,keep=true){
     for(let [slot,b] of focus.entries())if(hitters.indexOf(b)>slot+1)hitters.splice(slot+1,0,...hitters.splice(hitters.indexOf(b),1))
    }
   const day=t.st.w+t.st.l+t.st.d;
-  let reserve=t.p.slice(13).filter(q=>!q.rest&&!blocked.has(q)&&(!keep||q.restThrough86==null||day>q.restThrough86));
+  let reserve=t.p.slice(13).filter(q=>q!==starter&&!q.rest&&!blocked.has(q)&&(!keep||q.restThrough86==null||day>q.restThrough86));
   let relief=t.p.slice(5,13);
   for(let [i,q] of relief.entries())q.pen86=penSlots86[i];
   relief=relief.filter(q=>!q.rest&&!blocked.has(q));
@@ -140,16 +176,20 @@ function match(away,home,maxInning=11,keep=true){
   if(!arm)arm=starter={val:36,h:{},control:0,stuff:0,breaking:0,movement:0,command86:0};
   if(!hitters.length)hitters=[{val:34,slug:0,legs:0,h:{}}];
   if(keep){for(let b of hitters)b.h.g++;if(starter.x){arm.h.gs++;arm.h.g++;recordRole(arm,'SP')}}
+  const bench90=modern&&hitters.length===9?substitutions90(t,hitters,blocked,atRole,recordRole):null;
+  const manual90=S.data90&&keep?pitchLimit90(starter.x):0;
+  const startLimit90=manual90||(S.data90&&keep?suggestedLimit90(starter):0);
   let through=threshold;
-  return {outsBefore,earnedBefore:starter.h.er,defense:avg(hitters.filter(b=>b.role!=='DH').map(b=>b.val*.56+38+b.field)),runs:0,hit:()=>hitters[bat++%hitters.length],starter,get arm(){return arm},relief88:[],change(i,lead,inherited=0,mid=false){
+  return {manual90,startLimit90,outsBefore,earnedBefore:starter.h.er,defense:avg(hitters.filter(b=>b.role!=='DH').map(b=>b.val*.56+38+b.field)),runs:0,defend90:bench90?.defend90,hit:bench90?.hit||(()=>hitters[bat++%hitters.length]),starter,get arm(){return arm},relief88:[],change(i,lead,inherited=0,mid=false){
    const allowed=this.runs-lead;
-   const taxed=arm===starter&&i>=4&&allowed>=5;
-   if(mid?through>i:i<=through&&!taxed)return;
-   if(arm===starter&&i===9&&threshold===8&&allowed<=1&&arm.stamina>=10&&lead>0&&Math.random()<.55)return;
+   const taxed=arm===starter&&(i>=4&&allowed>=5||startLimit90&&S.y>=2014&&(i>=3&&allowed>=6||i>=5&&allowed>=4));
+   const limit=mid&&arm===starter&&startLimit90?true:pitchChange90(arm,this,i,0);
+   if(!limit&&(mid?through>i:i<=through&&!taxed))return;
+   if(!limit&&arm===starter&&i===9&&threshold===8&&allowed<=1&&arm.stamina>=10&&lead>0&&Math.random()<.55)return;
    let ready=relief.filter(p=>!used.has(p)&&!p.rest);
    const fresh=ready.filter(q=>!keep||q.restThrough86==null||day>q.restThrough86);
    if(fresh.length)ready=fresh;
-   if(mid&&fresh.length<(i===9?1:2))return;
+   if(!limit&&mid&&fresh.length<(i===9?1:2))return;
    const [r,last]=reliefPlan88(i,lead,defendingHome,mid,ready,day,inherited);
    let next=reliever86(ready,r,lead);
    if(next&&keep&&(ready.length>1||reserve.length)&&unavailableArm(next,keep,false)){
@@ -159,7 +199,8 @@ function match(away,home,maxInning=11,keep=true){
    if(!next)next=reserve.shift();
    if(!next)return;
    used.add(next);
-   through=last;
+   const bridge90=limit&&mid&&i<7&&last===i&&inherited<2&&Math.abs(lead)>2;
+   through=bridge90?i+1:last;
    arm=atRole(next,r);arm.beforeFrame88=!mid;
    if(keep){
     if(next.lastDay86===day-1||through>i)next.restThrough86=day+1;
@@ -174,45 +215,77 @@ function match(away,home,maxInning=11,keep=true){
  let A=initSide(away),H=initSide(home),wp,lp;
  function half(off,def,inn,bottom){
   def.change(inn,def.runs-off.runs);let arm=def.arm,p=arm.h,outs=0,bases=[null,null,null],missed=0;
+  // 9.16(i) A new pitcher cannot use missed outs from before entry.
+  let priorMiss90=0;
+  // 9.16(a), note 3. A runner who had reached on a fielding error
+  // and is then caught attempting an extra base uses one out chance.
+  function eraseChance90(runner){
+   if(!S.data90||!runner.onError87)return;
+   missed--;
+   if(runner.source88)priorMiss90--
+  }
   while(outs<3){
-   if(keep&&splitFrame88(arm,inn,def.runs-off.runs,outs,bases)){
+   if(keep&&(pitchChange90(arm,def,inn,outs)||splitFrame88(arm,inn,def.runs-off.runs,outs,bases))){
     def.change(inn,def.runs-off.runs,bases.filter(Boolean).length,true);
     if(arm!==def.arm){
-     bases=bases.map(b=>b&&{...b,source88:arm});
+     bases=bases.map(b=>b&&(b.source88?b:{...b,source88:arm,priorMiss90}));
+     priorMiss90=missed;
      arm=def.arm;p=arm.h
     }
    }
-   let bat=off.hit(),b=bat.h,z=Math.random(),diff=bat.val-arm.val;
-   let walk=clamp(env.walk+diff*.0007+bat.eye*.00215-arm.control*.001-arm.command86*.007+(bat.bbAdj87||0)+(arm.bbAdj87||0),.026,.218);
+   let bat=off.hit(inn,off.runs-def.runs,def),b=bat.h,z=Math.random(),diff=bat.val-arm.val;
+   const match90=S.data90?versus90(bat,arm):null;
+   let event90=0;
+   let walk=clamp(env.walk+(match90?.w||0)+diff*.0007+bat.eye*.00215-arm.control*.001-arm.command86*.007+(bat.bbAdj87||0)+(arm.bbAdj87||0),.026,.218);
    // A walk removes an at-bat. Keep contact conditional on a non-walk.
    let free=walk+(env.hbp||0);
-   let hit=clamp(.239+(78-def.defense)*.0016+env.hit-(env.contact87||0)+diff*.0021+bat.contact*.00135-arm.stuff*.0007+(bat.avgAdj87||0)+(arm.avgAdj87||0),.12,.39)*(1-free)/.905;
+   let hit=clamp(.239+(match90?.h||0)*.905+(78-def.defense)*.0016+env.hit-(env.contact87||0)+diff*.0021+bat.contact*.00135-arm.stuff*.0007+(bat.avgAdj87||0)+(arm.avgAdj87||0),.12,.39)*(1-free)/.905;
    if(venue)hit*=venue.hit;
    if(keep){b.pa++;p.bf=(p.bf||0)+1}
    let scored=[],error=false,loose=false;
    const reconstructed=outs+missed;
-   // A missed out remains in the reconstructed
-   // inning even if the runner later scores or is retired on the bases.
+   const missedAtBat90=priorMiss90;
+   // Remove a missed out only when an independent running out later
+   // retires that runner. A run scored does not erase the missed out.
    if(z<free){
+    event90=z<walk?6:8;
     if(keep){if(z<walk){p.bb++;b.bb++}else{p.hbp=(p.hbp||0)+1;b.hbp=(b.hbp||0)+1}}
     if(bases[0]){if(bases[1]){if(bases[2])scored.push(bases[2]);bases[2]=bases[1]}bases[1]=bases[0]}bases[0]=bat
    }else{
     if(keep)b.ab++;
     if(z<free+hit){
-     let roll=Math.random(),hr=clamp(.072+env.power+(bat.val-69)*.00285+bat.slug*.00565-(arm.val-70)*env.hrSuppression-arm.movement*.0025+(bat.hrAdj87||0)+(arm.hrAdj87||0),.004,.35);
+     let roll=Math.random(),hr=clamp(.072+(match90?.r||0)+env.power+(bat.val-69)*.00285+bat.slug*.00565-(arm.val-70)*env.hrSuppression-arm.movement*.0025+(bat.hrAdj87||0)+(arm.hrAdj87||0),.004,.35);
      if(venue)hr=Math.min(.45,hr*venue.power);
      const triple=Math.max(0,(env.triple??.016)+(bat.tripleAdj87||0));
      const double=Math.max(0,(env.double??.189)+(bat.doubleAdj87||0));
      let n=roll<hr?4:roll<hr+triple?3:roll<hr+double+triple?2:1;
+     event90=n;
      if(keep){b.h++;p.h++;b.tb+=n;if(n===4){p.hr++;b.hr++;if(venue)off.hr89=(off.hr89||0)+1}}
      for(let j=2;j>=0;j--)if(bases[j]){
       let goal=j+n+(j+n===2&&Math.random()<(env.advance??.63)?1:0);
       if(j===0&&n===1&&env.firstToThird&&!bases[2]&&Math.random()<env.firstToThird)goal=2;
-      if(goal===2&&bases[2])goal--;if(goal>=3)scored.push(bases[j]);else bases[goal]=bases[j];bases[j]=null
+      if(goal===2&&bases[2])goal--;
+      if(env.extraOut90&&stretch90(env,bases,outs,goal,j)){
+       eraseChance90(bases[j]);outs++;if(keep){p.outs++;const h=bases[j].h;h.oob90=(h.oob90||0)+1}bases[j]=null;continue
+      }
+      if(goal>=3){
+       scored.push(bases[j]);
+       // KBO 9.06(f,g). Only an out-of-park HR scores every trailing run.
+       if(S.data90&&n<4&&bottom&&inn>=9&&off.runs+scored.length>def.runs){
+        event90=Math.min(n,3-j);
+        if(keep)b.tb-=n-event90;
+        bases[j]=null;
+        // Trailing runners reach the awarded bases, with no extra outs.
+        for(let k=j-1;k>=0;k--)if(bases[k]){bases[k+event90]=bases[k];bases[k]=null}
+        break
+       }
+      }else bases[goal]=bases[j];
+      bases[j]=null
      }
-     if(n===4)scored.push(bat);else bases[n-1]=bat
+     if(n===4)scored.push(bat);else bases[event90-1]=bat
     }else{
-     let strike=z>env.strike+diff*.002+bat.contact*.0015-arm.stuff*.0016-arm.breaking*.002-env.miss*arm.command86-(bat.kAdj87||0)-(arm.kAdj87||0);
+     let strike=z>env.strike-(match90?.k||0)+diff*.002+bat.contact*.0015-arm.stuff*.0016-arm.breaking*.002-env.miss*arm.command86-(bat.kAdj87||0)-(arm.kAdj87||0);
+     if(strike)event90=7;
      if(!strike&&env.reach87&&Math.random()<env.reach87*clamp(1+(78-def.defense)*.025,.72,1.35)){
       error=true;missed++;
       if(keep)b.roe=(b.roe||0)+1;
@@ -223,20 +296,34 @@ function match(away,home,maxInning=11,keep=true){
       if(keep){p.outs++;if(strike){b.k++;p.k++}}
       if(!strike&&outs<3){
        if(env.bunt87&&!bases[2]&&(bases[0]||bases[1])&&Math.random()<env.bunt87*clamp(1+(74-bat.val)*.047,.15,1.68)){
-        bases=[null,bases[0],bases[1]];if(keep){b.ab--;b.sac=(b.sac||0)+1}
-       }else if(bases[0]&&Math.random()<.20){bases[0]=null;outs++;if(keep){p.outs++;b.gdp=(b.gdp||0)+1}}
-       else if(bases[2]&&Math.random()<(env.fly87??.37)){scored.push(bases[2]);bases[2]=null;if(keep){b.ab--;b.sf=(b.sf||0)+1}}
+        bases=[null,bases[0],bases[1]];if(keep){event90=10;b.ab--;b.sac=(b.sac||0)+1}
+       }else if(bases[0]&&Math.random()<(env.dp90?env.dp90*(bat.dp90||1):.20)){bases[0]=null;outs++;if(keep){p.outs++;b.gdp=(b.gdp||0)+1}}
+       else if(bases[2]&&Math.random()<(env.fly87??.37)){scored.push(bases[2]);bases[2]=null;if(keep){event90=9;b.ab--;b.sf=(b.sf||0)+1}}
+       else if(env.move90&&Math.random()<env.move90){
+        // Productive groundouts. A runner on third can score on a grounder
+        // while the batter is retired at first. It is still an at-bat.
+        if(bases[2]&&Math.random()<.49){scored.push(bases[2]);bases[2]=null}
+        if(!bases[2]&&bases[1]){bases[2]=bases[1];bases[1]=null}
+        if(!bases[1]&&bases[0]){bases[1]=bases[0];bases[0]=null}
+       }
       }
      }
     }
    }
+   if(keep&&match90){countGamePitch90(bat,arm,event90,tempo90);recordSide90(b,match90.ph,event90);recordSide90(p,match90.bh,event90)}
    if(env.loose87&&outs<3&&bases[2]&&!scored.length&&Math.random()<env.loose87){
     loose=true;error=Math.random()<.625;scored.push(bases[2]);bases[2]=null
    }
-   if(outs<3&&bases[0]&&!bases[1]&&Math.random()<bases[0].legs*.009*(env.run||1)){
+   const looseOuts90=outs+missed,missedAtLoose90=priorMiss90;
+   const live90=env.pickoff90&&!(bottom&&inn>=9&&off.runs+scored.length>def.runs);
+   if(live90&&outs<3&&bases[0]&&Math.random()<env.pickoff90){
+    const runner=bases[0];eraseChance90(runner);bases[0]=null;outs++;
+    if(keep){p.outs++;runner.h.pko90=(runner.h.pko90||0)+1}
+   }
+   if((!env.pickoff90||live90)&&outs<3&&bases[0]&&!bases[1]&&Math.random()<(env.sprinter90?attempt90(bases[0],env):bases[0].legs*.009*(env.run||1))){
     let runner=bases[0];bases[0]=null;
-    if(Math.random()<(runner.take87??(.62+runner.legs*.014))){bases[1]=runner;if(keep)runner.h.sb++}
-    else{outs++;if(keep){p.outs++;runner.h.cs=(runner.h.cs||0)+1}}
+    if(Math.random()<(env.pct90?safe90(runner,env):(runner.take87??(.62+runner.legs*.014)))){bases[1]=runner;if(keep)runner.h.sb++}
+    else{eraseChance90(runner);outs++;if(keep){p.outs++;runner.h.cs=(runner.h.cs||0)+1}}
    }
    for(let r of scored){
     const source=runOwner88(r,arm,def.runs-off.runs);
@@ -244,7 +331,8 @@ function match(away,home,maxInning=11,keep=true){
     off.runs++;
     if(keep){
      source.h.ra=(source.h.ra??source.h.er)+1;
-     if(!r.onError87&&!error&&reconstructed<3&&(!loose||outs+missed<3))source.h.er++;
+     const limitER90=3+(S.data90?(source===arm?(loose?missedAtLoose90:missedAtBat90):r.priorMiss90||0):0);
+     if(!r.onError87&&!error&&reconstructed<limitER90&&(!loose||(S.data90?looseOuts90:outs+missed)<limitER90))source.h.er++;
      if(!error&&!loose)b.rbi++;
      r.h.r++
     }
@@ -260,6 +348,7 @@ function match(away,home,maxInning=11,keep=true){
  if(keep){
   for(let [t,u,x,y] of [[away,home,A,H],[home,away,H,A]]){
    const h=x.starter.h;
+   if(S.data90)finishStart90(x.starter);
    h.qs=(h.qs||0)+Number(h.outs-x.outsBefore>=18&&h.er-x.earnedBefore<=3);
    let s=t.st,j=t.meet[u.st.id]??={w:0,rf:0};s.rf+=x.runs;s.ra+=y.runs;j.rf+=x.runs;
    if(venue){
@@ -292,7 +381,7 @@ function calculate(t,lg=pitchingContext86()){
    let premium=((h.roleGames?.C||0)+(h.roleGames?.SS||0))/(h.g||1);
    h.war=one((h.ops-(lg.replacement??.61))*h.pa/32+h.sb*.02+.65*premium*h.pa/500)
   }
-  let days=Math.min(160,Math.round(P(p)?Math.max(h.gs*6,h.g*3.8):h.g*1.65));
+  let days=Math.min(160,Math.round(P(p)?Math.max(h.gs*6,h.g*3.8):S.data90?creditDays90(h):h.g*1.65));
   let min=S.y<2006?150:145;
   p.partial=(p.partial||0)+(days<min?days:0);h.credit=Number(days>=min||p.partial>=min);
   if(p.partial>=min&&days<min)p.partial-=min

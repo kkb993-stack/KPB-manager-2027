@@ -32,7 +32,9 @@ function run(){
   }
   for(let st of S.standings){
    assert.equal(st.w+st.l+st.d,games(S.y));
-   assert.equal(aggregate(bats.filter(p=>p.last.team===st.id),'g'),games(S.y)*9);
+   const field=bats.filter(p=>p.last.team===st.id);
+   assert.equal(aggregate(field,S.data90?'starts90':'g'),games(S.y)*9);
+   if(S.data90)assert.equal(aggregate(field,'g'),games(S.y)*9+aggregate(field,'ph90')+aggregate(field,'def90'));
    assert.equal(aggregate(arms.filter(p=>p.last.team===st.id),'gs'),games(S.y));
    assert.equal(aggregate(bats.filter(p=>p.last.team===st.id),'r'),st.rf);
    assert.equal(aggregate(arms.filter(p=>p.last.team===st.id),'ra'),st.ra)

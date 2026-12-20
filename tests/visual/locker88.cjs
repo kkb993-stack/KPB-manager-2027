@@ -50,7 +50,14 @@ const live=process.argv.includes('--live');
    const year=t==='NC'?'2013':t==='KT'?'2015':t==='WO'?'2008':'2001';
    await l.locator('select').selectOption(year);
    await measure();
-   assert.equal(await l.locator('.kitRef88 a').count(),0);
+   const archive=l.locator('.kitRef88 a');
+   assert.equal(await archive.count(),1);
+   {
+    assert.match(await archive.getAttribute('href'),/^https:\/\//);
+    assert.equal(await archive.getAttribute('rel'),'noopener noreferrer');
+    assert.match(await archive.innerText(),/원정 참고 자료/);
+    assert.notEqual(await archive.getAttribute('href'),await page.evaluate(t=>kitLinks88[t].away,t))
+   }
    assert.equal(await l.locator('.jersey-canvas').getAttribute('data-num'),String(+year%100));
    await l.locator('.flip84').click();
    await page.keyboard.press('Escape');await l.waitFor({state:'detached'});
@@ -62,11 +69,17 @@ const live=process.argv.includes('--live');
  await go('[data-do=start]');
  await go('.banner84 .zoomKit88');await l.locator('.closeKit88').click();await l.waitFor({state:'detached'});
  await page.evaluate(()=>profile(own().find(p=>p.jersey!=null).id));
+ await go('#modal .venue85');await go('#modal .flip84');
  await go('#modal .zoomKit88');
+ assert.equal(await l.locator('.jersey-canvas').getAttribute('data-face90'),'back');
  await l.locator('select').selectOption('2006');await l.locator('.kitLabel88').waitFor();
+ assert.equal(await l.locator('.jersey-canvas').getAttribute('data-face90'),'back');
  await page.keyboard.press('Escape');await l.waitFor({state:'detached'});
  assert(await page.locator('#modal').isVisible());
+ assert.equal(await page.locator('#modal .jersey-canvas').getAttribute('data-face90'),'back');
  assert.deepEqual(await page.evaluate(()=>[S.y,S.team]),[2026,'HH']);assert.deepEqual(errors,[]);
  console.log({tests,links:links.size,profile:true,live})
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+

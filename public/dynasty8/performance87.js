@@ -49,7 +49,8 @@ function stylePrior87(p){
  const seen=arm?27:98,age=p.draftYear!=null?y-p.draftYear:null;
  const scores={},weight={};
  const present=observed87(id,arm,y)?.size||0;
- const nearby=1-.62*clamp(present/(arm?135:475),0,1);
+ const body90=S.data90?arm?(S.plainPitch90?0:clamp((present-60)/100,0,1)*.93):clamp((present-180)/300,0,1):0;
+ const nearby=1-(.62+.30*body90)*clamp(present/(arm?135:475),0,1);
  let total=0,here=0;
  for(let off=-3;off<=3;off++){
   const fy=y+off;
@@ -71,7 +72,7 @@ function stylePrior87(p){
  const full=S.data88?clamp(here/(arm?65:375),0,1):0;
  const history=clamp(1-(y-start)*.062,.48,1);
  const blend=(history+(1-history)*full*.83)*(age!=null?clamp(.48+age*.14+here/(here+seen)*.6,.48,1):1);
- const trust=total/(total+seen*.8)*blend;
+ const trust=total/(total+seen*(.8-.50*body90))*blend;
  const group={trust,here};
  for(const k in scores)group[k]=scores[k]/weight[k];
  return group
@@ -84,14 +85,24 @@ function lineupBat87(p){
  const volume=b.size/games(S.y);
  return w*clamp(5.7*(volume-2.02),-4,11)
 }
-function prepareRates87(clubs){
+// Use the same opening-day reference when a new player joins in July or
+// is recalled from the minors. Only the new entry receives a correction.
+function replacementRates90(e,club){
+ if(!S.data90||!club.environment86?.centres90)return;
+ const pitch=P(e.x);
+ prepareRates87([{b:pitch?[]:[e],p:pitch?[e]:[],environment86:club.environment86}],true)
+}
+function prepareRates87(clubs,added=false){
  const bats=[],pitchers=[];
  for(const c of clubs){
   c.b.forEach((e,i)=>bats.push([e,i<9?.85/9:.15/Math.max(1,c.b.length-9)]));
-  c.p.slice(0,13).forEach((e,i)=>pitchers.push([e,i<5?.64/5:.36/8]));
+  c.p.slice(0,S.data90?c.p.length:13).forEach((e,i)=>pitchers.push([e,i<5?.64/5:i<13?.36/8:0]));
  }
  const lg=S.y===2026&&S.data87?form26Data87.lg:leagueRates87[S.y]||leagueRates87[2025];
  for(const [group,arm] of [[bats,false],[pitchers,true]]){
+  if(!group.length)continue;
+  const env90=clubs[0].environment86,side=arm?'p':'b';
+  const cache=S.data90?(env90.centres90??={})[side]??={drift:{}}:null;
   const denom=sum(group,pair=>pair[1]);
   const mean=f=>sum(group,([e,w])=>w*f(e))/denom;
   const powerSuppression=clubs[0].environment86.hrSuppression;
@@ -111,7 +122,8 @@ function prepareRates87(clubs){
     -v*.002-e.contact*.0015
    ]
   }
-  const center=[0,1,2,3].map(i=>mean(e=>offsets(e)[i]));
+  const center=added?cache.center:[0,1,2,3].map(i=>mean(e=>offsets(e)[i]));
+  if(cache&&!added)cache.center=center;
   const fields=['avgAdj87','bbAdj87','hrAdj87','kAdj87'];
   const contact=clubs[0].environment86;
   for(const [e] of group){
@@ -119,11 +131,12 @@ function prepareRates87(clubs){
    if(!a)continue;
    const base=offsets(e).map((v,i)=>v-center[i]);
    const scale=a.trust;
+   const regular90=S.data90&&!arm?clamp((a.here-180)/300,0,1):0;
    let target;
    if(!arm){
     const chance=clamp((lg.avg+a.contact)*(lg.ab-(a.eye||0)),.15,.39);
     const sluggers=(lg.hr+a.hitPower)/chance-lg.hr/(lg.avg*lg.ab);
-    target=[a.contact*.97,a.eye,sluggers*1.11,a.strike];
+    target=[a.contact*.97,a.eye==null?null:a.eye+.005*regular90,sluggers*(1.11-.074*regular90)+.007*regular90,a.strike];
     if(a.here&&e.x.plan?.level!=='pick'){
      const pa=a.here/games(S.y);
      const gap=clamp((3.36-pa)*.205,-.17,.27);
@@ -132,7 +145,11 @@ function prepareRates87(clubs){
     if(a.double!=null)e.doubleAdj87=clamp((a.double-(contact.double??.189))*scale*.83,-.105,.135);
     if(a.triple!=null)e.tripleAdj87=clamp((a.triple-(contact.triple??.016))*scale*.82,-.016,.065);
     if(a.run!=null){
-     const speed=clamp(8.2+390*a.run,.55,29);
+     let speed=clamp(8.2+390*a.run,.55,29);
+     if(regular90&&lg.sb>0){
+      const intent=clamp(8.2*(lg.sb+a.run)/lg.sb,.3,48);
+      speed+=(intent-speed)*regular90
+     }
      e.legs+=(speed-e.legs)*scale;
      if(a.take!=null)e.take87=clamp(.70+scale*(a.take-.7),.45,.92)
     }
@@ -145,7 +162,7 @@ function prepareRates87(clubs){
    for(const [i,k] of fields.entries()){
     if(!Number.isFinite(target[i]))continue;
     const limit=[arm?.072:.058,.071,.208,.128][i];
-    const strength=arm?[.89,.94,.85,1][i]:[.93,.96,1,.98][i];
+    const strength=arm?[.89,.94,.85,1][i]:[.93+.07*regular90,.96,1,.98][i];
     e[k]=clamp((target[i]-base[i])*scale*strength,-limit,limit)
    }
    if(S.data87&&a.here){
@@ -160,16 +177,24 @@ function prepareRates87(clubs){
      // Pitchers with a complete arsenal already have an additional
      // command bonus from the mound model. Avoid counting it twice.
      const amount=scale*volume*(1-.76*(e.command86||0));
+     if(S.data90&&!S.plainPitch90){
+      const full=volume*scale;
+      e.hrAdj87=(e.hrAdj87||0)+full*clamp((a.strike||0)*.075,0,.009);
+      e.bbAdj87=(e.bbAdj87||0)-full*clamp(.004-(a.eye||0)*.17,0,.012);
+      e.kAdj87=(e.kAdj87||0)+full*clamp(.002-(a.strike||0)*.016,-.002,.006)
+     }
      e.avgAdj87=(e.avgAdj87||0)-amount*(.006+.008*quality);
      e.bbAdj87=(e.bbAdj87||0)-amount*(.002+.003*quality);
      if(a.strike!=null)e.kAdj87=(e.kAdj87||0)+amount*clamp(.012+.10*a.strike,0,.022)
     }
    }
+   if(!arm&&S.data90&&!S.basePathOld90)pressure90(e);
    if(arm&&typeof reliefEffect87==='function')reliefEffect87(e,a);
   }
   // Centre the shifts at league level, without balancing individual clubs.
   for(const k of arm?fields:fields.concat('doubleAdj87','tripleAdj87')){
-   const drift=mean(e=>e[k]||0);
+   const drift=added?cache.drift[k]:mean(e=>e[k]||0);
+   if(cache&&!added)cache.drift[k]=drift;
    for(const [e] of group)e[k]=(e[k]||0)-drift
   }
  }

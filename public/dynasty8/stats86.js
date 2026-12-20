@@ -53,7 +53,7 @@ function statsHistory86(p,historical=false,split=false){
  return out
 }
 const statLabels86={
- sb600:'SB/600',oppAvg:'피안타율',strikePct:'K%',
+ cs:'도루 실패',gdp:'병살타',oob90:'주루사',pko90:'견제사',np90:'투구 수',seen90:'본 투구',ppa90:'P/PA',pbf90:'P/BF',startMean90:'선발 평균',starts90:'선발',ph90:'대타',def90:'대수비',sb600:'SB/600',oppAvg:'피안타율',strikePct:'K%',
  opsPlus:'OPS+',fip:'FIP',babip:'BABIP',kbb:'K-BB%',qs:'QS',bf:'타자',
  g:'경기',gs:'선발',pa:'타석',ab:'타수',avg:'타율',obp:'출루율',slg:'장타율',ops:'OPS',h:'안타',
  hr:'홈런',rbi:'타점',r:'득점',sb:'도루',w:'승',l:'패',ip:'이닝',era:'ERA',whip:'WHIP',k:'탈삼진',bb:'볼넷',
@@ -67,8 +67,8 @@ const core86={
  rp:['era','ip','k','hold','sv','whip','war','g','w','l','bb']
 };
 const advanced86={
- bat:['pa','opsPlus','iso','babip','kr','br','war','bk','ab','tb','bb','so','sb','hbp','sac','roe'],
- pitch:['fip','k9','b9','hr9','kb','kbb','war','h9','bf','k','bb','hits','homers','hbp','ra','er']
+ bat:['pa','opsPlus','iso','babip','kr','br','war','ppa90','seen90','starts90','ph90','def90','bk','ab','tb','bb','so','sb','cs','gdp','oob90','pko90','hbp','sac','roe'],
+ pitch:['fip','k9','b9','hr9','kb','kbb','war','np90','pbf90','startMean90','h9','bf','k','bb','hits','homers','hbp','ra','er']
 };
 function value86(h,key){
  const innings=h.outs!=null?h.outs/3:h.ip;
@@ -76,6 +76,11 @@ function value86(h,key){
  if(h.g===0&&key!=='g')return null;
  switch(key){
   case 'ip':return innings;
+  case 'ppa90':return ratio(h.seen90,h.pa);
+  case 'pbf90':return ratio(h.np90,h.bf);
+  case 'startMean90':return ratio(h.startNP90,h.gs);
+  case 'cs':case 'gdp':case 'oob90':case 'pko90':return h.vs90?h[key]||0:h[key]??null;
+  case 'starts90':case 'ph90':case 'def90':return h.vs90?h[key]||0:null;
   case 'era':case 'whip':return innings===0?null:h[key];
   case 'avg':case 'slg':return h.ab===0?null:h[key];
   case 'obp':case 'ops':return h.pa===0?null:h[key];
@@ -104,16 +109,16 @@ function statText86(h,k){
   return Math.floor(outs/3)+['','⅓','⅔'][outs%3]
  }
  if(['avg','obp','slg','ops','iso','babip','oppAvg'].includes(k))return n.toFixed(3).replace(/^0\./,'.');
- if(['era','whip','bk','kb','k9','b9','hr9','h9','fip'].includes(k))return n.toFixed(2);
- if(['kr','br','war','kbb','strikePct','sb600'].includes(k))return n.toFixed(1);
+ if(['era','whip','bk','kb','k9','b9','hr9','h9','fip','ppa90','pbf90'].includes(k))return n.toFixed(2);
+ if(['kr','br','war','kbb','strikePct','sb600','startMean90'].includes(k))return n.toFixed(1);
  return String(n)
 }
 function statToggle86(on=false){
  return '<button type="button" class="s86toggle" data-do="saber86" data-key="" aria-pressed="'+on+'">'+(on?'기본 기록':'세이버 보기')+'</button>'
 }
 function glossary86(kind){
- const batting='OPS+는 리그 평균을 100으로 둔 출루율·장타율 지수입니다. 구장 보정은 없습니다. ISO는 장타율과 타율의 차이, BABIP는 홈런을 뺀 인플레이 타구의 타율입니다. K%와 BB%는 타석당 삼진·볼넷 비율이고 BB/K는 삼진당 볼넷입니다. SB/600은 600타석당 도루 환산치로 타석이 적으면 변동이 큽니다.';
- const pitching='FIP는 홈런·볼넷·사구·탈삼진을 리그 ERA에 맞춰 환산한 값입니다. 낮을수록 좋습니다. K-BB%는 상대 타자당 탈삼진율에서 볼넷률을 뺀 값입니다. K/9·BB/9·HR/9·H/9는 9이닝당 탈삼진·볼넷·피홈런·피안타입니다. K/BB는 볼넷당 탈삼진입니다. QS는 6이닝 이상 3자책 이하 선발 등판입니다.';
+ const batting='P/PA는 타석당 본 투구 수입니다. OPS+는 리그 평균을 100으로 둔 출루율·장타율 지수입니다. 구장 보정은 없습니다. ISO는 장타율과 타율의 차이, BABIP는 홈런을 뺀 인플레이 타구의 타율입니다. K%와 BB%는 타석당 삼진·볼넷 비율이고 BB/K는 삼진당 볼넷입니다. SB/600은 600타석당 도루 환산치로 타석이 적으면 변동이 큽니다.';
+ const pitching='P/BF는 상대 타자당 투구 수, 선발 평균은 선발 등판당 투구 수입니다. FIP는 홈런·볼넷·사구·탈삼진을 리그 ERA에 맞춰 환산한 값입니다. 낮을수록 좋습니다. K-BB%는 상대 타자당 탈삼진율에서 볼넷률을 뺀 값입니다. K/9·BB/9·HR/9·H/9는 9이닝당 탈삼진·볼넷·피홈런·피안타입니다. K/BB는 볼넷당 탈삼진입니다. QS는 6이닝 이상 3자책 이하 선발 등판입니다.';
  return '<details class="s86guide"><summary>세이버 지표 읽는 법</summary><p>'+
   (kind==='bat'?batting:kind==='all'?batting+' '+pitching:pitching)+' WAR는 게임 내 대체선수 대비 기여 승수 추정치입니다. 분모나 기록이 없으면 —로 표시합니다.</p></details>'
 }

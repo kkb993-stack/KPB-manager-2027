@@ -25,7 +25,14 @@ function verify(){
   assert(!biographic87({...p,replay:true}).hand);
   assert.equal(JSON.stringify(p),before)
  }
- assert.equal([...Object.values(handGroups87)].flatMap(x=>x.split(' ')).length,handedness87.size);
+ const added=typeof checkedHands90==='undefined'?[]:Object.values(checkedHands90).flatMap(x=>x.split(' '));
+ const source=Object.values(handGroups87).flatMap(x=>x.split(' ')).concat(added);
+ assert.equal(source.length,handedness87.size);assert.equal(new Set(source).size,handedness87.size);
+ if(added.length){
+  assert.equal(added.length,165);
+  assert.equal(handedness87.get('53898'),'우투양타');assert.equal(handedness87.get('55342'),'좌투양타');
+  assert.equal(handedness87.get('53665')[0],'우');assert.equal(handedness87.get('53714')[0],'좌')
+ }
  console.log({hands:handedness87.size,schools:highSchool87.size})
 }
 new Function('document','assert','count','offset',scripts.map(read).join('\n')+'\n'+read('app.js').match(/^const grade=.*roundName=.*$/m)[0]+'\nvar render=()=>{},dlg=()=>{};('+verify.toString()+')()')(

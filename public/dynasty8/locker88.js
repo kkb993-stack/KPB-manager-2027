@@ -73,20 +73,25 @@ function viewKit88(control){
  const reference=()=>{
   const slot=locker.querySelector('.kitRef88'),link=y===2026?kitLinks88[club]:null;
   const detail=roadKit85?'원정':'홈';
+  const archive=kitSource90(club,y,detail);
+  if(archive){slot.innerHTML=archive;return}
   slot.innerHTML=link?'<a target="_blank" rel="noopener noreferrer" href="'+esc(link[roadKit85?'away':'home'])+'">2026 '+detail+' 참고 사진 ↗</a><small>'+esc(link.source)+'</small>':'<small>연도별 자료를 참고해 그린 유니폼입니다.</small>'
  };
  const renderKit=()=>{
+  const face=(locker.querySelector('.jersey-canvas')||canvas).dataset.face90;
   const marker=club84(club,y);
   locker.style.setProperty('--accent88',marker.color);
   const shown=!name&&num===String(current%100)?y%100:num==='–'?null:Number(num);
-  locker.innerHTML='<div class="kitHeader88">'+crest84(club,y)+'<div><span>UNIFORM</span><h2>'+esc(clubName(club,y))+'</h2></div>'+
+  locker.innerHTML='<div class="kitHeader88">'+crest84(club,y)+'<div>'+badgeRef90(club,y)+'<h2>'+esc(clubName(club,y))+'</h2></div>'+
    '<button type="button" aria-label="유니폼 닫기" class="closeKit88">×</button></div>'+
    '<div class="kitBody88">'+jerseyHTML(club,shown,y,name)+'</div>'+
    (name?'<div class="kitLabel88">'+esc(name)+' · '+(shown===null?'배번 미정':'#'+shown)+(y!==current?' 마킹 미리보기':'')+'</div>':'')+
    '<div class="kitOptions88"><select aria-label="유니폼 시즌">'+years.map(year=>'<option value="'+year+'"'+(y===year?' selected':'')+'>'+year+' 시즌</option>').join('')+'</select><div class="kitRef88"></div></div>';
   locker.querySelector('.closeKit88').onclick=()=>locker.close();
   locker.querySelector('select').onchange=e=>{y=Number(e.target.value);renderKit();locker.querySelector('select').focus({preventScroll:true})};
-  initJersey(locker.querySelector('.jersey-canvas'));
+  const preview=locker.querySelector('.jersey-canvas');
+  preview.dataset.face90=face||'front';
+  initJersey(preview);
   reference()
  };
  locker.addEventListener('click',e=>{

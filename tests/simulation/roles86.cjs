@@ -110,6 +110,10 @@ function run(){
     const stats=roleEvidence26_87(p.id);
     assert.deepEqual([h.role,p.pos,stats.gs,stats.g],armChanges.get(p.id),key);
     armChanges.delete(p.id)
+   }else if(year===2001&&S.data90&&typeof winterField90!=='undefined'&&winterField90[p.id]){
+    // Incoming 2001 staff coverage is not a rewrite of the prior season.
+    const [club,name,assigned,prior='DH']=winterField90[p.id];
+    assert.deepEqual([h.team,p.name,p.pos,h.role],[club,name,assigned,prior],key);
    }else assert.equal(p.pos,winterRoles86.get(key)??h.role,'history and roster differ '+key);
    compared++
   }
@@ -163,10 +167,14 @@ function run(){
    const club=yearPlayers86(t),main=club.filter(p=>p.last.squad86===1);
    assert(main.filter(P).length<=14&&main.filter(p=>!P(p)).length<=14,t);
    assert.equal(sum(club,p=>p.last.gs||0),games(S.y),'rotation '+t);
-   for(const r of field82)assert.equal(sum(club,p=>p.last.roleGames?.[r]||0),games(S.y),t+' '+r);
+   for(const r of field82)assert.equal(sum(club,p=>(p.last.roleGames?.[r]||0)-(p.last.subRoles90?.[r]||0)),games(S.y),t+' '+r);
    for(const p of club){
     const h=p.last,used=Object.entries(h.roleGames||{});
     assert.equal(sum(used,x=>x[1]),h.g);
+    if(S.data90&&!P(p)){
+     assert.equal(h.g,(h.starts90||0)+(h.ph90||0)+(h.def90||0));
+     assert.equal(sum(Object.values(h.subRoles90||{}),x=>x),(h.ph90||0)+(h.def90||0));
+    }
     assert(used.every(([r])=>(P(p)?pitch82:field82).includes(r)));
     assert.equal(h.gs||0,h.roleGames?.SP||0);
     if(h.squad86===2){
@@ -198,8 +206,13 @@ function run(){
   // An auto-drafted shortstop can win the starting job. Check actual SS
   // coverage by both players in that case, not an unconditional starting slot.
   const ss=get('55392'),starts=ss.last.roleGames?.SS||0;
-  assert(starts>0,'shortstop usage '+i);
-  if(ss.last.role!=='SS'){
+  // The observed starter can now keep a competing shortstop in the minors.
+  const historical=own().find(p=>p.id==='55371');
+  if(!starts){
+   assert(ss.last.squad86===2&&ss.last.farm86?.g>0,'missing reserve SS '+i);
+   assert(historical?.last.roleGames?.SS>games(S.y)/2,'missing recorded shortstop '+i)
+  }
+  if(!starts||ss.last.role!=='SS'){
    assert(own().some(p=>p!==ss&&['SS','IF'].includes(p.pos)&&p.last.roleGames?.SS>games(S.y)/2));
    team.shortBackup++
   }

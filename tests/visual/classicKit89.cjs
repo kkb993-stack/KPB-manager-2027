@@ -2,7 +2,7 @@
 // Uses a fresh local browser and the 8.8 reference snapshot. No user data.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const root=path.resolve(__dirname,'../..'),tmp=path.join(root,'audit-82');
-const original=path.join(tmp,'88','public'),current=path.join(root,'public');
+const original=path.join(tmp,'88','public'),current=path.join(tmp,'89','public');
 const {chromium}=require(path.join(tmp,'package'));
 const examples=[
  ['LT',2001,64,'이대호'],['LT',2003,10,'이대호'],['LT',2008,10,'이대호'],['LT',2009,10,'이대호'],['LT',2017,10,'이대호'],

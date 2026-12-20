@@ -27,6 +27,7 @@ function attachDefense87(p,y,t){
  if(roles?.length>1&&roles[0]===p.pos)p.defense87=roles.slice()
 }
 function secondary87(p,r){
+ if(typeof coversField90==='function'&&coversField90(p,r))return true;
  const roles=p.defense87;
  return Array.isArray(roles)&&roles[0]===p.pos&&!p.editor85&&!p.draftYear&&!p.replay&&roles.includes(r,1)
 }
