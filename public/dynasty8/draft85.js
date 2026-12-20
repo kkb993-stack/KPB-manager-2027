@@ -22,7 +22,7 @@ function draftStage85(){
  const next=waiting.slice(1,6).map(([t,round],i)=>'<div class="'+(t===S.team?'ours':'')+'">'+crest84(t,S.y)+'<span>'+short(t)+'</span><small>'+displayPick87(d.pick+i+1).replace('전체 ','')+'</small></div>').join('');
  const watch=btn(live?'일시정지':'자동 중계','relayPlay85','','faint');
  return '<div class="relay85"><section><div class="onClock85" style="--onclock:'+club84(team,S.y).color+'">'+
-  '<div><div class="eyebrow85">'+S.y+' DRAFT　/　'+(pickInfo87(d.pick).stage87||(r?r+'라운드':'연고 1차'))+'</div><h1>'+nm(team)+'</h1><strong>'+(r?displayPick87(d.pick)+' ':'')+'지명 중</strong></div>'+crest84(team,S.y,true)+'</div>'+
+  '<div><div class="eyebrow85">'+S.y+(d.open91?' 전면 드래프트　/　':' DRAFT　/　')+(pickInfo87(d.pick).stage87||(r?r+'라운드':'연고 1차'))+'</div><h1>'+nm(team)+'</h1><strong>'+(r?displayPick87(d.pick)+' ':'')+'지명 중</strong></div>'+crest84(team,S.y,true)+'</div>'+
   '<div class="pickOrder85">'+next+'</div><div class="relayPanel85">'+
   '<div class="spread"><b>'+short(S.team)+' 단장</b>'+muted(mine<0?'우리 구단 지명 완료':mine+'명 뒤 · '+displayPick87(d.pick+mine))+'</div>'+
   '<div class="relayKeys85">'+btn('한 명씩 보기','relayOne85')+watch+'</div>'+
@@ -48,7 +48,7 @@ function stepRelay85(limit,play=false){
   },1450)
  }
  if(!rivalTurn85()){
-  const pos=board.pos;resetBoard();board.pos=pos;mode='all';selection='all';search='';draftLog=false;window.scrollTo(0,0);
+  const pos=board.pos;resetBoard();if(!d.open91)board.pos=pos;mode='all';selection='all';search='';draftLog=false;window.scrollTo(0,0);
   notify(d.done?'드래프트가 끝났습니다.':short(S.team)+' 지명 차례입니다.')
  }
  render()

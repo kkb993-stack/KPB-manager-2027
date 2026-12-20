@@ -40,7 +40,7 @@ function trainingRoom86(p){
  '<p class="brief">겨울 훈련 '+courseCount86()+'/3명 · 국내 가용 '+fmt(available)+'억 원</p>'+
  (courseCount86()>=3?'<p class="bad">이번 겨울 훈련 정원을 모두 사용했습니다.</p>':'')+
  '<p class="subline">훈련 효과는 다음 오프시즌에 반영됩니다. 잠재력 한도 내에서 성장하며, 등록 후에는 환불할 수 없습니다.</p>'+
- Object.entries(courses86).map(([k,[label,goal,,gain,chance]])=>'<div class="line"><div class="grow"><b>'+label+'</b><small class="block">'+goal+' · '+(gain===3?'성공 시 큰 성장, 실패 시 역효과':chance>.7?'안정적인 성장':'적응 필요')+'</small></div>'+btn(fmt(tuition86(k))+'억 · 신청','enroll86',p.id+'|'+k,'faint smallBtn',courseCount86()>=3||available+.0001<tuition86(k))+'</div>').join(''))
+ Object.entries(courses86).map(([k,[label,goal,,gain,chance]])=>'<div class="line"><div class="grow"><b>'+label+'</b><small class="block">'+goal+' · '+(gain===3?'성공 시 큰 성장, 실패 시 역효과':chance>.7?'안정적인 성장':'적응 필요')+'</small></div>'+btn(money89(tuition86(k))+'억 · 신청','enroll86',p.id+'|'+k,'faint smallBtn',courseCount86()>=3||available+.0001<tuition86(k))+'</div>').join(''))
 }
 function registration86(p,choice){
  if(!p||!own().includes(p)||S.phase!=='off'||S.marketMoves||p.plan?.level==='pick'||!['auto','farm','first'].includes(choice))return false;
@@ -97,7 +97,7 @@ document.addEventListener('click',e=>{
  case 'squadTab86':board.squad86=key;render();break;
  case 'training86':trainingRoom86(own().find(p=>p.id===key));break;
  case 'enroll86':{
-  if(!confirm(courses86[option][0]+' 참가비 '+fmt(tuition86(option))+'억 원을 지출할까요?'))break;
+  if(!confirm(courses86[option][0]+' 참가비 '+money89(tuition86(option))+'억 원을 지출할까요?'))break;
   let q=own().find(p=>p.id===key);
   if(!enroll86(q,option))return notify('등록 조건 또는 예산을 확인하세요.');
   save();close();render();notify(q.name+' 훈련 등록 완료');break

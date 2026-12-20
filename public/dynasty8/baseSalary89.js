@@ -41,7 +41,7 @@ function initBase89(p){
  }else p.baseSource89='게임 추정'
 }
 function feeRound89(x){
- return S.data89?Math.round(x*100000)/100000:one(x)
+ return S.data89||S.clubBook91?.[S.y]?.strategy==='grow'?Math.round(x*100000)/100000:one(x)
 }
 function feeText89(x){
  return S.data89?String(feeRound89(x)):fmt(x)

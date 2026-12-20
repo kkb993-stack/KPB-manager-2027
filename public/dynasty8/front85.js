@@ -38,7 +38,8 @@ function financeUI85(){
  const x=finances(),f=x.imports,reserve=draftReserve84();
  const cells=items=>'<div class="two gap finance85">'+items.map(([k,v])=>metric(k,wageDisplay89(v)+'억')).join('')+'</div>';
  dlg('재정 상세','<h3>국내 선수 예산</h3>'+cells([['운영 예산',x.max],['지명 후 가용',x.cash-reserve],['국내 연봉',x.pay-x.owed],['방출 잔여 연봉',x.owed],['지명 계약금',S.draftCost],['남은 지명 예상액',reserve],['보상·일시금·육성비 등',x.fees],['성과 옵션 유보',x.hold],['경쟁균형세',x.tax],['총지출 예정',x.committed+reserve]])+
- (winterCapital89(S.team,S.y)?'<p class="subline">운영 예산에 취임 첫해 한시 지원 73.4억 원을 포함했습니다. 2005년 삼성의 실제 계약금 38억 원과 보상금 35.4억 원을 기준으로 잡았습니다.</p>':'')+
+ (typeof clubMoney91==='function'?clubMoney91():'')+
+  (winterCapital89(S.team,S.y)?'<p class="subline">운영 예산에 취임 첫해 한시 지원 73.4억 원을 포함했습니다. 2005년 삼성의 실제 계약금 38억 원과 보상금 35.4억 원을 기준으로 잡았습니다.</p>':'')+
  (x.posting?'<p class="subline">예산에 포스팅 수익 중 '+fmt(x.posting)+'억 원이 포함됐습니다.</p>':'')+
  (x.aid?'<p class="subline">운영 예산에 구단의 필수 연봉·신인 지명 지원 '+fmt(x.aid)+'억이 포함됩니다.</p>':'')+
  '<p class="subline">'+(x.cap?'상위 40명 '+fmt(x.counted)+'억 / '+fmt(x.cap)+'억'+(x.exception?' · '+esc(x.exception.name)+' 50% 차감':''):'경쟁균형세 도입 전')+'</p>'+

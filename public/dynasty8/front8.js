@@ -1,5 +1,5 @@
 'use strict';
-let slot=0,eraChoice=3,faChoice='official',slotList=[],writes=Promise.resolve();
+let slot=0,eraChoice=4,faChoice='official',slotList=[],writes=Promise.resolve();
 const metaKey='rtd8-index';
 const revisions8=new WeakMap();
 const saveErrors83=new WeakMap();
@@ -84,7 +84,7 @@ async function load8(id){
   // Close the old dialog synchronously. A slow index write must never close a new action.
   const updated=save(existing?raw:undefined);
   close();window.scrollTo(0,0);
-  if(S.pending){navigate(S.free.some(x=>x.id===S.pending.id)?S.free.find(x=>x.id===S.pending.id).group?'fa':'free':'foreign');resumeOffer()}else if(S.receiving)receive8();else if(S.mid86)showBreak86();else if(S.winterWrap86)showMarket86();
+  if(S.pending){navigate(S.free.some(x=>x.id===S.pending.id)?S.free.find(x=>x.id===S.pending.id).group?'fa':'free':'foreign');resumeOffer()}else if(S.receiving)receive8();else if(S.mid86)showBreak86();else if(S.winterWrap86)showMarket86();else if(typeof resumeClub91==='function')resumeClub91();
   await updated
  }catch(e){close();notify('저장을 불러오지 못했습니다. 원본은 유지됩니다.')}
 }
@@ -155,10 +155,10 @@ function start(){
   '<section class="cover84'+(t?' selected':'')+'">'+art+'</section>'+
   '<section class="pickClub84"><div class="launchTop84"><span class="eyebrow84">NEW CAREER</span>'+btn('저장 관리','saves','','plain small link')+'</div>'+resumes+
   '<div class="selectTeam84"><h2>구단 선택</h2>'+yearBox+'</div><div class="teams84">'+tiles+'</div>'+
-  '<details class="setup84"><summary>단장 설정 <span>'+(eraChoice===3?'매년 실제 지명':eraChoice===2?'첫해 실제 지명':eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')+'</span></summary>'+
+  '<details class="setup84"><summary>단장 설정 <span>'+(eraChoice===4?'전면 드래프트':eraChoice===3?'매년 실제 지명':eraChoice===2?'첫해 실제 지명':eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')+'</span></summary>'+
   '<div class="stack"><input id="mgr" aria-label="단장 이름" maxlength="14" placeholder="단장 이름 (선택)">'+
-  selectBox('eraChoice','지명 방식',[[0,'자유 드래프트'],[1,'시대별 연고지명 (근사)'],[2,'첫해 실제 지명 우선'],[3,'매년 실제 지명 우선']],+eraChoice)+
-  selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div><p class="subline" id="guideNote86" '+(eraChoice===2?'':'hidden')+'>첫해 타 구단과 부단장은 실제 지명 선수를 우선합니다. 확인된 개막 전 이적과 해외 진출을 반영하며 FA 계약은 직접 결정합니다. 2026년까지 외국인 영입을 위임하면 그해 소속 선수를 예산 내에서 우선합니다. 직접 다른 선수를 뽑을 수 있습니다. 당시 명단과 순서가 다른 경우는 스카우트 판단을 따르고 다음 해부터는 시대별 지명을 적용합니다.</p><p class="subline" id="timelineNote89" '+(eraChoice===3?'':'hidden')+'>첫해 개막 전 이동과 실제 지명을 반영합니다. 다음 해부터 2026년까지 타 구단과 부단장은 게임 내 순번에서 같은 구단·라운드의 당시 지명 선수를 우선합니다. 단장이 먼저 지명할 수 있고, 2027년부터 시대별 지명으로 전환합니다.</p><p class="subline" id="openNote88" '+(eraChoice>=2?'hidden':'')+'>자유·시대별 지명은 이전 시즌 전력에서 출발합니다. 실제 개막 전 이적과 창단 명단을 우선하려면 첫해 또는 매년 실제 지명 우선을 선택하세요.</p></details>'+
+  selectBox('eraChoice','지명 방식',[[4,'전면 드래프트'],[0,'자유 드래프트'],[1,'시대별 연고지명 (근사)'],[2,'첫해 실제 지명 우선'],[3,'매년 실제 지명 우선']],+eraChoice)+
+  selectBox('faChoice','FA 영입 한도',[['fixed','외부 FA 2명'],['official','연도별 FA 한도']],faChoice)+'</div><p class="subline" id="fullNote91" '+(eraChoice===4?'':'hidden')+'>첫 라운드부터 연고 제한 없이 남아 있는 선수를 지명합니다. 구단별 지명권과 창단 우선권을 유지합니다. 타 구단과 부단장은 당시 지명을 참고하며 2023년부터 대학 선수 지명 의무가 있습니다.</p><p class="subline" id="guideNote86" '+(eraChoice===2?'':'hidden')+'>첫해 타 구단과 부단장은 실제 지명 선수를 우선합니다. 확인된 개막 전 이적과 해외 진출을 반영하며 FA 계약은 직접 결정합니다. 2026년까지 외국인 영입을 위임하면 그해 소속 선수를 예산 내에서 우선합니다. 직접 다른 선수를 뽑을 수 있습니다. 당시 명단과 순서가 다른 경우는 스카우트 판단을 따르고 다음 해부터는 시대별 지명을 적용합니다.</p><p class="subline" id="timelineNote89" '+(eraChoice===3?'':'hidden')+'>첫해 개막 전 이동과 실제 지명을 반영합니다. 다음 해부터 2026년까지 타 구단과 부단장은 게임 내 순번에서 같은 구단·라운드의 당시 지명 선수를 우선합니다. 단장이 먼저 지명할 수 있고, 2027년부터 시대별 지명으로 전환합니다.</p><p class="subline" id="openNote88" '+(eraChoice>=2?'hidden':'')+'>자유·시대별 지명은 이전 시즌 전력에서 출발합니다. 실제 개막 전 이적과 창단 명단을 우선하려면 첫해 또는 매년 실제 지명 우선을 선택하세요.</p></details>'+
   btn((t?short(t,yr)+' 단장 취임':'구단을 선택하세요')+(t?ico('arrow'):''),'start','','primary full hire84',!t)+
   '<div class="file84">'+btn('저장 파일 불러오기','import','','plain')+btn('7.0 커리어 가져오기','resume','old','plain')+'</div></section></div>'
 }
@@ -213,6 +213,7 @@ function home(){
   '<small>'+(a.missing?'전문 선수 부족':'평균 '+(diff>0?'+':'')+diff)+'</small>'+ico('arrow')+'</button>'
  }).join('')+'</section>';
  const news='<section class="board84 news84">'+title('구단 소식',btn('저장 관리','saves','','plain link'))+
+ (typeof officeNews91==='function'?officeNews91():'')+
  S.log.slice(0,4).map(x=>'<div class="log"><time>'+x.y+'</time><span>'+esc(x.t)+'</span></div>').join('')+'</section>';
  const strip='<div class="ledger84">'+btn('<small>국내 가용</small><b>'+fmt(m.cash-draftReserve84())+'</b> 억','finance')+
  btn('<small>외인 잔액</small><b>'+cashUSD86(m.imports.left).replace(' · ','</b><span class="won86">')+'</span>','finance')+
@@ -382,10 +383,11 @@ document.addEventListener('change',e=>{if(e.target.id==='eraChoice'){
   const line=document.querySelector?.('.clubPreview84 .lineup84');
   if(line&&sel)line.textContent=leaderNames88(sel)
  }if(e.target.id==='faChoice')faChoice=e.target.value;
+ if($('fullNote91'))$('fullNote91').hidden=eraChoice!==4;
  if($('guideNote86'))$('guideNote86').hidden=eraChoice!==2;
  if($('openNote88'))$('openNote88').hidden=eraChoice>=2;
  if($('timelineNote89'))$('timelineNote89').hidden=eraChoice!==3;
- const note=document.querySelector?.('.setup84 summary span');if(note)note.textContent=(eraChoice===3?'매년 실제 지명':eraChoice===2?'첫해 실제 지명':eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')
+ const note=document.querySelector?.('.setup84 summary span');if(note)note.textContent=(eraChoice===4?'전면 드래프트':eraChoice===3?'매년 실제 지명':eraChoice===2?'첫해 실제 지명':eraChoice?'시대별 지명':'자유 지명')+' · '+(faChoice==='fixed'?'외부 FA 2명':'연도별 FA')
 });
 document.addEventListener('click',e=>{
  let b=e.target.closest('[data-do]');if(!b||b.disabled)return;let k=b.dataset.key;

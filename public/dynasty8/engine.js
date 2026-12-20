@@ -24,6 +24,7 @@ function storeDB(){
 }
 function initial(watchDraft=false){
  S={v:8,data87:true,data88:true,data89:true,data90:true,watchDraft85:watchDraft,startYear:yr,era:typeof eraChoice!=='undefined'&&eraChoice,faMode:typeof faChoice!=='undefined'?faChoice:'fixed',salt:rand(1,9999999),team:sel,y:yr,name:$('mgr').value.trim()||'단장',phase:'off',teams:{},free:[],foreignFree:[],retired:[],used:[],log:[],career:[],standings:[],titles:0,attempts:{},streak:{},fees:{},signed:{},draftCost:0};
+ if(S.era===4){S.open91=true;S.era=3}
  if(S.era===3)S.timeline89=true;
  S.historyFirst86=S.era===2||S.era===3;S.era=!!S.era;
  for(let id of league(yr))S.teams[id]=[];
@@ -80,6 +81,7 @@ function expand(t){
  }
  // Expansion in an historical opening is handled by the transaction book.
  if(launch88()&&S.historyFirst86)return;
+ if(typeof applyExpansion91==='function'&&applyExpansion91(t))return;
  // In ongoing careers take at most one eligible player per established club.
  if(S.data88){
   for(const x of ids().filter(x=>x!==t)){
@@ -274,8 +276,11 @@ function makeDraft(){
   const grads=valid.filter(x=>/대$/.test(x[2])).slice(0,15);
   entries=grads.concat(valid.filter(x=>!grads.includes(x))).slice(0,110)
  }
- let order=(S.career[1]?.finalOrder||[]).slice().reverse();
+ const open=!!(S.open91&&S.data87);
+ if(open){S.era=true;S.timeline89=true}
+ let order=(S.career[open?0:1]?.finalOrder||[]).slice().reverse();
  if(!order.length)order=(orders[y]||ids()).slice();
+ if(open&&y===2008)order=order.map(t=>t==='HD'?'WO':t);
  order=order.filter(t=>S.teams[t]);for(let t of ids())if(!order.includes(t))order.unshift(t);
  const expansion=S.data87&&S.era&&founder87(y),guide=S.historyFirst86&&y===S.startYear;
  const track=S.timeline89&&!guide&&y<=2026;
@@ -354,11 +359,12 @@ function makeDraft(){
   }
   if(track)alignTimeline89(S.draft,eligible)
  }
+ if(open)openBoard91(S.draft)
 }
 const draft=()=>S.draft,turn=()=>draft().queue[draft().pick],myPicks=()=>draft().history.filter(x=>x.team===S.team);
 function candidates(){
  let d=draft();if(d.done||!turn())return [];
- let [id,r]=turn();if(!r&&S.era)return d.players.filter(p=>p.local===id);
+ let [id,r]=turn();if(!d.open91&&!r&&S.era)return d.players.filter(p=>p.local===id);
  if(S.y<2023||d.legacy)return d.players;
  let need=d.order.filter(t=>!d.history.some(x=>x.team===t&&x.college)),num=d.players.filter(college).length;
  if(need.includes(id)&&!d.queue.slice(d.pick+1).some(q=>q[0]===id))return d.players.filter(college);
@@ -566,11 +572,12 @@ function rollover(){
    p.years--;if(p.years<=0){p.years=1;if(p.service<faNeeds(p))p.salary=renewSalary85(p)}else {p.locked=S.y;obligationYear89(p)}
   }
   // A recently used prospect should not be cut at the instant a one-year instruction expires.
+  if(t===S.team&&S.shield91?.year===S.y&&S.shield91.manual)for(const p of S.teams[t])if(S.shield91.ids.includes(p.id))priorityLastSeason.add(p);
   trimClub86(t,priorityLastSeason)
  }
  for(let t of league(S.y))if(!S.teams[t]){S.teams[t]=[];expand(t)}
  for(let p of S.retired)if(!p.processed){p.processed=true;let e=induct(p);if(e)legends.push(e)}
- international86();autoFA();enterWinter();save();return legends
+ international86();autoFA();enterWinter();if(typeof clubWinter91==='function')clubWinter91();save();return legends
 }
 function fillDepth(){
  for(let t of ids())for(let role of [true,false]){

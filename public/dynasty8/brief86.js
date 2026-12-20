@@ -20,7 +20,7 @@ function briefing86(waiting=false){
   const q=recordedPick86(candidates());
   message+=q?'<div class="spread">'+muted(S.timeline89?'당시 지명 후보':'첫해 실제 지명 우선')+btn(esc(q.name)+' 기록 보기 ›','profile',q.id,'plain link smallBtn')+'</div>':muted('실제 지명 후보가 없어 스카우트 의견으로 대체합니다.')
  }
- if(S.timeline89&&S.y===2027)message+=muted('실제 지명 우선은 2026년까지입니다. 올해부터 시대별 지명과 스카우트 판단을 따릅니다.');
+ if(S.timeline89&&S.y===2027)message+=muted(draft().open91?'실제 지명 우선은 2026년까지입니다. 올해부터 스카우트 판단을 따릅니다.':'실제 지명 우선은 2026년까지입니다. 올해부터 시대별 지명과 스카우트 판단을 따릅니다.');
  const candidate=(p,key,detail)=>'<div><small>'+key+'</small>'+player(p,detail)+'<b>'+scoutGrade85(p)+'</b></div>';
  let picks=star?'<div class="best86">'+(specialist&&specialist!==star?candidate(specialist,'보강 추천',posLabels[primary.r]+' 후보'):'')+
    candidate(star,star===specialist?'보강 추천 · 종합 1순위':'잔여 종합 1순위',shortRole85(star))+'</div>':'';

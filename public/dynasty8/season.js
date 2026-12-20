@@ -436,6 +436,6 @@ function playYear(interrupt=false){
  for(let t of ids()){calculate(t,lg);for(let p of S.teams[t])if(p.deal?.y===S.y&&p.deal.option&&p.last.war>=2){S.fees[t]=feeRound89((S.fees[t]||0)+p.deal.option);p.deal.earned=true} S.streak[t]=finances(t).over?(S.streak[t]||0)+1:0}
  let rec={...me,y:S.y,team:S.team,champ,second,ps,finalOrder,standings:order};
  record8(rec);rec.highlights=highlights(rec);S.career.unshift(rec);S.standings=order;if(champ===S.team)S.titles++;S.phase='result';delete S.marketMoves;
- awardSeason(seasonRows(S.y));log(S.y+' 정규 '+me.rank+'위 · 한국시리즈 우승 '+short(champ));save();return moves
+ awardSeason(seasonRows(S.y));if(typeof clubResult91==='function')clubResult91(rec);log(S.y+' 정규 '+me.rank+'위 · 한국시리즈 우승 '+short(champ));save();return moves
 }
 function seasonRows(y){return all().flatMap(p=>p.history.filter(h=>h.y===y&&h.g).map(h=>({p,h})))}

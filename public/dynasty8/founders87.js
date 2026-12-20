@@ -29,6 +29,7 @@ function foundingOrder87(rows,y){
 // matches the public numbering of the national draft after local selections.
 function pickInfo87(i){
  const d=draft(),row=d.queue[i];
+ if(row&&d.open91)return {overall87:i+1,stage87:d.stages91?.[i]};
  if(!S.data87||!S.era||!row)return {};
  const [team,r]=row;
  const before=d.queue.slice(0,i),local=before.filter(q=>!q[1]).length;

@@ -1,6 +1,7 @@
 'use strict';
 const scale8=()=>clamp(.46+((S?.y||yr)-2001)*.022,.46,1.22);
-const budget8=t=>!S||S.data89?annualBudget89(t,S?.y||yr):one((187+({SS:9,LG:13,HT:11,WO:-16,HD:-9,BE:-6,SK:7}[t]||0))*scale8()+42*(1-scale8()));
+const clubBase91=t=>!S||S.data89?annualBudget89(t,S?.y||yr):one((187+({SS:9,LG:13,HT:11,WO:-16,HD:-9,BE:-6,SK:7}[t]||0))*scale8()+42*(1-scale8()));
+const budget8=t=>clubBase91(t)+(S&&typeof clubFunds91==='function'?clubFunds91(t).amount:0);
 function prepareMarket(){
  S.bids={};S.competitors={};
  const profiles=Object.fromEntries(ids().map(t=>[t,chart(t)]));

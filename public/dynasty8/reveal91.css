@@ -1,0 +1,63 @@
+/* Club announcement. Component sizing is relative to the dialog body. */
+.reveal91 {
+ container-type:inline-size;width:100%;min-width:0;isolation:isolate;overflow:hidden;
+ border-radius:10px;background:#101929;color:white
+}
+.revealStage91 {
+ position:relative;display:grid;grid-template-columns:56% 44%;align-items:center;
+ height:180px;height:clamp(170px,46cqw,226px);box-sizing:border-box;
+ background:
+  radial-gradient(ellipse at 78% -12%,#fff6,transparent 35%),
+  radial-gradient(ellipse at 38% 46%,#50648761,transparent 60%),
+  linear-gradient(106deg,#07111ff5 16%,#081424ce 59%,#050c186b 60%,#070b1880),
+  linear-gradient(106deg,var(--past91) 28%,var(--new91) 35%);
+ box-shadow:inset 0 0 0 1px #ffffff14
+}
+.revealStage91::before,.revealStage91::after {
+ content:"";pointer-events:none;position:absolute;inset:0
+}
+.revealStage91::before {
+ background:
+  linear-gradient(106deg,transparent 57.8%,#ffffff54 58%,transparent 58.3% 59%,var(--rim91) 59.2% 59.8%,transparent 60%),
+  repeating-linear-gradient(106deg,transparent 0 7px,#fff1 7px 8px);
+ clip-path:polygon(64% 0,100% 0,100% 100%,48% 100%)
+}
+.revealStage91::after {
+ inset:auto 0 0;height:4px;
+ background:linear-gradient(106deg,var(--past91) 20%,var(--new91) 20% 88%,var(--rim91) 88% 90%,var(--new91) 90% 91%,var(--rim91) 91% 93%,var(--new91) 93%)
+}
+.revealMarks91 {
+ position:relative;display:grid;grid-template-columns:40% 11% 49%;align-items:center;
+ padding-left:2cqw;padding-bottom:4px
+}
+.revealBadge91 {
+ min-width:0;text-align:center;display:grid;align-items:center;justify-items:center;
+ grid-template-rows:auto clamp(68px,23cqw,111px) auto;gap:4px
+}
+.reveal91 .revealBadge91 .crest84 {
+ width:min(100%,23cqw);height:auto;filter:drop-shadow(0 4px 4px #0008)
+}
+.reveal91 .was91 .crest84 {width:min(94%,17cqw)}
+.reveal91 .debut91 .revealMarks91 {grid-template-columns:100%;padding-left:0}
+.reveal91 .debut91 .revealBadge91 {grid-template-rows:auto clamp(90px,30cqw,136px) auto}
+.reveal91 .debut91 .revealBadge91 .crest84 {width:min(30cqw,136px)}
+.reveal91 .revealYear91 {color:#ffce67;font:700 clamp(15px,4.6cqw,21px)/1 BarlowScore,sans-serif;letter-spacing:.05em}
+.reveal91 .revealName91 {font-size:clamp(12px,2.8cqw,14px);font-weight:800;letter-spacing:-.035em;line-height:1.32;word-break:keep-all;overflow-wrap:anywhere}
+.revealName91 br {display:none}
+@container (max-width:450px){
+ .revealStage91:not(.debut91) .revealName91 {min-height:2.64em;display:grid;place-content:center}
+ .revealStage91:not(.debut91) .revealName91 br {display:block}
+}
+.reveal91 .was91 :is(.revealYear91,.revealName91) {color:#c4d1e6}
+.revealArrow91 {display:block;width:100%;color:#ffd675;align-self:center}
+.reveal91 home-shirt91 {
+ position:relative;width:97%;max-width:218px;aspect-ratio:1;display:grid;place-items:center;
+ justify-self:center;filter:drop-shadow(1px 9px 7px #03081991)
+}
+.reveal91 home-shirt91 canvas {width:100%;height:auto;display:block}
+@media (prefers-reduced-motion:no-preference){
+ .reveal91 .now91 {animation:badgeArrival91 .43s .06s ease-out backwards}
+ .reveal91 home-shirt91 {animation:kitArrival91 .56s .1s cubic-bezier(.18,.76,.28,1) backwards}
+}
+@keyframes badgeArrival91 {from{opacity:0;transform:translateY(6px)}}
+@keyframes kitArrival91 {from{opacity:0;transform:translate(12%,3%) rotate(4deg)}}

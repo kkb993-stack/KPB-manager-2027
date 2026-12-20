@@ -43,7 +43,10 @@ function appoint86(k,choice){
  save();render();staffRoom86()
 }
 function staffPrice86(k){return one((k==='manager'?1.5:.5)*scale8())}
-function tuition86(k){return Math.max(.1,one(courses86[k][2]*scale8()))}
+function tuition86(k){
+ const fee=Math.max(.1,one(courses86[k][2]*scale8()));
+ return typeof growFund91==='function'&&growFund91()?fee/2:fee
+}
 function courseCount86(){
  return (S.campRoster86?.y===S.y?S.campRoster86.ids:[]).length
 }

@@ -1,0 +1,27 @@
+.paper91{width:min(94vw,530px);max-height:94dvh;padding:0;border:0;background:var(--surface);color:var(--fg)}
+.story91{display:flex;flex-direction:column;max-height:93dvh;overflow-y:auto;overscroll-behavior:contain;text-align:left;word-break:keep-all}
+.story91>*{flex:none}
+.story91 header,.story91 footer{padding:14px 20px;background:var(--surface)}
+.story91 header{display:flex;align-items:center;justify-content:space-between;background:#0a1524;color:#fff;font-size:13px}
+.story91 header b{color:#ffd15d}
+.story91 header span{font-size:12px;color:#c3cee0}
+.story91 footer{display:grid;gap:6px;position:sticky;bottom:0;border-top:1px solid var(--line);z-index:3}
+.story91 footer button{min-height:41px}
+.body91{padding:19px 20px}
+.body91 h2{font-size:clamp(19px,4.8vw,24px);letter-spacing:-.04em;line-height:1.36;margin:0 0 9px}
+.body91 p{font-size:14px;line-height:1.62;color:var(--muted);margin:0}
+.ownerNote91,.handover91,.body91 .target91{padding:12px;margin-top:13px;background:var(--soft);font-size:13px;line-height:1.5;border-left:3px solid var(--ink)}
+.handover91 summary{margin-top:7px;color:var(--ink);cursor:pointer}
+.handover91 .spread{border-top:1px solid var(--line);padding:7px 0;margin-top:4px}
+.body91 .path91{display:grid;gap:5px;white-space:normal;line-height:1.5;justify-items:stretch;justify-content:stretch;text-align:left;padding:14px;background:var(--soft);margin:13px 0;border:1px solid var(--line)}
+.body91 .path91:hover,.body91 .path91:focus-visible{border-color:var(--ink);background:var(--wash)}
+.path91 b{display:flex;justify-content:space-between;font-size:16px;color:var(--fg)}
+.path91 strong,.newsLink91 span{color:var(--ink)}
+.path91 span,.body91 p.subline{font-size:13px;font-weight:500}
+.path91 small{white-space:normal;color:var(--muted)}
+button.newsLink91{display:flex;justify-content:space-between;gap:9px;text-align:left;white-space:normal;height:auto;min-height:42px;background:var(--wash);padding:10px 12px;line-height:1.45;margin:5px 0}
+.newsLink91 span{flex:1;min-width:0}
+.newsLink91 svg{flex:none}
+.news84 .target91{margin:6px 0 9px;font-size:13px;color:var(--muted);line-height:1.45}
+@media(max-width:480px){.story91 header,.story91 footer,.body91{padding:12px 14px}.body91 p{font-size:13px}.story91 footer button{min-height:42px}.story91 footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(max-height:540px){.story91 footer{position:static}}
